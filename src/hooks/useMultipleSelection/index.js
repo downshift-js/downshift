@@ -22,8 +22,6 @@ import {
 import downshiftMultipleSelectionReducer from './reducer'
 import * as stateChangeTypes from './stateChangeTypes'
 
-useMultipleSelection.stateChangeTypes = stateChangeTypes
-
 function useMultipleSelection(userProps = {}) {
   validatePropTypes(userProps, useMultipleSelection)
   // Props defaults and destructuring.
@@ -282,4 +280,6 @@ function useMultipleSelection(userProps = {}) {
   }
 }
 
-export default useMultipleSelection
+export default /*#__PURE__*/ Object.assign(useMultipleSelection, {
+  stateChangeTypes,
+})
