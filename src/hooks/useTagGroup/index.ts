@@ -33,7 +33,7 @@ import {
   useRovingTagFocus,
 } from './utils'
 
-const useTagGroup: UseTagGroupInterface = <Item>(
+const useTagGroup = <Item>(
   userProps: UseTagGroupProps<Item> = {},
 ): UseTagGroupReturnValue<Item> => {
   /* State and Props */
@@ -201,6 +201,7 @@ const useTagGroup: UseTagGroupInterface = <Item>(
   }
 }
 
-useTagGroup.stateChangeTypes = stateChangeTypes
+const useTagGroupWithStateChangeTypes: UseTagGroupInterface =
+  /*#__PURE__*/ Object.assign(useTagGroup, {stateChangeTypes})
 
-export default useTagGroup
+export default useTagGroupWithStateChangeTypes

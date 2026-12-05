@@ -15,6 +15,7 @@ import esImport, {
   useCombobox as useComboboxEsImport,
   useSelect as useSelectEsImport,
   useMultipleSelection as useMultipleSelectionEsImport,
+  useTagGroup as useTagGroupEsImport,
 } from '../../../dist/downshift.esm.mjs'
 
 import cjsImport, {
@@ -48,6 +49,23 @@ const cjsRequire = require('../../../') // picks up the main from package.json
 const umdRequire = require('../../../dist/downshift.umd')
 const rnCjsRequire = require('../../../dist/downshift.native.cjs.cjs')
 const rnWebCjsRequire = require('../../../dist/downshift.nativeweb.cjs.cjs')
+
+test.each([
+  ['useSelect', useSelectEsImport, 'ToggleButtonKeyDownCharacter'],
+  ['useCombobox', useComboboxEsImport, 'ControlledPropUpdatedSelectedItem'],
+  [
+    'useMultipleSelection',
+    useMultipleSelectionEsImport,
+    'FunctionRemoveSelectedItem',
+  ],
+  ['useTagGroup', useTagGroupEsImport, 'TagGroupKeyDownArrowLeft'],
+])(
+  '%s exposes its stateChangeTypes in the ESM and CJS builds',
+  (name, hook, type) => {
+    expect(hook.stateChangeTypes).toHaveProperty(type)
+    expect(cjsRequire[name].stateChangeTypes).toEqual(hook.stateChangeTypes)
+  },
+)
 
 test('downshift component is imported', () => {
   assert(

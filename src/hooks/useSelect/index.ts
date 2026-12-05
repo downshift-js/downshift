@@ -40,8 +40,6 @@ import {
   UseSelectState,
 } from './index.types'
 
-useSelect.stateChangeTypes = stateChangeTypes
-
 function useSelect<Item>(
   userProps: UseSelectProps<Item> = {} as UseSelectProps<Item>,
 ): UseSelectReturnValue<Item> {
@@ -586,4 +584,4 @@ function useSelect<Item>(
   }
 }
 
-export default useSelect
+export default /*#__PURE__*/ Object.assign(useSelect, {stateChangeTypes})

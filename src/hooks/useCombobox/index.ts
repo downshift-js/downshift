@@ -39,8 +39,6 @@ import {
   UseComboboxReturnValue,
 } from './index.types'
 
-useCombobox.stateChangeTypes = stateChangeTypes
-
 function useCombobox<Item>(
   userProps: UseComboboxProps<Item> = {} as UseComboboxProps<Item>,
 ): UseComboboxReturnValue<Item> {
@@ -644,4 +642,5 @@ function useCombobox<Item>(
   }
 }
 
-export default useCombobox
+// Keep the property attachment tree-shakeable when the hook is unused.
+export default /*#__PURE__*/ Object.assign(useCombobox, {stateChangeTypes})
