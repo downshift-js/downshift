@@ -189,7 +189,12 @@ function DropdownMultipleCombobox() {
             style={{padding: '4px 8px'}}
             aria-label="clear selection"
             data-testid="clear-button"
-            onClick={() => reset()}
+            onClick={() => {
+              // selectedItems and inputValue are controlled, so clear them here.
+              setSelectedItems([])
+              setInputValue('')
+              reset()
+            }}
           >
             &#10007;
           </button>
