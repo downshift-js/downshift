@@ -21,13 +21,13 @@ a set of ARIA attributes and event listeners. Together with the action props and
 state props, they create all the stateful logic needed for the combobox to
 implement the corresponding ARIA pattern. Every functionality needed should be
 provided out-of-the-box: menu toggle, item selection and up/down movement
-between them, screen reader support, highlight by character keys etc.
+between them, screen reader support etc.
 
 ## Types of Autocomplete
 
 By default, our implementation and examples illustrate an autocomplete of type
 _list_. This involves performing your own items filtering logic as well as
-keeping the _aria_autocomplete_ value returned by the
+keeping the `aria-autocomplete` value returned by the
 [getInputProps](#getinputprops).
 
 There are, in total, 3 types of autocomplete you can opt for, and these are as
@@ -197,7 +197,7 @@ function DropdownCombobox() {
         </button>
         <button
           style={{padding: '4px 8px'}}
-          aria-label="toggle menu"
+          aria-label="clear selection"
           data-testid="clear-button"
           onClick={() => selectItem(null)}
         >
@@ -325,7 +325,7 @@ function stateReducer(state, actionAndChanges) {
 ```
 
 > NOTE: This is only called when state actually changes. You should not attempt
-> use this to handle events. If you wish to handle events, put your event
+> to use this to handle events. If you wish to handle events, put your event
 > handlers directly on the elements (make sure to use the prop getters though!
 > For example `<button onBlur={handleBlur} />` should be
 > `<button {...getToggleButtonProps({onBlur: handleBlur})} />`). Also, your
@@ -504,8 +504,7 @@ function getA11yStatusMessage(state) {
 
 Called each time the highlighted item was changed. Items can be highlighted
 while hovering the mouse over them or by keyboard keys such as Up Arrow, Down
-Arrow, Home and End. Items can also be highlighted by hitting character keys
-that are part of their starting string equivalent.
+Arrow, Home, End, Page Up and Page Down.
 
 - `changes`: These are the properties that actually have changed since the last
   state change. This object is guaranteed to contain the `highlightedIndex`
@@ -519,15 +518,15 @@ that are part of their starting string equivalent.
 > `function(changes: object)` | optional, no useful default
 
 Called each time the menu is open or closed. Menu can be open by toggle button
-click, Enter, Space, Up Arrow or Down Arrow keys. Can be closed by selecting an
-item, blur (Tab, Shift-Tab or clicking outside), clicking the toggle button
-again or hitting Escape key.
+click, input click, typing in the input, Up Arrow or Down Arrow keys. Can be
+closed by selecting an item, blur (Tab, Shift-Tab or clicking outside), clicking
+the toggle button again or hitting Escape key.
 
 - `changes`: These are the properties that actually have changed since the last
   state change. This object is guaranteed to contain the `isOpen` property with
   the new value. This also has a `type` property which you can learn more about
   in the [`stateChangeTypes`](#statechangetypes) section. This property will be
-  part of the actions that can trigger a `isOpen` change, for example
+  part of the actions that can trigger an `isOpen` change, for example
   `useCombobox.stateChangeTypes.ToggleButtonClick`.
 
 ### onInputValueChange
@@ -542,7 +541,7 @@ change like any input of type text, at any character key press, `Space`,
   state change. This object is guaranteed to contain the `inputValue` property
   with the new value. This also has a `type` property which you can learn more
   about in the [`stateChangeTypes`](#statechangetypes) section. This property
-  will be part of the actions that can trigger a `inputValue` change, for
+  will be part of the actions that can trigger an `inputValue` change, for
   example `useCombobox.stateChangeTypes.InputChange`.
 
 ### onStateChange
@@ -564,7 +563,7 @@ pass it as props, rather than letting downshift control all its state itself.
 > described above.
 
 > NOTE: This is only called when state actually changes. You should not attempt
-> to use this to handle events. If you wish handle events, put your event
+> to use this to handle events. If you wish to handle events, put your event
 > handlers directly on the elements (make sure to use the prop getters though!
 > For example: `<button onBlur={handleBlur} />` should be
 > `<button {...getToggleButtonProps({onBlur: handleBlur})} />`).
@@ -663,7 +662,7 @@ Used for `aria` attributes and the `id` prop of the element (`button`) you use
 > `string` | defaults to a generated ID
 
 Used for `aria` attributes and the `id` prop of the element (`input`) you use
-[`getInputProps`](#getmenuprops) with.
+[`getInputProps`](#getinputprops) with.
 
 ### getItemId
 
@@ -702,7 +701,7 @@ The list of all possible values this `type` property can take is defined in
 - `useCombobox.stateChangeTypes.InputKeyDownHome`
 - `useCombobox.stateChangeTypes.InputKeyDownEnd`
 - `useCombobox.stateChangeTypes.InputKeyDownPageUp`
-- `useCombobox.stateChangeTypes.InputKeyDownPadeDown`
+- `useCombobox.stateChangeTypes.InputKeyDownPageDown`
 - `useCombobox.stateChangeTypes.InputKeyDownEnter`
 - `useCombobox.stateChangeTypes.InputChange`
 - `useCombobox.stateChangeTypes.InputClick`
@@ -718,6 +717,7 @@ The list of all possible values this `type` property can take is defined in
 - `useCombobox.stateChangeTypes.FunctionSelectItem`
 - `useCombobox.stateChangeTypes.FunctionSetInputValue`
 - `useCombobox.stateChangeTypes.FunctionReset`
+- `useCombobox.stateChangeTypes.ControlledPropUpdatedSelectedItem`
 
 See [`stateReducer`](#statereducer) for a concrete example on how to use the
 `type` property.
@@ -726,7 +726,7 @@ See [`stateReducer`](#statereducer) for a concrete example on how to use the
 
 Downshift manages its own state internally and calls your
 `onSelectedItemChange`, `onIsOpenChange`, `onHighlightedIndexChange`,
-`onInputChange` and `onStateChange` handlers with any relevant changes. The
+`onInputValueChange` and `onStateChange` handlers with any relevant changes. The
 state that downshift manages includes: `isOpen`, `selectedItem`, `inputValue`
 and `highlightedIndex`. Returned action function (read more below) can be used
 to manipulate this state and can likely support many of your use cases.
@@ -827,7 +827,7 @@ Optional properties:
   However, if you are just rendering a primitive component like `<div>`, there
   is no need to specify this property. It defaults to `ref`.
 
-  Please keep in mind that menus, for accessiblity purposes, should always be
+  Please keep in mind that menus, for accessibility purposes, should always be
   rendered, regardless of whether you hide it or not. Otherwise, `getMenuProps`
   may throw error if you unmount and remount the menu.
 
@@ -929,18 +929,18 @@ the `Menu` component.
 Optional properties:
 
 - `ref`: if you need to access the button element via a ref object, you'd call
-  the function like this: `getToggleButton({ref: yourButtonRef})`. As a result,
-  the button element will receive a composed `ref` property, which guarantees
-  that both your code and `useCombobox` use the same correct reference to the
-  element.
+  the function like this: `getToggleButtonProps({ref: yourButtonRef})`. As a
+  result, the button element will receive a composed `ref` property, which
+  guarantees that both your code and `useCombobox` use the same correct
+  reference to the element.
 
 - `refKey`: if you're rendering a composite component, that component will need
   to accept a prop which it forwards to the root DOM element. Commonly, folks
-  call this `innerRef`. So you'd call: `getToggleButton({refKey: 'innerRef'})`
-  and your composite component would forward like:
-  `<button ref={props.innerRef} />`. However, if you are just rendering a
-  primitive component like `<div>`, there is no need to specify this property.
-  It defaults to `ref`.
+  call this `innerRef`. So you'd call:
+  `getToggleButtonProps({refKey: 'innerRef'})` and your composite component
+  would forward like: `<button ref={props.innerRef} />`. However, if you are
+  just rendering a primitive component like `<div>`, there is no need to specify
+  this property. It defaults to `ref`.
 
 - `disabled`: If this is set to `true`, then all of the downshift button event
   handlers will be omitted (it won't toggle the menu when clicked).
@@ -989,8 +989,8 @@ Optional properties:
 
 In some cases, you might want to completely bypass the `refKey` check. Then you
 can provide the object `{suppressRefError : true}` as the second argument to
-`getInput`. **Please use it with extreme care and only if you are absolutely
-sure that the ref is correctly forwarded otherwise `useCombobox` will
+`getInputProps`. **Please use it with extreme care and only if you are
+absolutely sure that the ref is correctly forwarded otherwise `useCombobox` will
 unexpectedly fail.**
 
 ### actions
@@ -1057,10 +1057,10 @@ described below.
   the `<input>`. `Backspace` or `Space` trigger the same event.
 - `End`: If the menu is open, it will highlight the last item in the list.
 - `Home`: If the menu is open, it will highlight the first item in the list.
-- `PageUp`: If the menu is open, it will move the highlight the item 10
-  positions before the current selection.
-- `PageDown`: If the menu is open, it will move the highlight the item 10
-  positions after the current selection.
+- `PageUp`: If the menu is open, it will move the highlight 10 positions before
+  the current selection.
+- `PageDown`: If the menu is open, it will move the highlight 10 positions after
+  the current selection.
 - `Enter`: If there is a highlighted option, it will select it and close the
   menu.
 - `Escape`: It will close the menu if open. If the menu is closed, it will clear
@@ -1080,8 +1080,8 @@ described below.
 
 #### Item
 
-- `Click`: It will select the item, close the menu and move focus to the toggle
-  button (unless `defaultIsOpen` is true).
+- `Click`: It will select the item and close the menu (unless `defaultIsOpen` is
+  true). Focus stays on the input.
 - `MouseOver`: It will highlight the item.
 
 ### Customizing Handlers
@@ -1091,11 +1091,11 @@ before the default handlers:
 
 ```javascript
 const items = [...] // items here.
-const {getMenuProps} = useCombobox({items})
+const {getInputProps} = useCombobox({items})
 const ui = (
-  /* button, label, ... */
-  <ul
-    {...getMenuProps({
+  /* label, menu, ... */
+  <input
+    {...getInputProps({
       onKeyDown: event => {
         // your custom keyDown handler here.
       },
@@ -1108,11 +1108,11 @@ If you would like to prevent the default handler behavior in some cases, you can
 set the event's `preventDownshiftDefault` property to `true`:
 
 ```javascript
-const {getMenuProps} = useCombobox({items})
+const {getInputProps} = useCombobox({items})
 const ui = (
-  /* button, label, ... */
-  <ul
-    {...getMenuProps({
+  /* label, menu, ... */
+  <input
+    {...getInputProps({
       onKeyDown: event => {
         // your custom keyDown handler here.
         if (event.key === 'Enter') {
@@ -1132,11 +1132,11 @@ favor of your own, you can bypass prop getters:
 
 ```javascript
 const items = [...] // items here.
-const {getMenuProps} = useCombobox({items})
+const {getInputProps} = useCombobox({items})
 const ui = (
-  /* button, label, ... */
-  <ul
-    {...getMenuProps()}
+  /* label, menu, ... */
+  <input
+    {...getInputProps()}
     onKeyDown={event => {
       // your custom keyDown handler here.
     }}
@@ -1163,7 +1163,7 @@ suggestion and the Codesandbox for it, and we will take it from there.
 [sandbox-example]:
   https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fhooks%2FuseCombobox%2Fbasic-usage.js&moduleview=1
 [state-change-file]:
-  https://github.com/downshift-js/downshift/blob/master/src/hooks/useCombobox/stateChangeTypes.js
+  https://github.com/downshift-js/downshift/blob/master/src/hooks/useCombobox/stateChangeTypes.ts
 [blog-post-prop-getters]:
   https://blog.kentcdodds.com/how-to-give-rendering-control-to-users-with-prop-getters-549eaef76acf
 [docsite]: https://downshift-js.com/

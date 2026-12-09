@@ -57,10 +57,10 @@ components accessible and functional while giving developers complete freedom
 when building the UI.
 
 Both _useSelect_ and _useCombobox_ support the latest ARIA combobox patterns for
-W3C, which _Downshift_ does not. Consequently, we strongly recommend the you use
-the hooks. The hooks have been migrated to the ARIA 1.2 combobox pattern in the
-version 7 of _downshift_. There is a [Migration Guide][migration-guide-v7] that
-documents the changes introduced in version 7.
+W3C, which _Downshift_ does not. Consequently, we strongly recommend that you
+use the hooks. The hooks have been migrated to the ARIA 1.2 combobox pattern in
+the version 7 of _downshift_. There is a [Migration Guide][migration-guide-v7]
+that documents the changes introduced in version 7.
 
 The `README` on this page covers only the component while each hook has its own
 `README` page. You can navigate to the [hooks page][hooks-readme] or go directly
@@ -397,11 +397,11 @@ Used to determine if the new `selectedItem` has changed compared to the previous
 
 > `function({/* see below */})` | default messages provided in English
 
-This function is passed as props to a `Status` component nested within and
-allows you to create your own assertive ARIA statuses.
+This function is passed as props to a status updating function nested within
+that allows you to create your own ARIA statuses.
 
 A default `getA11yStatusMessage` function is provided that will check
-`resultCount` and return "No results are available." or if there are results ,
+`resultCount` and return "No results are available." or if there are results,
 "`resultCount` results are available, use up and down arrow keys to navigate.
 Press Enter key to select."
 
@@ -478,7 +478,7 @@ of `onStateChange` when `inputValue` is a controlled prop to
 
 ### itemCount
 
-> `number` | optional, defaults the number of times you call getItemProps
+> `number` | optional, defaults to the number of times you call getItemProps
 
 This is useful if you're using some kind of virtual listing component for
 "windowing" (like
@@ -596,7 +596,7 @@ This allows you to customize how the scrolling works when the highlighted index
 changes. It receives the node to be scrolled to and the root node (the root node
 you render in downshift). Internally we use
 [`compute-scroll-into-view`](https://www.npmjs.com/package/compute-scroll-into-view)
-so if you use that package then you wont be adding any additional bytes to your
+so if you use that package then you won't be adding any additional bytes to your
 bundle :)
 
 ## stateChangeTypes
@@ -736,7 +736,7 @@ completely bypass the check.\
 **Please use it with extreme care and only if you are absolutely sure that the
 ref is correctly forwarded otherwise `Downshift` will unexpectedly fail.**\
 See [#235](https://github.com/downshift-js/downshift/issues/235) for the
-discussion that lead to this.
+discussion that led to this.
 
 </details>
 
@@ -876,7 +876,7 @@ apply all of the proper ARIA attributes.
 Optional properties:
 
 - `disabled`: If this is set to `true`, then all of the downshift button event
-  handlers will be omitted (it wont toggle the menu when clicked).
+  handlers will be omitted (it won't toggle the menu when clicked).
 - `aria-label`: The `aria-label` prop is in English. You should probably
   override this yourself so you can provide translations:
 
@@ -1039,8 +1039,8 @@ const ui = (
 
 ### resetIdCounter
 
-Allows reseting the internal id counter which is used to generate unique ids for
-Downshift component.
+Allows resetting the internal id counter which is used to generate unique ids
+for Downshift component.
 
 **This is unnecessary if you are using React 18 or newer**
 
@@ -1058,7 +1058,7 @@ ReactDOMServer.renderToString(...);
 
 ## React Native
 
-Since Downshift renders it's UI using render props, Downshift supports rendering
+Since Downshift renders its UI using render props, Downshift supports rendering
 on React Native with ease. Use components like `<View>`, `<Text>`,
 `<TouchableOpacity>` and others inside of your render method to generate awesome
 autocomplete, dropdown, or selection components.
@@ -1071,7 +1071,7 @@ autocomplete, dropdown, or selection components.
   [Learn more in `getRootProps`](#getrootprops).
 - When using a `<FlatList>` or `<ScrollView>`, be sure to supply the
   [`keyboardShouldPersistTaps`](https://facebook.github.io/react-native/docs/scrollview.html#keyboardshouldpersisttaps)
-  prop to ensure that your text input stays focus, while allowing for taps on
+  prop to ensure that your text input stays focused, while allowing for taps on
   the touchables rendered for your items.
 
 ## Advanced React Component Patterns course
@@ -1104,7 +1104,7 @@ platforms:
 
 If you're just learning downshift, review these in order:
 
-0.  [basic automplete with getRootProps](https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fdownshift%2Fordered-examples%2F00-get-root-props-example.js%3A11%2C21&moduleview=1) -
+0.  [basic autocomplete with getRootProps](https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fdownshift%2Fordered-examples%2F00-get-root-props-example.js%3A11%2C21&moduleview=1) -
     the same as example #1 but using the correct HTML structure as suggested by
     ARIA-WCAG.
 1.  [basic autocomplete](https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fdownshift%2Fordered-examples%2F01-basic-autocomplete.js&moduleview=1) -
@@ -1133,11 +1133,11 @@ Check out these examples of more advanced use/edge cases:
   An example of a highly complex autocomplete component featuring asynchronously
   loading items, multiple selection, and windowing (with react-virtualized)
 - [Downshift HOC and Compound Components](https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fdownshift%2Fother-examples%2Fhoc%2Findex.js&moduleview=1) -
-  An example of how to implementat compound components with
-  `React.createContext` and a downshift higher order component. This is
-  generally not recommended because the render prop API exported by downshift is
-  generally good enough for everyone, but there's nothing technically wrong with
-  doing something like this.
+  An example of how to implement compound components with `React.createContext`
+  and a downshift higher order component. This is generally not recommended
+  because the render prop API exported by downshift is generally good enough for
+  everyone, but there's nothing technically wrong with doing something like
+  this.
 
 **Old Examples exist on [codesandbox.io][examples]:**
 

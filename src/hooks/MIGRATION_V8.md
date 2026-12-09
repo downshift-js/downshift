@@ -19,8 +19,8 @@ hooks and are detailed below.
 ## isItemDisabled
 
 Both `useCombobox` and `useSelect` now support the `isItemDisabled` function.
-This new API is used to mark menu items as disabled, and as such remove the from
-the navigation and prevent them from being selected. The old API required
+This new API is used to mark menu items as disabled, and as such remove them
+from the navigation and prevent them from being selected. The old API required
 passing the `disabled` prop to the `getItemProps` function. This old API has
 been removed and you will receive a console warning if you are trying to use the
 `disabled` prop in getItemProps.
@@ -53,13 +53,13 @@ return (
 )
 ```
 
-The API for Downshift remains unchange.
+The API for Downshift remains unchanged.
 
 Related PR: https://github.com/downshift-js/downshift/pull/1510
 
 ## useCombobox input click
 
-[ARIA 1.2](combobox-aria-example) recommends to toggle the menu open state at
+[ARIA 1.2][combobox-aria-example] recommends to toggle the menu open state at
 input click. Previously, in v7, the menu was opened on receiving focus, from
 both mouse and keyboard. Starting with v8, input focus will not trigger any
 state change anymore. Only the input click event will be handled and will
@@ -115,7 +115,7 @@ Related PR: https://github.com/downshift-js/downshift/pull/1440
 
 Previously, the return value from the getter props returned by both Downshift
 and the hooks was `any`. In v8 we improved the types in order to reflect what is
-actually returned: the default values return by the getter prop function and
+actually returned: the default values returned by the getter prop function and
 whatever else the user passes as arguments. The type changes are done in
 [this PR](https://github.com/downshift-js/downshift/pull/1482) and the
 [8.0.2 PR](https://github.com/downshift-js/downshift/pull/1524). Make sure you

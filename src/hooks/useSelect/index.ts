@@ -109,7 +109,7 @@ function useSelect<Item>(
       })
     }, 500)
 
-    // Cancel any pending debounced calls on mount
+    // Cancel any pending debounced calls on unmount.
     return () => {
       clearTimeoutRef.current?.cancel()
     }

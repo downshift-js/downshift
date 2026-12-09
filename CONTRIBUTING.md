@@ -30,9 +30,7 @@ series [How to Contribute to an Open Source Project on GitHub][egghead]
 
 Please make sure to run the tests before you commit your changes. You can run
 `npm run test:update` which will update any snapshots that need updating. Make
-sure to include those changes (if they exist) in your commit. We also track the
-bundle sizes in a `.size-snapshot.json` file, this will likely update when you
-make changes to the codebase.
+sure to include those changes (if they exist) in your commit.
 
 ### Tests
 
@@ -44,9 +42,10 @@ this project:
   expect. These tests live in `other/misc-tests/__tests__`.
 - test:cover - This is primarily unit tests on the source code and accounts for
   most of the coverage. We enforce 100% code coverage on this library. These
-  tests live in `src/__tests__`
-- test:ts - This runs `tsc` on the codebase to make sure the type script
-  definitions are correct for the `tsx` files in the `test` directory.
+  tests live in `__tests__` folders under `src/` (for example
+  `src/hooks/useCombobox/__tests__`).
+- test:ts - This runs `tsc` on the source code (`src/`) to make sure the
+  TypeScript types are correct.
 - test:ssr - This ensures that downshift works with server-side rendering (it
   can run and render in an environment without the DOM). These tests live in
   `other/ssr/__tests__`
@@ -67,7 +66,7 @@ pre-commit
 
 ## Help needed
 
-Please checkout the [the open issues][issues]
+Please check out [the open issues][issues]
 
 Also, please watch the repo and respond to questions/bug reports/feature
 requests! Thanks!
