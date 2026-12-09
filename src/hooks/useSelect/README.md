@@ -267,7 +267,7 @@ function stateReducer(state, actionAndChanges) {
 ```
 
 > NOTE: This is only called when state actually changes. You should not attempt
-> use this to handle events. If you wish to handle events, put your event
+> to use this to handle events. If you wish to handle events, put your event
 > handlers directly on the elements (make sure to use the prop getters though!
 > For example `<button onBlur={handleBlur} />` should be
 > `<button {...getToggleButtonProps({onBlur: handleBlur})} />`). Also, your
@@ -462,7 +462,7 @@ pass it as props, rather than letting downshift control all its state itself.
 > described above.
 
 > NOTE: This is only called when state actually changes. You should not attempt
-> to use this to handle events. If you wish handle events, put your event
+> to use this to handle events. If you wish to handle events, put your event
 > handlers directly on the elements (make sure to use the prop getters though!
 > For example: `<button onBlur={handleBlur} />` should be
 > `<button {...getToggleButtonProps({onBlur: handleBlur})} />`).
@@ -577,11 +577,11 @@ See [`stateReducer`](#statereducer) for a concrete example on how to use the
 ## Control Props
 
 Downshift manages its own state internally and calls your
-`onSelectedItemChange`, `onIsOpenChange`, `onHighlightedIndexChange`,
-`onInputChange` and `onStateChange` handlers with any relevant changes. The
-state that downshift manages includes: `isOpen`, `selectedItem`, `inputValue`
-and `highlightedIndex`. Returned action function (read more below) can be used
-to manipulate this state and can likely support many of your use cases.
+`onSelectedItemChange`, `onIsOpenChange`, `onHighlightedIndexChange` and
+`onStateChange` handlers with any relevant changes. The state that downshift
+manages includes: `isOpen`, `selectedItem`, `inputValue` and `highlightedIndex`.
+Returned action function (read more below) can be used to manipulate this state
+and can likely support many of your use cases.
 
 However, if more control is needed, you can pass any of these pieces of state as
 a prop (as indicated above) and that state becomes controlled. As soon as
@@ -683,7 +683,7 @@ Optional properties:
   However, if you are just rendering a primitive component like `<div>`, there
   is no need to specify this property. It defaults to `ref`.
 
-  Please keep in mind that menus, for accessiblity purposes, should always be
+  Please keep in mind that menus, for accessibility purposes, should always be
   rendered, regardless of whether you hide it or not. Otherwise, `getMenuProps`
   may throw error if you unmount and remount the menu.
 
@@ -780,7 +780,7 @@ Optional properties:
 #### `getToggleButtonProps`
 
 Call this and apply the returned props to a `div` element that will act as a
-triggering button. Since ARIA 1.2, the trigger element will reiceve a `combobox`
+triggering button. Since ARIA 1.2, the trigger element will receive a `combobox`
 role, so a `<button>` is not considered correct markup anymore. It allows you to
 toggle the `Menu` component.
 
@@ -797,11 +797,11 @@ Optional properties:
 
 - `refKey`: if you're rendering a composite component, that component will need
   to accept a prop which it forwards to the root DOM element. Commonly, folks
-  call this `innerRef`. So you'd call: `getToggleButton({refKey: 'innerRef'})`
-  and your composite component would forward like:
-  `<button ref={props.innerRef} />`. However, if you are just rendering a
-  primitive component like `<div>`, there is no need to specify this property.
-  It defaults to `ref`.
+  call this `innerRef`. So you'd call:
+  `getToggleButtonProps({refKey: 'innerRef'})` and your composite component
+  would forward like: `<button ref={props.innerRef} />`. However, if you are
+  just rendering a primitive component like `<div>`, there is no need to specify
+  this property. It defaults to `ref`.
 
 - `aria-label`: By default the toggle element will add an `aria-labelledby` that
   refers to the `<label>` rendered with `getLabelProps`. However, if you provide
@@ -836,6 +836,7 @@ These are functions you can call to change the state of the downshift
 | `openMenu`            | `function()`              | opens the menu                                        |
 | `selectItem`          | `function(item: any)`     | selects the given item                                |
 | `setHighlightedIndex` | `function(index: number)` | call to set a new highlighted index                   |
+| `setInputValue`       | `function(value: string)` | call to set a new value for the typed characters      |
 | `toggleMenu`          | `function()`              | toggle the menu open state                            |
 | `reset`               | `function()`              | this resets downshift's state to a reasonable default |
 
@@ -850,7 +851,7 @@ These are values that represent the current state of the downshift component.
 | `highlightedIndex` | `number`  | the currently highlighted item    |
 | `isOpen`           | `boolean` | the menu open state               |
 | `selectedItem`     | `any`     | the currently selected item input |
-| `keysSoFar`        | `string`  | the character keys typed so far   |
+| `inputValue`       | `string`  | the character keys typed so far   |
 
 ## Event Handlers
 
@@ -893,15 +894,15 @@ described below.
   item in the list.
 - `Home`: If the menu is closed, it will open it. It will also highlight the
   first item in the list.
-- `PageUp`: If the menu is open, it will move the highlight the item 10
-  positions before the current selection.
-- `PageDown`: If the menu is open, it will move the highlight the item 10
-  positions after the current selection.
+- `PageUp`: If the menu is open, it will move the highlight 10 positions before
+  the current selection.
+- `PageDown`: If the menu is open, it will move the highlight 10 positions after
+  the current selection.
 - `Escape`: It will close the menu without selecting anything and keeps focus to
   the toggle button.
-- `Blur(Tab, Shift+Tab, MouseClick outside)`: It will close the menu will select
-  the highlighted item if any. Focus is handled naturally (next / previous
-  elemenent in the tab order, body element if click outside.).
+- `Blur(Tab, Shift+Tab, MouseClick outside)`: It will close the menu and will
+  select the highlighted item if any. Focus is handled naturally (next /
+  previous element in the tab order, body element if click outside.).
 
 #### Menu
 
@@ -923,11 +924,11 @@ before the default handlers:
 
 ```javascript
 const items = [...] // items here.
-const {getMenuProps} = useSelect({items})
+const {getToggleButtonProps} = useSelect({items})
 const ui = (
-  /* button, label, ... */
-  <ul
-    {...getMenuProps({
+  /* label, menu, ... */
+  <div
+    {...getToggleButtonProps({
       onKeyDown: event => {
         // your custom keyDown handler here.
       },
@@ -940,11 +941,11 @@ If you would like to prevent the default handler behavior in some cases, you can
 set the event's `preventDownshiftDefault` property to `true`:
 
 ```javascript
-const {getMenuProps} = useSelect({items})
+const {getToggleButtonProps} = useSelect({items})
 const ui = (
-  /* button, label, ... */
-  <ul
-    {...getMenuProps({
+  /* label, menu, ... */
+  <div
+    {...getToggleButtonProps({
       onKeyDown: event => {
         // your custom keyDown handler here.
         if (event.key === 'Enter') {
@@ -964,11 +965,11 @@ favor of your own, you can bypass prop getters:
 
 ```javascript
 const items = [...] // items here.
-const {getMenuProps} = useSelect({items})
+const {getToggleButtonProps} = useSelect({items})
 const ui = (
-  /* button, label, ... */
-  <ul
-    {...getMenuProps()}
+  /* label, menu, ... */
+  <div
+    {...getToggleButtonProps()}
     onKeyDown={event => {
       // your custom keyDown handler here.
     }}
@@ -991,7 +992,7 @@ suggestion and the Codesandbox for it, and we will take it from there.
 [sandbox-example]:
   https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Fbasic-usage.js&moduleview=1
 [state-change-file]:
-  https://github.com/downshift-js/downshift/blob/master/src/hooks/useSelect/stateChangeTypes.js
+  https://github.com/downshift-js/downshift/blob/master/src/hooks/useSelect/stateChangeTypes.ts
 [blog-post-prop-getters]:
   https://blog.kentcdodds.com/how-to-give-rendering-control-to-users-with-prop-getters-549eaef76acf
 [docsite]: https://downshift-js.com/

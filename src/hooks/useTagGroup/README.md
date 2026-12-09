@@ -200,7 +200,7 @@ Called each time the items in state changed. Adding items can be done using
   state change. This object is guaranteed to contain the `items` property with
   the newly selected value. This also has a `type` property which you can learn
   more about in the [`stateChangeTypes`](#statechangetypes) section. This
-  property will be part of the actions that can trigger a `items` change, for
+  property will be part of the actions that can trigger an `items` change, for
   example `useTagGroup.stateChangeTypes.FunctionAddItem`.
 
 ### stateReducer
@@ -236,8 +236,8 @@ function stateReducer(state, actionAndChanges) {
   const {type, changes} = actionAndChanges
   // resets active item to the first when removing an item
   switch (type) {
-    case useSelect.stateChangeTypes.TagGroupKeyDownBackspace:
-    case useSelect.stateChangeTypes.TagGroupKeyDownDelete:
+    case useTagGroup.stateChangeTypes.TagGroupKeyDownBackspace:
+    case useTagGroup.stateChangeTypes.TagGroupKeyDownDelete:
       return {
         ...changes, // default tagGroup new state changes on item removal.
         activeIndex: changes.items.length === 0 ? -1 : 0,
@@ -249,7 +249,7 @@ function stateReducer(state, actionAndChanges) {
 ```
 
 > NOTE: This is only called when state actually changes. You should not attempt
-> use this to handle events. If you wish to handle events, put your event
+> to use this to handle events. If you wish to handle events, put your event
 > handlers directly on the elements (make sure to use the prop getters though!
 > For example `<button onBlur={handleBlur} />` should be
 > `<button {...getTagRemoveProps({onBlur: handleBlur})} />`). Also, your reducer
@@ -268,7 +268,7 @@ be removed and will be marked as disabled for screen readers.
 
 ### initialItems
 
-> `any[]` | defaults to `null`
+> `any[]` | defaults to `[]`
 
 Pass an items collection that should be selected when useTagGroup is
 initialized.
@@ -277,7 +277,7 @@ initialized.
 
 > `number` | defaults to `0` if there are initial items or `-1` otherwise.
 
-Pass a boolean that sets the open state of the menu when useTagGroup is
+Pass a number that sets the index of the active tag when useTagGroup is
 initialized.
 
 ### onActiveIndexChange
@@ -291,7 +291,7 @@ clicking the tag or by using left and right arrows while a tag is focused.
   state change. This object is guaranteed to contain the `activeIndex` property
   with the new value. This also has a `type` property which you can learn more
   about in the [`stateChangeTypes`](#statechangetypes) section. This property
-  will be part of the actions that can trigger a `activeIndex` change, for
+  will be part of the actions that can trigger an `activeIndex` change, for
   example `useTagGroup.stateChangeTypes.TagGroupKeyDownArrowRight`.
 
 ### onStateChange
@@ -300,8 +300,8 @@ clicking the tag or by using left and right arrows while a tag is focused.
 
 This function is called anytime the internal state changes. This can be useful
 if you're using useTagGroup as a "controlled" hook, where you manage some or all
-of the state (e.g., isOpen, selectedItem, highlightedIndex, etc) and then pass
-it as props, rather than letting useTagGroup control all its state itself.
+of the state (e.g., items and activeIndex) and then pass it as props, rather
+than letting useTagGroup control all its state itself.
 
 - `changes`: These are the properties that actually have changed since the last
   state change. This also has a `type` property which you can learn more about
@@ -313,7 +313,7 @@ it as props, rather than letting useTagGroup control all its state itself.
 > described above.
 
 > NOTE: This is only called when state actually changes. You should not attempt
-> to use this to handle events. If you wish handle events, put your event
+> to use this to handle events. If you wish to handle events, put your event
 > handlers directly on the elements (make sure to use the prop getters though!
 > For example: `<span onBlur={handleBlur} />` should be
 > `<span {...getTagProps({onBlur: handleBlur})} />`).
@@ -468,7 +468,6 @@ props being overridden (or overriding the props returned). For example:
 | `getTagGroupProps`  | `function({})` | returns the props you should apply to the tag group container element you render.    |
 | `getTagProps`       | `function({})` | returns the props you should apply to any tag elements you render.                   |
 | `getTagRemoveProps` | `function({})` | returns the props you should apply to the tag remove button element that you render. |
-|                     |
 
 #### `getTagGroupProps`
 
@@ -483,12 +482,10 @@ ARIA attributes and event handlers.
 
 Required properties:
 
-- `index`: This is how `useTagRemoveGroup` keeps track of your item when
-  changing the active element through `activeIndex`. By default,
-  `useTagRemoveGroup` will assume the `index` is the order in which you're
-  calling `getTagProps`. This is often good enough, but if you find odd
-  behavior, try setting this explicitly. It's probably best to be explicit about
-  `index` when using a windowing library like `react-virtualized`.
+- `index`: The position of the tag in `items`. This is how `useTagGroup` keeps
+  track of your tag when changing the active element through `activeIndex`.
+  `getTagProps` throws an error if `index` is missing or is not a non-negative
+  integer.
 
 Optional properties:
 
@@ -504,17 +501,11 @@ Optional properties:
   However, if you are just rendering a primitive component like `<div>`, there
   is no need to specify this property. It defaults to `ref`.
 
-In some cases, you might want to completely bypass the `refKey` check. Then you
-can provide the object `{suppressRefError : true}` as the second argument to
-`getTagProps`. **Please use it with extreme care and only if you are absolutely
-sure that the ref is correctly forwarded otherwise `useTagGroup` will
-unexpectedly fail.**
-
 ```jsx
 const {getTagProps, getTagGroupProps, items} = useTagGroup()
 const ui = (
   <div {...getTagGroupProps()}>
-    {!items.length === 0
+    {items.length === 0
       ? null
       : items.map((item, index) => (
           <span {...getTagProps({index, key: item.id})}>{item.name}</span>
@@ -534,7 +525,7 @@ Basically just don't do this:
 
 ```jsx
 items.map((item, index) => {
-  const props = getTagProps({item, index}) // we're calling it here
+  const props = getTagProps({index}) // we're calling it here
   if (!shouldRenderItem(item)) {
     return null // but we're not using props, and downshift thinks we are...
   }
@@ -545,7 +536,9 @@ items.map((item, index) => {
 Instead, you could do this:
 
 ```jsx
-items.filter(shouldRenderItem).map(item => <div {...getTagProps({item})} />)
+items.map((item, index) =>
+  shouldRenderItem(item) ? <div {...getTagProps({index})} /> : null,
+)
 ```
 
 </details>
@@ -567,27 +560,18 @@ button element for each tag, if there is need for such an element
 
 Required properties:
 
-- `index`: This is how `useTagRemoveGroup` keeps track of your item when
-  labelling the remove button. By default, `useTagRemoveGroup` will assume the
-  `index` is the order in which you're calling `getItemProps`. This is often
-  good enough, but if you find odd behavior, try setting this explicitly. It's
-  probably best to be explicit about `index` when using a windowing library like
-  `react-virtualized`.
+- `index`: The position of the tag in `items`. This is how `useTagGroup` keeps
+  track of your tag when labelling the remove button and removing the tag.
+  `getTagRemoveProps` throws an error if `index` is missing or is not a
+  non-negative integer.
 
 Optional properties:
 
-- `ref`: if you need to access the item element via a ref object, you'd call the
-  function like this: `getTagRemoveProps({ref: yourTagRef})`. As a result, the
-  tag element will receive a composed `ref` property, which guarantees that both
-  your code and `useSelect` use the same correct reference to the element.
-
-- `refKey`: if you're rendering a composite component, that component will need
-  to accept a prop which it forwards to the root DOM element. Commonly, folks
-  call this `innerRef`. So you'd call: `getTagRemoveProps({refKey: 'innerRef'})`
-  and your composite component would forward like:
-  `<button ref={props.innerRef} />`. However, if you are just rendering a
-  primitive component like `<div>`, there is no need to specify this property.
-  It defaults to `ref`.
+- `ref`: if you need to access the remove button element via a ref object, you'd
+  call the function like this: `getTagRemoveProps({ref: yourButtonRef})`. As a
+  result, the button element will receive a composed `ref` property, which
+  guarantees that both your code and `useTagGroup` use the same correct
+  reference to the element.
 
 ### actions
 
@@ -596,9 +580,9 @@ These are functions you can call to change the state of the downshift
 
 <!-- This table was generated via http://www.tablesgenerator.com/markdown_tables -->
 
-| property  | type                  | description                              |
-| --------- | --------------------- | ---------------------------------------- |
-| `addItem` | `function(item: any)` | it adds the given item to the collection |
+| property  | type                                  | description                                                                            |
+| --------- | ------------------------------------- | -------------------------------------------------------------------------------------- |
+| `addItem` | `function(item: any, index?: number)` | it adds the given item to the collection, at `index` if provided, otherwise at the end |
 
 ### state
 
@@ -647,10 +631,10 @@ before the default handlers:
 
 ```javascript
 const items = [...] // items here.
-const {getTagGroup} = useTagGroup({initialItems: items})
+const {getTagGroupProps} = useTagGroup({initialItems: items})
 const ui = (
   <div
-    {...getTagGroup({
+    {...getTagGroupProps({
       onKeyDown: event => {
         // your custom keyDown handler here.
       },
@@ -664,14 +648,14 @@ set the event's `preventDownshiftDefault` property to `true`:
 
 ```javascript
 const items = [...] // items here.
-const {getTagGroup} = useTagGroup({initialItems: items})
+const {getTagGroupProps} = useTagGroup({initialItems: items})
 const ui = (
   <div
-    {...getTagGroup({
+    {...getTagGroupProps({
       onKeyDown: event => {
         // your custom keyDown handler here.
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-          // Prevent Downshift's default 'Enter' behavior.
+          // Prevent Downshift's default arrow key behavior.
           event.nativeEvent.preventDownshiftDefault = true
 
           // your handler code
@@ -687,10 +671,10 @@ favor of your own, you can bypass prop getters:
 
 ```javascript
 const items = [...] // items here.
-const {getTagGroup} = useTagGroup({initialItems: items})
+const {getTagGroupProps} = useTagGroup({initialItems: items})
 const ui = (
   <div
-    {...getTagGroup()}
+    {...getTagGroupProps()}
     onKeyDown={event => {
       // your custom keyDown handler here.
     }}
