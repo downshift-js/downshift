@@ -12,10 +12,10 @@ a more intuitive and extensible API than `useMultipleSelection`. The
 ## The problem
 
 You have a custom `select` or a `combobox` in your applications which performs a
-multiple selection. You want want the whole experience to be accessible,
-including adding and removing items from selection, navigating between the items
-and back to the dropdown. You also want this solution to be simple to use and
-flexible so you can tailor it further to your specific needs.
+multiple selection. You want the whole experience to be accessible, including
+adding and removing items from selection, navigating between the items and back
+to the dropdown. You also want this solution to be simple to use and flexible so
+you can tailor it further to your specific needs.
 
 ## This solution
 
@@ -152,7 +152,7 @@ function DropdownMultipleCombobox() {
     highlightedIndex,
     getItemProps,
     selectedItem,
-    clearSelection,
+    reset,
   } = useCombobox({
     items,
     inputValue,
@@ -242,7 +242,7 @@ function DropdownMultipleCombobox() {
                   style={{padding: '4px', cursor: 'pointer'}}
                   onClick={e => {
                     e.stopPropagation()
-                    removeSelectedItem(null)
+                    removeSelectedItem(selectedItemForRender)
                   }}
                 >
                   &#10005;
@@ -269,7 +269,12 @@ function DropdownMultipleCombobox() {
             style={{padding: '4px 8px'}}
             aria-label="clear selection"
             data-testid="clear-button"
-            onClick={clearSelection}
+            onClick={() => {
+              // selectedItems and inputValue are controlled, so clear them here.
+              setSelectedItems([])
+              setInputValue('')
+              reset()
+            }}
           >
             &#10007;
           </button>
@@ -329,8 +334,9 @@ when clicking an associated `X` icon for the item.
   state change. This object is guaranteed to contain the `selectedItems`
   property with the new array value. This also has a `type` property which you
   can learn more about in the [`stateChangeTypes`](#statechangetypes) section.
-  This property will be part of the actions that can trigger an `selectedItems`
-  change, for example `useSelect.stateChangeTypes.DropdownKeyDownBackspace`.
+  This property will be part of the actions that can trigger a `selectedItems`
+  change, for example
+  `useMultipleSelection.stateChangeTypes.DropdownKeyDownBackspace`.
 
 ### stateReducer
 
@@ -377,7 +383,7 @@ function stateReducer(state, actionAndChanges) {
 ```
 
 > NOTE: This is only called when state actually changes. You should not attempt
-> use this to handle events. If you wish to handle events, put your event
+> to use this to handle events. If you wish to handle events, put your event
 > handlers directly on the elements (make sure to use the prop getters though!
 > For example `<button onBlur={handleBlur} />` should be
 > `<button {...getToggleButtonProps({onBlur: handleBlur})} />`). Also, your
@@ -392,7 +398,7 @@ function stateReducer(state, actionAndChanges) {
 
 The navigation key that increments `activeIndex` and moves focus to the selected
 item whose index corresponds to the new value. For a `RTL` scenario, a common
-overriden value could be `ArrowLeft`. In some scenarios it can be `ArrowDown`.
+overridden value could be `ArrowLeft`. In some scenarios it can be `ArrowDown`.
 It mostly depends on the UI the user is presented with.
 
 ### keyNavigationPrevious
@@ -401,7 +407,7 @@ It mostly depends on the UI the user is presented with.
 
 The navigation key that decrements `activeIndex` and moves focus to the selected
 item whose index corresponds to the new value. Also moves focus from `dropdown`
-to item with the last index. For a `RTL` scenario, a common overriden value
+to item with the last index. For a `RTL` scenario, a common overridden value
 could be `ArrowRight`. In some scenarios it can be `ArrowUp`. It mostly depends
 on the UI the user is presented with.
 
@@ -462,40 +468,84 @@ function itemToKey(item) {
 
 ### getA11yStatusMessage
 
-> `function({/* see below */})` | default messages provided in English
+> `function({activeIndex, selectedItems}): string` | optional, no default
 
-This function is passed as props to a status updating function nested within
-that allows you to create your own ARIA statuses. It is called when the state
-changes: `selectedItem`, `highlightedIndex`, `inputValue` or `isOpen`.
+After mount, `useMultipleSelection` calls this function when `activeIndex` or
+`selectedItems` changes. Return a string to announce through an ARIA live
+region, or an empty string to skip the announcement.
 
-There is no default function provided anymore since v9, so if there's no prop
-passed, no aria live status message is created. An implementation that resembles
-the previous default is written below, should you want to keep pre v9 behaviour.
+Since v9, removal announcements are opt-in. In this example, activate **Select
+citrus fruit** to replace Apple with Lemon. Both selections contain two items,
+but the live region announces “Apple has been removed.” With the button focused,
+press `ArrowLeft` to focus Lemon, then `Delete` to hear “Lemon has been
+removed.”
 
-We don't provide this as a default anymore since we consider that screen readers
-have been significantly improved and they can convey information about items
-count, possible actions and highlighted items only from the HTML markup, without
-the need for aria-live regions.
+```jsx
+import * as React from 'react'
+import {useMultipleSelection} from 'downshift'
 
-```js
-function getA11yStatusMessage(state) {
-  const {selectedItems} = state
+const initialSelectedItems = [
+  {id: 1, name: 'Apple'},
+  {id: 2, name: 'Orange'},
+]
+const citrusFruit = [
+  {id: 2, name: 'Orange'},
+  {id: 3, name: 'Lemon'},
+]
+const itemToKey = fruit => fruit.id
 
-  if (selectedItems.length === previousSelectedItemsRef.current.length) {
-    return ''
-  }
+export default function FruitSelection() {
+  const previousSelectedItemsRef = React.useRef(initialSelectedItems)
+  const {
+    selectedItems,
+    setSelectedItems,
+    getSelectedItemProps,
+    getDropdownProps,
+  } = useMultipleSelection({
+    initialSelectedItems,
+    itemToKey,
+    getA11yStatusMessage({selectedItems: currentItems}) {
+      const previousItems = previousSelectedItemsRef.current
+      previousSelectedItemsRef.current = currentItems
 
-  const removedSelectedItem = previousSelectedItemsRef.current.find(
-    selectedItem =>
-      selectedItems.findIndex(
-        item => props.itemToKey(item) === props.itemToKey(selectedItem),
-      ) < 0,
+      if (currentItems === previousItems) {
+        return ''
+      }
+
+      const selectedIds = new Set(currentItems.map(itemToKey))
+      return previousItems
+        .filter(fruit => !selectedIds.has(itemToKey(fruit)))
+        .map(fruit => `${fruit.name} has been removed.`)
+        .join(' ')
+    },
+  })
+
+  return (
+    <>
+      <ul aria-label="Selected fruit">
+        {selectedItems.map((selectedItem, index) => (
+          <li
+            key={selectedItem.id}
+            {...getSelectedItemProps({selectedItem, index})}
+          >
+            {selectedItem.name}
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        {...getDropdownProps({onClick: () => setSelectedItems(citrusFruit)})}
+      >
+        Select citrus fruit
+      </button>
+    </>
   )
-
-  // where itemToString is a function that returns the string equivalent for an item.
-  return `${itemToString(removedSelectedItem)} has been removed.`
 }
 ```
+
+Initialize the ref with the hook's starting selection. For a controlled
+component, use the initial value of the `selectedItems` prop. Comparing IDs lets
+the callback recognize Orange across both arrays, even with a new object.
 
 ### onActiveIndexChange
 
@@ -510,8 +560,8 @@ the items and the dropdown.
   state change. This object is guaranteed to contain the `activeIndex` property
   with the new value. This also has a `type` property which you can learn more
   about in the [`stateChangeTypes`](#statechangetypes) section. This property
-  will be part of the actions that can trigger a `activeIndex` change, for
-  example `useSelect.stateChangeTypes.ItemClick`.
+  will be part of the actions that can trigger an `activeIndex` change, for
+  example `useMultipleSelection.stateChangeTypes.SelectedItemClick`.
 
 ### onStateChange
 
@@ -532,7 +582,7 @@ rather than letting downshift control all its state itself.
 > described above.
 
 > NOTE: This is only called when state actually changes. You should not attempt
-> to use this to handle events. If you wish handle events, put your event
+> to use this to handle events. If you wish to handle events, put your event
 > handlers directly on the elements (make sure to use the prop getters though!
 > For example: `<button onBlur={handleBlur} />` should be
 > `<button {...getDropdownProps({onBlur: handleBlur})} />`).
@@ -622,7 +672,7 @@ import {items} from './utils'
 
 const {getDropdownProps, getSelectedItemProps, selectedItems, reset, ...rest} =
   useMultipleSelection({
-    initialSelectedItems: [items[0], [items[1]]],
+    initialSelectedItems: [items[0], items[1]],
     ...otherProps,
   })
 
@@ -743,10 +793,10 @@ It is required to pass either `selectedItem` or `index` to
 Optional properties:
 
 - `ref`: if you need to access the dropdown element via a ref object, you'd call
-  the function like this: `getDropdown({ref: yourDropdownRef})`. As a result,
-  the dropdown element will receive a composed `ref` property, which guarantees
-  that both your code and `useMultipleSelection` use the same correct reference
-  to the element.
+  the function like this: `getSelectedItemProps({ref: yourSelectedItemRef})`. As
+  a result, the dropdown element will receive a composed `ref` property, which
+  guarantees that both your code and `useMultipleSelection` use the same correct
+  reference to the element.
 
 - `refKey`: if you're rendering a composite component, that component will need
   to accept a prop which it forwards to the root DOM element. Commonly, folks
@@ -817,10 +867,10 @@ These are values that represent the current state of the downshift component.
 
 <!-- This table was generated via http://www.tablesgenerator.com/markdown_tables -->
 
-| property        | type     | description                           |
-| --------------- | -------- | ------------------------------------- |
-| `activeIndex`   | `number` | the index of thecurrently active item |
-| `selectedItems` | `any[]`  | the items of the selection            |
+| property        | type     | description                            |
+| --------------- | -------- | -------------------------------------- |
+| `activeIndex`   | `number` | the index of the currently active item |
+| `selectedItems` | `any[]`  | the items of the selection             |
 
 ## Event Handlers
 
@@ -834,8 +884,8 @@ described below.
 
 - `ArrowLeft`: Moves focus from `button`/`input` to the last selected item and
   makes `activeIndex` to be `selectedItems.length - 1`. Performs this action if
-  there are any items selected. `ArrowLeft` can be overriden with any other key
-  depeding on the requirements. More info on
+  there are any items selected. `ArrowLeft` can be overridden with any other key
+  depending on the requirements. More info on
   [`keyNavigationPrevious`](#keynavigationprevious).
 - `Backspace`: Removes the last selected item from selection. It always performs
   this action on a non-input element. If the `dropdown` is a `combobox` the text
@@ -854,12 +904,12 @@ described below.
   `activeIndex` becomes `-1`.
 - `Backspace`: Same effect as `Delete`.
 - `ArrowLeft`: Moves `activeIndex` and focus to previous item. It stops at the
-  first item in the selection. `ArrowLeft` can be overriden with any other key
-  depeding on the requirements. More info on
+  first item in the selection. `ArrowLeft` can be overridden with any other key
+  depending on the requirements. More info on
   [`keyNavigationPrevious`](#keynavigationprevious).
 - `ArrowRight`: Moves `activeIndex` and focus to next item. It will move focus
   to the `dropdown` if it occurs on the last selected item. `ArrowRight` can be
-  overriden with any other key depeding on the requirements. More info on
+  overridden with any other key depending on the requirements. More info on
   [`keyNavigationNext`](#keynavigationnext).
 
 ### Customizing Handlers

@@ -1,7 +1,10 @@
 import * as React from 'react'
 
 import {useCombobox, useMultipleSelection} from '../../src'
-import {type UseMultipleSelectionReturnValue} from '../../src/hooks/useMultipleSelection/index.types'
+import {
+  type UseMultipleSelectionReturnValue,
+  type UseMultipleSelectionStateChange,
+} from '../../src/hooks/useMultipleSelection/index.types'
 import {colors, getExampleLabelClassName} from '../utils'
 
 const initialSelectedItems = colors.slice(0, 2)
@@ -26,7 +29,23 @@ export default function DropdownMultipleCombobox() {
 
   const {getSelectedItemProps, getDropdownProps, removeSelectedItem} =
     useMultipleSelection({
-      initialSelectedItems,
+      selectedItems,
+      onStateChange({
+        selectedItems: newSelectedItems,
+        type,
+      }: UseMultipleSelectionStateChange<string>) {
+        switch (type) {
+          case useMultipleSelection.stateChangeTypes
+            .SelectedItemKeyDownBackspace:
+          case useMultipleSelection.stateChangeTypes.SelectedItemKeyDownDelete:
+          case useMultipleSelection.stateChangeTypes.DropdownKeyDownBackspace:
+          case useMultipleSelection.stateChangeTypes.FunctionRemoveSelectedItem:
+            setSelectedItems(newSelectedItems as string[])
+            break
+          default:
+            break
+        }
+      },
     }) as unknown as UseMultipleSelectionReturnValue<string>
   const {
     isOpen,
@@ -130,7 +149,12 @@ export default function DropdownMultipleCombobox() {
             className="example-button"
             aria-label="clear selection"
             data-testid="clear-button"
-            onClick={() => reset()}
+            onClick={() => {
+              // selectedItems and inputValue are controlled, so clear them here.
+              setSelectedItems([])
+              setInputValue('')
+              reset()
+            }}
           >
             &#10007;
           </button>

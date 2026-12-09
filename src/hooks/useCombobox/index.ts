@@ -152,7 +152,7 @@ function useCombobox<Item>(
       itemsRef.current = {}
     }
   }, [isOpen])
-  // Reset itemRefs on close.
+  // Focus the input when the menu opens, if it is not focused already.
   useEffect(() => {
     if (!isOpen || !environment?.document || !inputRef.current?.focus) {
       return

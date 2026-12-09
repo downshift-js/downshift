@@ -1,7 +1,7 @@
 # Migration from v6 to v7
 
-Since version _7.0.0_ Downshift follows the (ARIA 1.2 guideline for the
-combobox)[select-aria]. This brought a series of changes that are considered
+Since version _7.0.0_ Downshift follows the [ARIA 1.2 guideline for the
+combobox][combobox-aria]. This brought a series of changes that are considered
 breaking, both to the API and the behaviour of downshift's _useSelect_ and
 _useCombobox_ hooks. The list of changes, as well as the migration itself, is
 detailed below.
@@ -29,8 +29,8 @@ detailed below.
 
 ### Focus
 
-Since [ARIA 1.2](select-aria-example), focus stays on the trigger element at all
-times. (Previously)[deprecated-select-aria], it toggled between the trigger and
+Since [ARIA 1.2][select-aria-example], focus stays on the trigger element at all
+times. [Previously][deprecated-select-aria], it toggled between the trigger and
 the menu depending on the open state of the _select_ element. If any of your
 custom implementation involved the focus on the menu element, please change it
 as the focus stays on the trigger even when the menu is open.
@@ -56,8 +56,8 @@ have shifted as shown below:
 
 ### Events
 
-Event changes occured because of the focus shift, as well as new accessibility
-pattern recommendantions.
+Event changes occurred because of the focus shift, as well as new accessibility
+pattern recommendations.
 
 - getToggleButtonProps additions:
   - _ArrowDown+Alt_: opens the menu without any item highlighted.
@@ -92,7 +92,7 @@ pattern recommendantions.
 ### stateChangeTypes
 
 As a consequence of the [event changes](#events), the _stateChangeTypes_
-received in the _stateReducer_ and _on${statePropery}Change_ received the
+received in the _stateReducer_ and _on${stateProperty}Change_ received the
 following modifications:
 
 - MenuKeyDownArrowDown -> ToggleButtonKeyDownArrowDown
@@ -185,9 +185,9 @@ function stateReducer(state, actionAndChanges) {
 
 ### HTML Attributes
 
-The biggest change in [ARIA 1.2](combobox-aria-example) is that the input
+The biggest change in [ARIA 1.2][combobox-aria-example] is that the input
 wrapper element does not receive the combobox role attributes anymore.
-Previously[deprecated-combobox-aria], the role of _combobox_, as well as other
+[Previously][deprecated-combobox-aria], the role of _combobox_, as well as other
 HTML attributes, had to be added on the input parent element. Some attributes
 that belonged to the wrapper element are now added on the input element. The
 changes are as follows:
@@ -221,7 +221,7 @@ below.
 ### stateChangeTypes
 
 As a consequence of the [event changes](#events), the _stateChangeTypes_
-received in the _stateReducer_ and _on${statePropery}Change_ received the
+received in the _stateReducer_ and _on${stateProperty}Change_ received the
 following additions:
 
 - InputKeyDownPageUp
