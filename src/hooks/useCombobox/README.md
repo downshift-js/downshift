@@ -1074,6 +1074,9 @@ described below.
 - `Blur(mouse click outside)`: It will close the menu without selecting any
   element, even if there is one highlighted.
 
+To let the browser handle `Home` and `End` in the input instead, see
+[Keeping native Home and End](#keeping-native-home-and-end).
+
 #### Menu
 
 - `MouseLeave`: Will clear the value of the `highlightedIndex` if it was set.
@@ -1143,6 +1146,51 @@ const ui = (
   />
 )
 ```
+
+#### Keeping native Home and End
+
+While the menu is open, `Home` and `End` highlight the first and last item, so
+the browser's own behavior for these keys in the input doesn't happen. For
+example, `Shift+Home` and `Shift+End` don't select text, and on Windows and
+Linux `Home` and `End` don't move the caret. To let the browser handle these
+keys instead, skip downshift's handler for them:
+
+```javascript
+const {getInputProps, setHighlightedIndex} = useCombobox({items})
+const ui = (
+  /* label, menu, ... */
+  <input
+    {...getInputProps({
+      onKeyDown: event => {
+        if (event.key === 'Home' || event.key === 'End') {
+          // Let the browser handle the key, so Shift+Home selects text.
+          event.nativeEvent.preventDownshiftDefault = true
+          // Optional: the user is editing text again, so clear the highlight,
+          // as the ARIA combobox pattern suggests.
+          setHighlightedIndex(-1)
+        }
+      },
+    })}
+  />
+)
+```
+
+To keep `Home` and `End` for list navigation and only let the browser select
+text, skip downshift's handler only when `Shift` is held:
+
+```javascript
+if ((event.key === 'Home' || event.key === 'End') && event.shiftKey) {
+  event.nativeEvent.preventDownshiftDefault = true
+}
+```
+
+A `stateReducer` can't do this. Downshift's handler calls
+`event.preventDefault()` before the reducer runs, so a reducer can stop the
+highlight from moving but can't give the key back to the browser. If you clear
+the highlight with `setHighlightedIndex(-1)`, your `stateReducer` and
+`onStateChange` receive it as
+`useCombobox.stateChangeTypes.FunctionSetHighlightedIndex`. In TypeScript, type
+the event with `DownshiftEvent`, as shown above.
 
 ## Examples
 
