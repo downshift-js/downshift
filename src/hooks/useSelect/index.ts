@@ -40,8 +40,6 @@ import {
   UseSelectState,
 } from './index.types'
 
-useSelect.stateChangeTypes = stateChangeTypes
-
 function useSelect<Item>(
   userProps: UseSelectProps<Item> = {} as UseSelectProps<Item>,
 ): UseSelectReturnValue<Item> {
@@ -586,4 +584,5 @@ function useSelect<Item>(
   }
 }
 
-export default useSelect
+// Pure annotation lets bundlers drop the hook when it is not imported.
+export default /*#__PURE__*/ Object.assign(useSelect, {stateChangeTypes})

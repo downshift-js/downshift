@@ -39,8 +39,6 @@ import {
   UseComboboxReturnValue,
 } from './index.types'
 
-useCombobox.stateChangeTypes = stateChangeTypes
-
 function useCombobox<Item>(
   userProps: UseComboboxProps<Item> = {} as UseComboboxProps<Item>,
 ): UseComboboxReturnValue<Item> {
@@ -644,4 +642,5 @@ function useCombobox<Item>(
   }
 }
 
-export default useCombobox
+// Pure annotation lets bundlers drop the hook when it is not imported.
+export default /*#__PURE__*/ Object.assign(useCombobox, {stateChangeTypes})

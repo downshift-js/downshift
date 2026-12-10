@@ -1,10 +1,6 @@
 import {useCallback} from 'react'
 
-import {
-  callAllEventHandlers,
-  handleRefs,
-  validatePropTypes,
-} from '../../utils'
+import {callAllEventHandlers, handleRefs, validatePropTypes} from '../../utils'
 import {useControlledReducer} from '../utils'
 import * as stateChangeTypes from './stateChangeTypes'
 import {
@@ -33,9 +29,9 @@ import {
   useRovingTagFocus,
 } from './utils'
 
-const useTagGroup: UseTagGroupInterface = <Item>(
+function useTagGroup<Item>(
   userProps: UseTagGroupProps<Item> = {},
-): UseTagGroupReturnValue<Item> => {
+): UseTagGroupReturnValue<Item> {
   /* State and Props */
 
   validatePropTypes(userProps, useTagGroup, propTypes)
@@ -201,6 +197,8 @@ const useTagGroup: UseTagGroupInterface = <Item>(
   }
 }
 
-useTagGroup.stateChangeTypes = stateChangeTypes
+// Pure annotation lets bundlers drop the hook when it is not imported.
+const useTagGroupWithStateChangeTypes: UseTagGroupInterface =
+  /*#__PURE__*/ Object.assign(useTagGroup, {stateChangeTypes})
 
-export default useTagGroup
+export default useTagGroupWithStateChangeTypes
