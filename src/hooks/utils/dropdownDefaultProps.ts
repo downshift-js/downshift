@@ -17,7 +17,11 @@ export const dropdownDefaultProps = {
     actionAndChanges: (A & {props: any}) & {changes: Partial<S>},
   ): Partial<S> => actionAndChanges.changes,
   scrollIntoView,
-  environment:
-    /* istanbul ignore next (ssr) */
-    typeof window === 'undefined' || isReactNative ? undefined : window,
+  // Pure annotation lets bundlers drop this object when nothing uses it.
+  environment: /*#__PURE__*/ getDefaultEnvironment(),
+}
+
+function getDefaultEnvironment() {
+  /* istanbul ignore next (ssr) */
+  return typeof window === 'undefined' || isReactNative ? undefined : window
 }

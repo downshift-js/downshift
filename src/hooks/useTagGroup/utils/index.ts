@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types'
+import {type PropTypesMap} from '../../../utils'
 
 export {useElementIds} from './useElementIds'
 export {getInitialState} from './getInitialState'
@@ -10,6 +11,10 @@ export {
 export {getMergedProps} from './getMergedProps'
 export {useRovingTagFocus} from './useRovingTagFocus'
 
-export const propTypes = {
-  isItemDisabled: PropTypes.func,
-}
+// Only used in development: the NODE_ENV check lets production builds drop it.
+export const propTypes: PropTypesMap =
+  process.env.NODE_ENV === 'production'
+    ? /* istanbul ignore next (production only) */ {}
+    : {
+        isItemDisabled: PropTypes.func,
+      }

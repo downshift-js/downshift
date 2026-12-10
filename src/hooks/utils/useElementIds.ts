@@ -1,6 +1,6 @@
 import * as React from 'react'
 
-import {generateId} from '../../utils'
+import {generateId, getReactUseId} from '../../utils'
 
 type UseElementIdsProps = {
   id?: string
@@ -19,9 +19,7 @@ type UseElementIdsReturnValue = {
   inputId: string
 }
 
-// https://github.com/downshift-js/downshift/issues/1674#issuecomment-3924320872
-const SafeReact = {...React}
-const reactUseId = SafeReact.useId
+const reactUseId = /*#__PURE__*/ getReactUseId()
 
 export const useElementIds =
   typeof reactUseId === 'function' ? useElementIdsR18 : useElementIdsLegacy

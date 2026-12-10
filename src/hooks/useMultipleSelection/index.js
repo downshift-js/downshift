@@ -1,9 +1,5 @@
 import {useRef, useEffect, useCallback, useMemo} from 'react'
-import {
-  callAllEventHandlers,
-  handleRefs,
-  normalizeArrowKey,
-} from '../../utils'
+import {callAllEventHandlers, handleRefs, normalizeArrowKey} from '../../utils'
 import {
   useControlledReducer,
   useIsInitialMount,
@@ -280,6 +276,7 @@ function useMultipleSelection(userProps = {}) {
   }
 }
 
+// Pure annotation lets bundlers drop the hook when it is not imported.
 export default /*#__PURE__*/ Object.assign(useMultipleSelection, {
   stateChangeTypes,
 })

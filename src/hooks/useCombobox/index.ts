@@ -642,5 +642,5 @@ function useCombobox<Item>(
   }
 }
 
-// Keep the property attachment tree-shakeable when the hook is unused.
+// Pure annotation lets bundlers drop the hook when it is not imported.
 export default /*#__PURE__*/ Object.assign(useCombobox, {stateChangeTypes})
