@@ -1,5 +1,22 @@
 import React from 'react'
 
+/**
+ * The event received by a handler passed to a downshift prop getter.
+ * Set `preventDownshiftDefault` to `true`, on the event or on its
+ * `nativeEvent`, to skip downshift's handler for this event.
+ *
+ * @example
+ * getInputProps({
+ *   onKeyDown: (event: DownshiftEvent<React.KeyboardEvent<HTMLInputElement>>) => {
+ *     event.nativeEvent.preventDownshiftDefault = true
+ *   },
+ * })
+ */
+export type DownshiftEvent<E extends React.BaseSyntheticEvent> = E & {
+  preventDownshiftDefault?: boolean
+  nativeEvent: E['nativeEvent'] & {preventDownshiftDefault?: boolean}
+}
+
 export type Overwrite<T, U> = Pick<T, Exclude<keyof T, keyof U>> & U
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- element type unknown at declaration site
