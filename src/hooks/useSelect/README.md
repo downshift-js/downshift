@@ -960,6 +960,22 @@ const ui = (
 )
 ```
 
+In TypeScript, type the event with `DownshiftEvent`, which downshift exports.
+Without it, TypeScript reports that `preventDownshiftDefault` does not exist on
+the event:
+
+```tsx
+import type {DownshiftEvent} from 'downshift'
+
+getToggleButtonProps({
+  onKeyDown: (event: DownshiftEvent<React.KeyboardEvent<HTMLDivElement>>) => {
+    if (event.key === 'Enter') {
+      event.nativeEvent.preventDownshiftDefault = true
+    }
+  },
+})
+```
+
 If you would like to completely override Downshift's behavior for a handler, in
 favor of your own, you can bypass prop getters:
 
