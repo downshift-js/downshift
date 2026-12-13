@@ -576,6 +576,21 @@ describe('getToggleButtonProps', () => {
           expect(getItems()).toHaveLength(items.length)
         })
 
+        test('should search after a selected zero when the menu is closed', async () => {
+          const {user} = renderSelect({
+            items: [10, 0, 11],
+            initialSelectedItem: 0,
+            itemToString: String,
+          })
+
+          await keyDownOnToggleButton(user, '1')
+
+          expect(getToggleButton()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(2),
+          )
+        })
+
         test('should highlight the second item that starts with that key after typing it twice', async () => {
           const char = 'c'
           const expectedItemId = defaultIds.getItemId(
