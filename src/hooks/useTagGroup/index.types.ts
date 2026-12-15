@@ -112,6 +112,7 @@ export interface GetTagGroupPropsReturnValue {
   id: string
   ref?: AnyRef
   role: 'listbox'
+  tabIndex: -1
   'aria-live': 'polite'
   'aria-atomic': 'false'
   'aria-relevant': 'additions'

@@ -129,15 +129,16 @@ describe('getTagRemoveProps', () => {
       expect(getTags()[tagsCount - 2]).toHaveAttribute('tabindex', '0')
     })
 
-    test('click removes the only active item', async () => {
-      const {clickOnRemoveTag, queryByRole} = renderTagGroup({
+    test('click removes the only active item and focuses the tag group', async () => {
+      const {clickOnRemoveTag, queryByRole, getTagGroup} = renderTagGroup({
         initialItems: [defaultProps.initialItems[0] as string],
       })
 
       await clickOnRemoveTag(0)
 
       // eslint-disable-next-line testing-library/prefer-screen-queries
-      expect(queryByRole('tag')).not.toBeInTheDocument()
+      expect(queryByRole('option')).not.toBeInTheDocument()
+      expect(getTagGroup()).toHaveFocus()
     })
   })
 })
