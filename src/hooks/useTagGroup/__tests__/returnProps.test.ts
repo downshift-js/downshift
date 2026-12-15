@@ -61,6 +61,26 @@ describe('returnProps', () => {
 
       expect(result.current.items).toEqual(['test', ...previousItems])
     })
+
+    test.each([
+      [0, 3],
+      [2, 3],
+      [3, 2],
+    ])(
+      'addItem at index %s keeps the same item active, now at index %s',
+      (index, expectedActiveIndex) => {
+        const {result} = renderUseTagGroup({initialActiveIndex: 2})
+
+        const activeItem = result.current.items[2]
+
+        act(() => {
+          result.current.addItem('test', index)
+        })
+
+        expect(result.current.activeIndex).toEqual(expectedActiveIndex)
+        expect(result.current.items[expectedActiveIndex]).toEqual(activeItem)
+      },
+    )
   })
 
   describe('state and props', () => {
