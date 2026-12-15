@@ -86,23 +86,40 @@ function useTagGroup<Item>(
         ...rest
       } = options ?? ({} as GetTagGroupPropsOptions & Extra)
       const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>): void => {
+        // Handle only keys pressed on a tag, not on other elements inside the
+        // group such as an input, and leave key combinations such as
+        // Alt+ArrowLeft or Cmd+Backspace to the browser and the OS.
+        if (
+          !Object.values(itemRefs.current).includes(e.target as HTMLElement) ||
+          e.altKey ||
+          e.ctrlKey ||
+          e.metaKey ||
+          e.shiftKey
+        ) {
+          return
+        }
+
         switch (e.key) {
           case 'ArrowLeft':
+            e.preventDefault()
             dispatch({
               type: stateChangeTypes.TagGroupKeyDownArrowLeft,
             })
             break
           case 'ArrowRight':
+            e.preventDefault()
             dispatch({
               type: stateChangeTypes.TagGroupKeyDownArrowRight,
             })
             break
           case 'Delete':
+            e.preventDefault()
             dispatch({
               type: stateChangeTypes.TagGroupKeyDownDelete,
             })
             break
           case 'Backspace':
+            e.preventDefault()
             dispatch({
               type: stateChangeTypes.TagGroupKeyDownBackspace,
             })
@@ -127,7 +144,7 @@ function useTagGroup<Item>(
 
       return tagGroupProps
     },
-    [dispatch, elementIds.tagGroupId, tagGroupRef],
+    [dispatch, elementIds.tagGroupId, itemRefs, tagGroupRef],
   )
 
   const getTagProps = useCallback(

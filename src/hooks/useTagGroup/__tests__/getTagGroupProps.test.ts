@@ -1,5 +1,6 @@
 import {
   act,
+  fireEvent,
   screen,
   defaultProps,
   renderTagGroup,
@@ -79,14 +80,21 @@ describe('getTagGroupProps', () => {
 
     test('event handler onKeyDown is called along with downshift handler', () => {
       const userOnKeyDown = jest.fn()
+      const tagNode = document.createElement('span')
       const {result} = renderUseTagGroup({initialActiveIndex: 2})
 
       act(() => {
+        const {ref} = result.current.getTagProps({index: 2})
         const {onKeyDown} = result.current.getTagGroupProps({
           onKeyDown: userOnKeyDown,
         })
 
-        onKeyDown({key: 'ArrowLeft'})
+        ;(ref as (node: HTMLElement) => void)(tagNode)
+        onKeyDown({
+          key: 'ArrowLeft',
+          target: tagNode,
+          preventDefault: jest.fn(),
+        })
       })
 
       expect(userOnKeyDown).toHaveBeenCalledTimes(1)
@@ -282,6 +290,60 @@ describe('getTagGroupProps', () => {
 
       expect(tags).toHaveLength(defaultProps.initialItems.length)
       expect(tags[2]).toHaveAttribute('tabindex', '0')
+    })
+
+    test('keys pressed on the group itself do nothing', async () => {
+      const {user, getTags, getTagGroup} = renderTagGroup({
+        initialActiveIndex: 2,
+      })
+
+      act(() => {
+        getTagGroup().focus()
+      })
+      await user.keyboard('{ArrowLeft}{ArrowRight}{Delete}{Backspace}')
+
+      const tags = getTags()
+
+      expect(tags).toHaveLength(defaultProps.initialItems.length)
+      expect(tags[2]).toHaveAttribute('tabindex', '0')
+      expect(getTagGroup()).toHaveFocus()
+    })
+
+    test.each(['Alt', 'Control', 'Meta', 'Shift'])(
+      'keys pressed with %s do nothing',
+      async modifier => {
+        const {clickOnTag, user, getTags} = renderTagGroup()
+
+        await clickOnTag(2)
+        await user.keyboard(
+          `{${modifier}>}{ArrowLeft}{ArrowRight}{Delete}{Backspace}{/${modifier}}`,
+        )
+
+        const tags = getTags()
+
+        expect(tags).toHaveLength(defaultProps.initialItems.length)
+        expect(tags[2]).toHaveAttribute('tabindex', '0')
+        expect(tags[2]).toHaveFocus()
+      },
+    )
+
+    test.each(['ArrowLeft', 'ArrowRight', 'Delete', 'Backspace'])(
+      '%s prevents the default browser behavior',
+      key => {
+        const {getTags} = renderTagGroup()
+
+        expect(fireEvent.keyDown(getTags()[0] as HTMLElement, {key})).toBe(
+          false,
+        )
+      },
+    )
+
+    test('any other key keeps the default browser behavior', () => {
+      const {getTags} = renderTagGroup()
+
+      expect(
+        fireEvent.keyDown(getTags()[0] as HTMLElement, {key: 'Space'}),
+      ).toBe(true)
     })
   })
 })
