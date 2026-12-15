@@ -1,6 +1,5 @@
 /* eslint-disable testing-library/prefer-screen-queries */
 import useTagGroup from '..'
-import {A11Y_DESCRIPTION_ELEMENT_ID} from '../utils'
 import {
   renderTagGroup,
   withOutsideInput,
@@ -512,7 +511,7 @@ describe('props', () => {
       removeEventListener: jest.fn(),
       Node: {} as unknown as typeof window.Node,
     }
-    const {unmount} = renderTagGroup({
+    const {unmount, getTagGroup} = renderTagGroup({
       environment,
     })
 
@@ -521,7 +520,7 @@ describe('props', () => {
     expect(element.setAttribute).toHaveBeenCalledTimes(1)
     expect(element.setAttribute).toHaveBeenCalledWith(
       'id',
-      A11Y_DESCRIPTION_ELEMENT_ID,
+      `${getTagGroup().id}-a11y-description`,
     )
     expect(environment.document.body.appendChild).toHaveBeenCalledTimes(1)
     expect(environment.document.body.appendChild).toHaveBeenCalledWith(element)
@@ -542,6 +541,26 @@ describe('props', () => {
     expect(
       queryByText('Press Delete or Backspace to remove tag.'),
     ).not.toBeInTheDocument()
+  })
+
+  test('removeElementDescription of each tag group describes only its own tags', () => {
+    renderTagGroup({
+      id: 'first',
+      initialItems: ['A'],
+      removeElementDescription: 'first description',
+    })
+    renderTagGroup({
+      id: 'second',
+      initialItems: ['B'],
+      removeElementDescription: 'second description',
+    })
+
+    expect(screen.getByRole('option', {name: 'A'})).toHaveAccessibleDescription(
+      'first description',
+    )
+    expect(screen.getByRole('option', {name: 'B'})).toHaveAccessibleDescription(
+      'second description',
+    )
   })
 
   test('removeElementDescription has a default options', () => {

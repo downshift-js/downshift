@@ -1,4 +1,3 @@
-import {A11Y_DESCRIPTION_ELEMENT_ID} from '../utils'
 import {renderTagGroup, renderUseTagGroup, defaultIds, act} from './utils'
 
 jest.mock('react', () => {
@@ -18,7 +17,9 @@ describe('getTagProps', () => {
 
       expect(tagProps.role).toEqual('option')
       expect(tagProps.tabIndex).toEqual(0)
-      expect(tagProps['aria-describedby']).toEqual(A11Y_DESCRIPTION_ELEMENT_ID)
+      expect(tagProps['aria-describedby']).toEqual(
+        `${defaultIds.tagGroupId}-a11y-description`,
+      )
     })
 
     test('assign default value to id', () => {

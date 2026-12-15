@@ -1,10 +1,10 @@
 import {renderHook, act} from '@testing-library/react'
-import {A11Y_DESCRIPTION_ELEMENT_ID, useAccessibleDescription} from '..'
+import {useAccessibleDescription} from '..'
 
 describe('useAccessibleDescription', () => {
   test('does nothing if document is undefined', () => {
     const {result} = renderHook(() =>
-      useAccessibleDescription(undefined, 'description'),
+      useAccessibleDescription(undefined, 'description', 'description-id'),
     )
 
     expect(result.current).toBeUndefined()
@@ -25,18 +25,16 @@ describe('useAccessibleDescription', () => {
       },
     } as unknown as Document
     const description = 'press delete to remove'
+    const id = 'description-id'
 
     const {unmount} = renderHook(() =>
-      useAccessibleDescription(document, description),
+      useAccessibleDescription(document, description, id),
     )
 
     expect(document.createElement).toHaveBeenCalledTimes(1)
     expect(document.createElement).toHaveBeenCalledWith('div')
     expect(divElement.setAttribute).toHaveBeenCalledTimes(1)
-    expect(divElement.setAttribute).toHaveBeenCalledWith(
-      'id',
-      A11Y_DESCRIPTION_ELEMENT_ID,
-    )
+    expect(divElement.setAttribute).toHaveBeenCalledWith('id', id)
     // eslint-disable-next-line jest-dom/prefer-to-have-style
     expect(divElement.style.display).toEqual('none')
     // eslint-disable-next-line jest-dom/prefer-to-have-text-content

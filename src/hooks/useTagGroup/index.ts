@@ -24,7 +24,6 @@ import {
   propTypes,
   useElementIds,
   useAccessibleDescription,
-  A11Y_DESCRIPTION_ELEMENT_ID,
   getMergedProps,
   useRovingTagFocus,
   getValidActiveIndex,
@@ -58,12 +57,15 @@ function useTagGroup<Item>(
     id: props.id,
     tagGroupId: props.tagGroupId,
   })
+  // Unique per tag group, so that each group's tags point at its own text.
+  const descriptionId = `${elementIds.tagGroupId}-a11y-description`
 
   /* Effects */
 
   useAccessibleDescription(
     props.environment?.document,
     props.removeElementDescription,
+    descriptionId,
   )
 
   const {itemRefs, tagGroupRef} = useRovingTagFocus(
@@ -163,7 +165,7 @@ function useTagGroup<Item>(
       const tagId = elementIds.getTagId(index)
 
       return {
-        'aria-describedby': A11Y_DESCRIPTION_ELEMENT_ID,
+        'aria-describedby': descriptionId,
         [refKey]: handleRefs(ref, itemNode => {
           if (itemNode) {
             itemRefs.current[tagId] = itemNode
@@ -177,7 +179,7 @@ function useTagGroup<Item>(
         ...rest,
       } as GetTagPropsReturnValue & Extra
     },
-    [dispatch, elementIds, activeIndex, itemRefs],
+    [dispatch, elementIds, activeIndex, itemRefs, descriptionId],
   )
 
   const getTagRemoveProps = useCallback(
