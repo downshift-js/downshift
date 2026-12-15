@@ -657,14 +657,21 @@ described below.
 - `ArrowRight`: if a tag is focused and there are multiple tags in the tag
   group, it will move focus to the tag that's placed to the right. If the tag
   has no neighbours to the right, it will move focus to the first tag.
+- `Delete, Backspace`: if a tag is focused, it removes the tag from the tag
+  group and moves the focus to either the next or previous tag, depending on the
+  removed tag index. If it was the last tag, focus moves to the tag group
+  container.
+
+The tag group handles these keys only when they are pressed on a tag, and calls
+`event.preventDefault()` for them. Keys pressed in other elements inside the tag
+group, such as an input, and keys pressed together with `Alt`, `Ctrl`, `Meta`
+(`Cmd`) or `Shift` are left alone, so that shortcuts such as `Alt+ArrowLeft` or
+`Cmd+Backspace` keep working.
 
 #### Tag
 
 - `Click`: moves the focus to this tag. Useful to execute optional actions as
   well, such as opening a non-modal with additional information.
-- `Delete, Backspace`: removes the tag from the tag group and moves the focus to
-  either the next or previous tag, depending on the removed tag index. If it was
-  the last tag, focus moves to the tag group container.
 
 ### Tag Remove
 
