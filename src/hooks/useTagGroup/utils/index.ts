@@ -10,6 +10,7 @@ export {
 } from './useAccessibleDescription'
 export {getMergedProps} from './getMergedProps'
 export {useRovingTagFocus} from './useRovingTagFocus'
+export {getValidActiveIndex} from './getValidActiveIndex'
 
 // Only used in development: the NODE_ENV check lets production builds drop it.
 export const propTypes: PropTypesMap =
