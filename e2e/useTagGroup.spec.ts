@@ -60,6 +60,21 @@ test.describe('useTagGroup', () => {
     await expect(page.getByRole('option', {name: /Blue/i})).toBeFocused()
   })
 
+  test('focuses the tag group after deleting the last tag', async ({page}) => {
+    await page.getByRole('option', {name: /Black/i}).click()
+
+    // eslint-disable-next-line no-await-in-loop
+    for (let count = colors.length; count > 0; count--) {
+      // eslint-disable-next-line no-await-in-loop
+      await page.keyboard.press('Delete')
+    }
+
+    await expect(page.getByRole('option')).toHaveCount(0)
+    await expect(
+      page.getByRole('listbox', {name: /colors example/i}),
+    ).toBeFocused()
+  })
+
   test('removes a tag via remove button', async ({page}) => {
     const blueOption = page.getByRole('option', {name: /Blue/i})
     await blueOption.getByRole('button', {name: /remove/i}).click()

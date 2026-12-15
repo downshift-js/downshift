@@ -3,6 +3,9 @@ import useTagGroup from '..'
 import {A11Y_DESCRIPTION_ELEMENT_ID} from '../utils'
 import {
   renderTagGroup,
+  withOutsideInput,
+  outsideInputTestId,
+  screen,
   renderHook,
   colors,
   renderUseTagGroup,
@@ -78,194 +81,185 @@ describe('props', () => {
     expect(result.current.items).toEqual([colors[2]])
   })
 
-  describe('activeIndex is kept within items', () => {
-    function getTabIndexes(
-      result: ReturnType<typeof renderUseTagGroup>['result'],
-    ) {
-      return result.current.items.map(
-        (_item, index) => result.current.getTagProps({index}).tabIndex,
-      )
-    }
-
-    test('when controlled items go from empty to non-empty', () => {
-      const {result, rerender} = renderUseTagGroup({
-        initialItems: undefined,
-        items: [],
-      })
-
-      expect(result.current.activeIndex).toBe(-1)
-
-      rerender({items: [colors[0] as string]})
-
-      expect(result.current.activeIndex).toBe(0)
-      expect(getTabIndexes(result)).toEqual([0])
+  test('activeIndex past the last item makes the last tag tabbable', () => {
+    const {getTags} = renderTagGroup({
+      initialItems: colors.slice(0, 3),
+      activeIndex: 10,
     })
 
-    test('when controlled items shrink below the active index', () => {
-      const {result, rerender} = renderUseTagGroup({
-        initialItems: undefined,
-        items: colors.slice(0, 5),
-        initialActiveIndex: 4,
-      })
+    const tags = getTags()
 
-      expect(getTabIndexes(result)).toEqual([-1, -1, -1, -1, 0])
-
-      rerender({items: colors.slice(0, 2)})
-
-      expect(result.current.activeIndex).toBe(1)
-      expect(getTabIndexes(result)).toEqual([-1, 0])
-    })
-
-    test('when controlled items become empty', () => {
-      const {result, rerender} = renderUseTagGroup({
-        initialItems: undefined,
-        items: colors.slice(0, 3),
-      })
-
-      rerender({items: []})
-
-      expect(result.current.activeIndex).toBe(-1)
-    })
-
-    test('when controlled activeIndex is past the last item', () => {
-      const {result} = renderUseTagGroup({
-        initialItems: colors.slice(0, 3),
-        activeIndex: 10,
-      })
-
-      expect(result.current.activeIndex).toBe(2)
-      expect(getTabIndexes(result)).toEqual([-1, -1, 0])
-    })
-
-    test('when controlled activeIndex is negative', () => {
-      const {result} = renderUseTagGroup({
-        initialItems: colors.slice(0, 3),
-        activeIndex: -1,
-      })
-
-      expect(result.current.activeIndex).toBe(0)
-      expect(getTabIndexes(result)).toEqual([0, -1, -1])
-    })
-
-    test('when initialActiveIndex is out of range', () => {
-      const {result} = renderUseTagGroup({
-        initialItems: colors.slice(0, 3),
-        initialActiveIndex: 5,
-      })
-
-      expect(result.current.activeIndex).toBe(2)
-      expect(getTabIndexes(result)).toEqual([-1, -1, 0])
-    })
-
-    test('without calling onActiveIndexChange', () => {
-      const onActiveIndexChange = jest.fn()
-      const {rerender} = renderUseTagGroup({
-        initialItems: undefined,
-        items: colors.slice(0, 5),
-        initialActiveIndex: 4,
-        onActiveIndexChange,
-      })
-
-      rerender({items: colors.slice(0, 2), onActiveIndexChange})
-
-      expect(onActiveIndexChange).not.toHaveBeenCalled()
-    })
+    expect(tags[0]).toHaveAttribute('tabindex', '-1')
+    expect(tags[1]).toHaveAttribute('tabindex', '-1')
+    expect(tags[2]).toHaveAttribute('tabindex', '0')
   })
 
-  describe('focus with controlled props', () => {
-    let outsideInput: HTMLInputElement
-
-    beforeEach(() => {
-      outsideInput = document.createElement('input')
-      document.body.appendChild(outsideInput)
+  test('activeIndex below zero makes the first tag tabbable', () => {
+    const {getTags} = renderTagGroup({
+      initialItems: colors.slice(0, 3),
+      activeIndex: -1,
     })
 
-    afterEach(() => {
-      outsideInput.remove()
+    const tags = getTags()
+
+    expect(tags[0]).toHaveAttribute('tabindex', '0')
+    expect(tags[1]).toHaveAttribute('tabindex', '-1')
+    expect(tags[2]).toHaveAttribute('tabindex', '-1')
+  })
+
+  test('initialActiveIndex past the last item makes the last tag tabbable', () => {
+    const {getTags} = renderTagGroup({
+      initialItems: colors.slice(0, 3),
+      initialActiveIndex: 5,
     })
 
-    test('a parent removing an item does not move focus into the group', () => {
-      const {rerenderWithProps} = renderTagGroup({items: colors.slice(0, 3)})
+    const tags = getTags()
 
-      act(() => {
-        outsideInput.focus()
-      })
-      rerenderWithProps({items: colors.slice(0, 2)})
+    expect(tags[0]).toHaveAttribute('tabindex', '-1')
+    expect(tags[1]).toHaveAttribute('tabindex', '-1')
+    expect(tags[2]).toHaveAttribute('tabindex', '0')
+  })
 
-      expect(outsideInput).toHaveFocus()
+  test('activeIndex changed by the parent does not move focus from outside the group', () => {
+    const {rerender} = renderTagGroup({activeIndex: 0}, withOutsideInput)
+    const outsideInput = screen.getByTestId(outsideInputTestId)
+
+    act(() => {
+      outsideInput.focus()
+    })
+    rerender({activeIndex: 2})
+
+    expect(outsideInput).toHaveFocus()
+  })
+
+  test('activeIndex changed by the parent moves focus when a tag has focus', () => {
+    const {getTags, rerender} = renderTagGroup({activeIndex: 0})
+
+    act(() => {
+      getTags()[0]?.focus()
+    })
+    rerender({activeIndex: 2})
+
+    expect(getTags()[2]).toHaveFocus()
+  })
+
+  test('items changed from empty by the parent makes the first tag tabbable', () => {
+    const {getTags, rerender} = renderTagGroup({items: []})
+
+    rerender({items: [colors[0] as string]})
+
+    expect(getTags()[0]).toHaveAttribute('tabindex', '0')
+  })
+
+  test('items shrunk below activeIndex by the parent makes the last tag tabbable', () => {
+    const {getTags, rerender} = renderTagGroup({
+      items: colors.slice(0, 5),
+      initialActiveIndex: 4,
     })
 
-    test('a parent changing activeIndex does not move focus into the group', () => {
-      const {rerenderWithProps} = renderTagGroup({activeIndex: 0})
+    rerender({items: colors.slice(0, 2)})
 
-      act(() => {
-        outsideInput.focus()
-      })
-      rerenderWithProps({activeIndex: 2})
+    const tags = getTags()
 
-      expect(outsideInput).toHaveFocus()
+    expect(tags[0]).toHaveAttribute('tabindex', '-1')
+    expect(tags[1]).toHaveAttribute('tabindex', '0')
+  })
+
+  test('items shrunk below activeIndex by the parent does not call onActiveIndexChange', () => {
+    const onActiveIndexChange = jest.fn()
+    const {rerender} = renderTagGroup({
+      items: colors.slice(0, 5),
+      initialActiveIndex: 4,
+      onActiveIndexChange,
     })
 
-    test('a parent removing the focused tag moves focus to the active tag', async () => {
-      const {clickOnTag, getTags, rerenderWithProps} = renderTagGroup({
-        items: colors.slice(0, 5),
-      })
+    rerender({items: colors.slice(0, 2), onActiveIndexChange})
 
-      await clickOnTag(2)
-      rerenderWithProps({
-        items: [colors[0], colors[1], colors[3], colors[4]] as string[],
-      })
+    expect(onActiveIndexChange).not.toHaveBeenCalled()
+  })
 
-      expect(getTags()[2]).toHaveFocus()
-      expect(getTags()[2]).toHaveTextContent(colors[3] as string)
+  test('items emptied by the parent returns an activeIndex of -1', () => {
+    const {result, rerender} = renderUseTagGroup({items: colors.slice(0, 3)})
+
+    rerender({items: []})
+
+    expect(result.current.activeIndex).toBe(-1)
+  })
+
+  test('items changed by the parent does not move focus from outside the group', () => {
+    const {rerender} = renderTagGroup(
+      {items: colors.slice(0, 3)},
+      withOutsideInput,
+    )
+    const outsideInput = screen.getByTestId(outsideInputTestId)
+
+    act(() => {
+      outsideInput.focus()
+    })
+    rerender({items: colors.slice(0, 2)})
+
+    expect(outsideInput).toHaveFocus()
+  })
+
+  test('items without the focused tag moves focus to the active tag', async () => {
+    const {clickOnTag, getTags, rerender} = renderTagGroup({
+      items: colors.slice(0, 5),
     })
 
-    test('a parent changing activeIndex moves focus when a tag has focus', () => {
-      const {rerenderWithProps, getTags} = renderTagGroup({activeIndex: 0})
-
-      act(() => {
-        getTags()[0]?.focus()
-      })
-      rerenderWithProps({activeIndex: 2})
-
-      expect(getTags()[2]).toHaveFocus()
+    await clickOnTag(2)
+    rerender({
+      items: [colors[0], colors[1], colors[3], colors[4]] as string[],
     })
 
-    test('with controlled items, removing a tag before the active one moves focus to the tag in its place', async () => {
-      const {clickOnRemoveTag, getTags, rerenderWithProps} = renderTagGroup({
-        items: colors.slice(0, 5),
-        initialActiveIndex: 3,
-      })
+    expect(getTags()[2]).toHaveFocus()
+    expect(getTags()[2]).toHaveTextContent(colors[3] as string)
+  })
 
-      // The hook moves activeIndex to 0 first, then the parent removes the tag.
-      await clickOnRemoveTag(0)
-      rerenderWithProps({items: colors.slice(1, 5)})
-
-      expect(getTags()).toHaveLength(4)
-      expect(getTags()[0]).toHaveFocus()
-      expect(getTags()[0]).toHaveTextContent(colors[1] as string)
+  test('items emptied by the parent while a tag has focus focuses the tag group', async () => {
+    const {clickOnTag, getTagGroup, rerender} = renderTagGroup({
+      items: colors.slice(0, 3),
     })
 
-    test('with controlled items and activeIndex, delete moves focus to the next tag', async () => {
-      const {getTags, rerenderWithProps, user} = renderTagGroup({
-        items: colors.slice(0, 5),
-        activeIndex: 2,
-      })
+    await clickOnTag(1)
+    rerender({items: []})
 
-      act(() => {
-        getTags()[2]?.focus()
-      })
-      // Nothing changes until the parent applies the removal.
-      await user.keyboard('{Delete}')
-      rerenderWithProps({
-        items: [colors[0], colors[1], colors[3], colors[4]] as string[],
-        activeIndex: 2,
-      })
+    expect(getTagGroup()).toHaveFocus()
+  })
 
-      expect(getTags()).toHaveLength(4)
-      expect(getTags()[2]).toHaveFocus()
-      expect(getTags()[2]).toHaveTextContent(colors[3] as string)
+  test('items controlled, removing a tag before the active one moves focus to the tag in its place', async () => {
+    const {clickOnRemoveTag, getTags, rerender} = renderTagGroup({
+      items: colors.slice(0, 5),
+      initialActiveIndex: 3,
     })
+
+    // The hook moves activeIndex to 0 first, then the parent removes the tag.
+    await clickOnRemoveTag(0)
+    rerender({items: colors.slice(1, 5)})
+
+    expect(getTags()).toHaveLength(4)
+    expect(getTags()[0]).toHaveFocus()
+    expect(getTags()[0]).toHaveTextContent(colors[1] as string)
+  })
+
+  test('items and activeIndex controlled, delete moves focus to the next tag', async () => {
+    const {getTags, rerender, user} = renderTagGroup({
+      items: colors.slice(0, 5),
+      activeIndex: 2,
+    })
+
+    act(() => {
+      getTags()[2]?.focus()
+    })
+    // Nothing changes until the parent applies the removal.
+    await user.keyboard('{Delete}')
+    rerender({
+      items: [colors[0], colors[1], colors[3], colors[4]] as string[],
+      activeIndex: 2,
+    })
+
+    expect(getTags()).toHaveLength(4)
+    expect(getTags()[2]).toHaveFocus()
+    expect(getTags()[2]).toHaveTextContent(colors[3] as string)
   })
 
   test('id if passed will override downshift default', () => {
@@ -674,5 +668,22 @@ describe('props', () => {
         ...defaultProps.initialItems.slice(3),
       ],
     })
+  })
+
+  test('onItemsChange can move focus elsewhere when the last tag is removed', async () => {
+    const {clickOnTag, user} = renderTagGroup(
+      {
+        initialItems: colors.slice(0, 1),
+        onItemsChange() {
+          screen.getByTestId(outsideInputTestId).focus()
+        },
+      },
+      withOutsideInput,
+    )
+
+    await clickOnTag(0)
+    await user.keyboard('{Delete}')
+
+    expect(screen.getByTestId(outsideInputTestId)).toHaveFocus()
   })
 })

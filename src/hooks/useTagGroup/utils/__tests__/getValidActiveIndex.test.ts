@@ -1,4 +1,4 @@
-import {getValidActiveIndex} from '../getValidActiveIndex'
+import {getValidActiveIndex} from '..'
 
 describe('getValidActiveIndex', () => {
   test('returns -1 when there are no items', () => {

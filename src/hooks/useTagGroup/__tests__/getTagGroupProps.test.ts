@@ -18,7 +18,7 @@ jest.mock('react', () => {
 
 describe('getTagGroupProps', () => {
   describe('hook props', () => {
-    test('assign assigns a role of "listbox" and aria live attributes', () => {
+    test('assign assigns a role of "listbox", tabindex -1 and aria live attributes', () => {
       const {result} = renderUseTagGroup()
       const tagGroupProps = result.current.getTagGroupProps()
 
@@ -27,6 +27,7 @@ describe('getTagGroupProps', () => {
       expect(tagGroupProps['aria-live']).toEqual('polite')
       expect(tagGroupProps['aria-atomic']).toEqual('false')
       expect(tagGroupProps['aria-relevant']).toEqual('additions')
+      expect(tagGroupProps.tabIndex).toEqual(-1)
     })
   })
 
@@ -38,6 +39,42 @@ describe('getTagGroupProps', () => {
         'foo',
         'bar',
       )
+    })
+
+    test('custom ref passed by the user is used', () => {
+      const {result} = renderUseTagGroup()
+      const refFn = jest.fn()
+      const tagGroupNode = {}
+
+      act(() => {
+        const {ref} = result.current.getTagGroupProps({ref: refFn}) as {
+          ref: (node: unknown) => void
+        }
+
+        ref(tagGroupNode)
+      })
+
+      expect(refFn).toHaveBeenCalledTimes(1)
+      expect(refFn).toHaveBeenCalledWith(tagGroupNode)
+    })
+
+    test('custom ref with custom name passed by the user is used', () => {
+      const {result} = renderUseTagGroup()
+      const refFn = jest.fn()
+      const tagGroupNode = {}
+      const tagGroupProps = result.current.getTagGroupProps({
+        refKey: 'blablaRef',
+        ref: refFn,
+      }) as unknown as Record<string, unknown>
+
+      act(() => {
+        ;(tagGroupProps.blablaRef as (node: unknown) => void)(tagGroupNode)
+      })
+
+      expect(refFn).toHaveBeenCalledTimes(1)
+      expect(refFn).toHaveBeenCalledWith(tagGroupNode)
+      expect(tagGroupProps).not.toHaveProperty('ref')
+      expect(tagGroupProps).not.toHaveProperty('refKey')
     })
 
     test('event handler onKeyDown is called along with downshift handler', () => {
@@ -179,8 +216,8 @@ describe('getTagGroupProps', () => {
       expect(getTags()[tagsCount - 2]).toHaveFocus()
     })
 
-    test('delete removes the only active item', async () => {
-      const {clickOnTag, user, queryByRole} = renderTagGroup({
+    test('delete removes the only active item and focuses the tag group', async () => {
+      const {clickOnTag, user, queryByRole, getTagGroup} = renderTagGroup({
         initialItems: [defaultProps.initialItems[0] as string],
       })
 
@@ -188,7 +225,8 @@ describe('getTagGroupProps', () => {
       await user.keyboard('{Delete}')
 
       // eslint-disable-next-line testing-library/prefer-screen-queries
-      expect(queryByRole('tag')).not.toBeInTheDocument()
+      expect(queryByRole('option')).not.toBeInTheDocument()
+      expect(getTagGroup()).toHaveFocus()
     })
 
     test('backspace removes the active item', async () => {
@@ -221,8 +259,8 @@ describe('getTagGroupProps', () => {
       expect(getTags()[tagsCount - 2]).toHaveFocus()
     })
 
-    test('backspace removes the only active item', async () => {
-      const {clickOnTag, user, queryByRole} = renderTagGroup({
+    test('backspace removes the only active item and focuses the tag group', async () => {
+      const {clickOnTag, user, queryByRole, getTagGroup} = renderTagGroup({
         initialItems: [defaultProps.initialItems[0] as string],
       })
 
@@ -230,7 +268,8 @@ describe('getTagGroupProps', () => {
       await user.keyboard('{Backspace}')
 
       // eslint-disable-next-line testing-library/prefer-screen-queries
-      expect(queryByRole('tag')).not.toBeInTheDocument()
+      expect(queryByRole('option')).not.toBeInTheDocument()
+      expect(getTagGroup()).toHaveFocus()
     })
 
     test('any other key does nothing', async () => {

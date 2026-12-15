@@ -7,9 +7,14 @@ import useTagGroup from '../..'
 import {UseTagGroupProps} from '../../index.types'
 import {defaultProps} from './defaultProps'
 
-export function renderTagGroup(props: Partial<UseTagGroupProps<string>> = {}) {
-  const utils = render(<TagGroup {...defaultProps} {...props} />)
+export function renderTagGroup(
+  props: Partial<UseTagGroupProps<string>> = {},
+  uiCallback: (ui: React.ReactElement) => React.ReactElement = ui => ui,
+) {
+  const utils = render(uiCallback(<TagGroup {...defaultProps} {...props} />))
   const user = userEvent.setup()
+  const rerender = (newProps: Partial<UseTagGroupProps<string>>) =>
+    utils.rerender(uiCallback(<TagGroup {...defaultProps} {...newProps} />))
 
   function getTags() {
     return utils.getAllByRole('option')
@@ -30,10 +35,6 @@ export function renderTagGroup(props: Partial<UseTagGroupProps<string>> = {}) {
     await user.click(tag)
   }
 
-  function rerenderWithProps(newProps: Partial<UseTagGroupProps<string>>) {
-    utils.rerender(<TagGroup {...defaultProps} {...newProps} />)
-  }
-
   async function clickOnRemoveTag(index: number) {
     const removeButtons = getTagsRemoves()
 
@@ -47,9 +48,21 @@ export function renderTagGroup(props: Partial<UseTagGroupProps<string>> = {}) {
     clickOnTag,
     clickOnRemoveTag,
     getTagsRemoves,
-    rerenderWithProps,
+    rerender,
     user,
   }
+}
+
+export const outsideInputTestId = 'outside-input'
+
+// A renderTagGroup uiCallback that renders an input outside the tag group.
+export function withOutsideInput(ui: React.ReactElement) {
+  return (
+    <>
+      <input data-testid={outsideInputTestId} />
+      {ui}
+    </>
+  )
 }
 
 function TagGroup(props: Partial<UseTagGroupProps<string>> = {}) {
