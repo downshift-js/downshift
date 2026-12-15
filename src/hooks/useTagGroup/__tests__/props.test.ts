@@ -78,6 +78,100 @@ describe('props', () => {
     expect(result.current.items).toEqual([colors[2]])
   })
 
+  describe('activeIndex is kept within items', () => {
+    function getTabIndexes(
+      result: ReturnType<typeof renderUseTagGroup>['result'],
+    ) {
+      return result.current.items.map(
+        (_item, index) => result.current.getTagProps({index}).tabIndex,
+      )
+    }
+
+    test('when controlled items go from empty to non-empty', () => {
+      const {result, rerender} = renderUseTagGroup({
+        initialItems: undefined,
+        items: [],
+      })
+
+      expect(result.current.activeIndex).toBe(-1)
+
+      rerender({items: [colors[0] as string]})
+
+      expect(result.current.activeIndex).toBe(0)
+      expect(getTabIndexes(result)).toEqual([0])
+    })
+
+    test('when controlled items shrink below the active index', () => {
+      const {result, rerender} = renderUseTagGroup({
+        initialItems: undefined,
+        items: colors.slice(0, 5),
+        initialActiveIndex: 4,
+      })
+
+      expect(getTabIndexes(result)).toEqual([-1, -1, -1, -1, 0])
+
+      rerender({items: colors.slice(0, 2)})
+
+      expect(result.current.activeIndex).toBe(1)
+      expect(getTabIndexes(result)).toEqual([-1, 0])
+    })
+
+    test('when controlled items become empty', () => {
+      const {result, rerender} = renderUseTagGroup({
+        initialItems: undefined,
+        items: colors.slice(0, 3),
+      })
+
+      rerender({items: []})
+
+      expect(result.current.activeIndex).toBe(-1)
+    })
+
+    test('when controlled activeIndex is past the last item', () => {
+      const {result} = renderUseTagGroup({
+        initialItems: colors.slice(0, 3),
+        activeIndex: 10,
+      })
+
+      expect(result.current.activeIndex).toBe(2)
+      expect(getTabIndexes(result)).toEqual([-1, -1, 0])
+    })
+
+    test('when controlled activeIndex is negative', () => {
+      const {result} = renderUseTagGroup({
+        initialItems: colors.slice(0, 3),
+        activeIndex: -1,
+      })
+
+      expect(result.current.activeIndex).toBe(0)
+      expect(getTabIndexes(result)).toEqual([0, -1, -1])
+    })
+
+    test('when initialActiveIndex is out of range', () => {
+      const {result} = renderUseTagGroup({
+        initialItems: colors.slice(0, 3),
+        initialActiveIndex: 5,
+      })
+
+      expect(result.current.activeIndex).toBe(2)
+      expect(getTabIndexes(result)).toEqual([-1, -1, 0])
+    })
+
+    test('without calling onActiveIndexChange', () => {
+      const onActiveIndexChange = jest.fn()
+      const {rerender} = renderUseTagGroup({
+        initialItems: undefined,
+        items: colors.slice(0, 5),
+        initialActiveIndex: 4,
+        onActiveIndexChange,
+      })
+
+      rerender({items: colors.slice(0, 2), onActiveIndexChange})
+
+      expect(onActiveIndexChange).not.toHaveBeenCalled()
+    })
+  })
+
   test('id if passed will override downshift default', () => {
     const {getTagGroup, getTags} = renderTagGroup({
       id: 'my-custom-little-id',
