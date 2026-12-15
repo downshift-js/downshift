@@ -1,6 +1,7 @@
 import {debounce} from './debounce'
 
-const cleanupStatus = debounce((document: Document) => {
+// Pure annotation lets bundlers drop this when nothing uses it.
+const cleanupStatus = /*#__PURE__*/ debounce((document: Document) => {
   getStatusDiv(document).textContent = ''
 }, 500)
 

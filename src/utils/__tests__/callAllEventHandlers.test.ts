@@ -1,6 +1,11 @@
 import * as React from 'react'
 
+import {type DownshiftEvent} from '../../downshift.types'
 import {callAllEventHandlers} from '../callAllEventHandlers'
+
+// Handlers that set the flag are typed on purpose: `npm run test:ts` checks
+// that the documented escape hatch compiles with the exported DownshiftEvent type.
+type ButtonClickEvent = DownshiftEvent<React.SyntheticEvent<HTMLButtonElement>>
 
 test('calls all event handlers in order', () => {
   const fn1 = jest.fn()
@@ -19,7 +24,7 @@ test('calls all event handlers in order', () => {
 })
 
 test('stops calling event handlers if preventDownshiftDefault is set', () => {
-  const fn1 = jest.fn(event => {
+  const fn1 = jest.fn((event: ButtonClickEvent) => {
     event.preventDownshiftDefault = true
   })
   const fn2 = jest.fn()
@@ -37,7 +42,7 @@ test('stops calling event handlers if preventDownshiftDefault is set', () => {
 })
 
 test('stops calling event handlers if nativeEvent.preventDownshiftDefault is set', () => {
-  const fn1 = jest.fn(event => {
+  const fn1 = jest.fn((event: ButtonClickEvent) => {
     event.nativeEvent.preventDownshiftDefault = true
   })
   const fn2 = jest.fn()

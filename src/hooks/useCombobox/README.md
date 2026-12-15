@@ -1075,6 +1075,9 @@ described below.
 - `Blur(mouse click outside)`: It will close the menu without selecting any
   element, even if there is one highlighted.
 
+If `Home` and `End` move the highlight in your editable input, see
+[Keeping native Home and End](#keeping-native-home-and-end).
+
 #### Menu
 
 - `MouseLeave`: Will clear the value of the `highlightedIndex` if it was set.
@@ -1128,6 +1131,22 @@ const ui = (
 )
 ```
 
+In TypeScript, type the event with `DownshiftEvent`, which downshift exports.
+Without it, TypeScript reports that `preventDownshiftDefault` does not exist on
+the event:
+
+```tsx
+import type {DownshiftEvent} from 'downshift'
+
+getInputProps({
+  onKeyDown: (event: DownshiftEvent<React.KeyboardEvent<HTMLInputElement>>) => {
+    if (event.key === 'Enter') {
+      event.nativeEvent.preventDownshiftDefault = true
+    }
+  },
+})
+```
+
 If you would like to completely override Downshift's behavior for a handler, in
 favor of your own, you can bypass prop getters:
 
@@ -1144,6 +1163,50 @@ const ui = (
   />
 )
 ```
+
+#### Keeping native Home and End
+
+In versions that use `Home` and `End` for list navigation in editable inputs,
+`Shift+Home` and `Shift+End` move the highlight instead of selecting text while
+the menu is open. To let the browser handle these keys, skip downshift's handler
+for them:
+
+```javascript
+const {getInputProps, setHighlightedIndex} = useCombobox({items})
+const ui = (
+  /* label, menu, ... */
+  <input
+    {...getInputProps({
+      onKeyDown: event => {
+        if (event.key === 'Home' || event.key === 'End') {
+          // Let the browser handle the key, so Shift+Home selects text.
+          event.nativeEvent.preventDownshiftDefault = true
+          // Optional: the user is editing text again, so clear the highlight,
+          // as the ARIA combobox pattern suggests.
+          setHighlightedIndex(-1)
+        }
+      },
+    })}
+  />
+)
+```
+
+To keep `Home` and `End` for list navigation and only let the browser select
+text, skip downshift's handler only when `Shift` is held:
+
+```javascript
+if ((event.key === 'Home' || event.key === 'End') && event.shiftKey) {
+  event.nativeEvent.preventDownshiftDefault = true
+}
+```
+
+In those versions, a `stateReducer` can't do this. Downshift's handler calls
+`event.preventDefault()` before the reducer runs, so a reducer can stop the
+highlight from moving but can't give the key back to the browser. If you clear
+the highlight with `setHighlightedIndex(-1)`, your `stateReducer` and
+`onStateChange` receive it as
+`useCombobox.stateChangeTypes.FunctionSetHighlightedIndex`. In TypeScript, type
+the event with `DownshiftEvent`, as shown above.
 
 ## Examples
 

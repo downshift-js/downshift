@@ -1,5 +1,5 @@
 import * as React from 'react'
-import {useCombobox} from '..'
+import {useCombobox, type DownshiftEvent} from '..'
 
 export const colors = [
   'Black',
@@ -48,7 +48,16 @@ export default function DropdownCombobox() {
       <label {...getLabelProps()}>Choose an element:</label>
       <div>
         <input
-          {...getInputProps({ref: inputRef})}
+          {...getInputProps({
+            ref: inputRef,
+            onKeyDown: (
+              event: DownshiftEvent<React.KeyboardEvent<HTMLInputElement>>,
+            ) => {
+              if (event.key === 'Enter') {
+                event.nativeEvent.preventDownshiftDefault = true
+              }
+            },
+          })}
           data-testid="combobox-input"
         />
         <button
