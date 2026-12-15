@@ -27,6 +27,7 @@ import {
   A11Y_DESCRIPTION_ELEMENT_ID,
   getMergedProps,
   useRovingTagFocus,
+  getValidActiveIndex,
 } from './utils'
 
 function useTagGroup<Item>(
@@ -44,7 +45,11 @@ function useTagGroup<Item>(
     UseTagGroupMergedProps<Item>
   >(useTagGroupReducer, props, getInitialState, isStateEqual)
 
-  const {activeIndex, items} = state
+  const {items} = state
+  // A controlled `items` or `activeIndex` can leave the stored index outside
+  // the tags. Clamp it, so that exactly one tag is in the tab order whenever
+  // the group has tags.
+  const activeIndex = getValidActiveIndex(state.activeIndex, items.length)
 
   /* Refs */
 
@@ -61,8 +66,10 @@ function useTagGroup<Item>(
     props.removeElementDescription,
   )
 
+  // Uses the stored index, not the clamped one, so that a clamp caused by a
+  // parent changing `items` does not move focus into the group.
   const itemRefs = useRovingTagFocus(
-    activeIndex,
+    state.activeIndex,
     items.length,
     elementIds.getTagId,
   )

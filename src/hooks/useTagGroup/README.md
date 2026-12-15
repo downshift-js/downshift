@@ -278,7 +278,8 @@ initialized.
 > `number` | defaults to `0` if there are initial items or `-1` otherwise.
 
 Pass a number that sets the index of the active tag when useTagGroup is
-initialized.
+initialized. A value outside the items is clamped, as described in
+[activeIndex](#activeindex).
 
 ### onActiveIndexChange
 
@@ -324,6 +325,13 @@ than letting useTagGroup control all its state itself.
 > [the Control Props section](#control-props))
 
 The index of the item that should be active so that it receives focus.
+
+The active tag is the only tag in the tab order, so useTagGroup keeps
+`activeIndex` within the items. A negative value points at the first tag, and a
+value past the end points at the last one. This also applies when `items`
+changes and the old index no longer fits, for example after a parent removes
+tags. The returned `activeIndex` is the clamped value, and it is `-1` only when
+there are no items. Clamping does not call `onActiveIndexChange`.
 
 ### items
 
