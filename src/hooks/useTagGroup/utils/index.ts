@@ -4,10 +4,7 @@ import {type PropTypesMap} from '../../../utils'
 export {useElementIds} from './useElementIds'
 export {getInitialState} from './getInitialState'
 export {isStateEqual} from './isStateEqual'
-export {
-  useAccessibleDescription,
-  A11Y_DESCRIPTION_ELEMENT_ID,
-} from './useAccessibleDescription'
+export {useAccessibleDescription} from './useAccessibleDescription'
 export {getMergedProps} from './getMergedProps'
 export {useRovingTagFocus} from './useRovingTagFocus'
 export {getValidActiveIndex} from './getValidActiveIndex'
