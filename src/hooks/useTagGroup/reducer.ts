@@ -6,6 +6,7 @@ import {
 import * as stateChangeTypes from './stateChangeTypes'
 import {getValidActiveIndex} from './utils'
 
+/* eslint-disable complexity */
 export function useTagGroupReducer<Item>(
   state: UseTagGroupState<Item>,
   action: UseTagGroupReducerAction<Item> & {
@@ -106,8 +107,14 @@ export function useTagGroupReducer<Item>(
         ]
       }
 
+      // An item inserted at or before the active tag pushes it one place to
+      // the right, so shift activeIndex to keep the same tag active.
       const newActiveIndex =
-        activeIndex === -1 ? newItems.length - 1 : activeIndex
+        activeIndex === -1
+          ? newItems.length - 1
+          : action.index !== undefined && action.index <= activeIndex
+            ? activeIndex + 1
+            : activeIndex
 
       changes = {
         items: newItems,
@@ -121,3 +128,4 @@ export function useTagGroupReducer<Item>(
 
   return {...state, ...changes}
 }
+/* eslint-enable complexity */

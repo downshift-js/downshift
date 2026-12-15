@@ -625,9 +625,9 @@ These are functions you can call to change the state of the downshift
 
 <!-- This table was generated via http://www.tablesgenerator.com/markdown_tables -->
 
-| property  | type                                  | description                                                                            |
-| --------- | ------------------------------------- | -------------------------------------------------------------------------------------- |
-| `addItem` | `function(item: any, index?: number)` | it adds the given item to the collection, at `index` if provided, otherwise at the end |
+| property  | type                                  | description                                                                                                                                                                                  |
+| --------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `addItem` | `function(item: any, index?: number)` | it adds the given item to the collection, at `index` if provided, otherwise at the end. The active tag stays the same: if the item is added at or before it, `activeIndex` is shifted by one |
 
 ### state
 
