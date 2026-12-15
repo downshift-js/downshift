@@ -67,6 +67,15 @@ describe('getTagRemoveProps', () => {
       ).toHaveProperty('foo', 'bar')
     })
 
+    test('custom ref passed by the user is passed down unchanged', () => {
+      const refFn = jest.fn()
+      const {result} = renderUseTagGroup()
+
+      expect(
+        result.current.getTagRemoveProps({ref: refFn, index: 0}),
+      ).toHaveProperty('ref', refFn)
+    })
+
     test('event handler onClick is called along with downshift handler', () => {
       const userOnClick = jest.fn()
       const stopPropagation = jest.fn()

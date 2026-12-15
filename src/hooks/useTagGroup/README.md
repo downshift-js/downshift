@@ -614,10 +614,9 @@ Required properties:
 Optional properties:
 
 - `ref`: if you need to access the remove button element via a ref object, you'd
-  call the function like this: `getTagRemoveProps({ref: yourButtonRef})`. As a
-  result, the button element will receive a composed `ref` property, which
-  guarantees that both your code and `useTagGroup` use the same correct
-  reference to the element.
+  call the function like this: `getTagRemoveProps({ref: yourButtonRef})`.
+  `useTagGroup` does not use a ref to the remove button, so your `ref` is passed
+  to the button unchanged.
 
 ### actions
 
