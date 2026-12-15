@@ -331,7 +331,9 @@ The active tag is the only tag in the tab order, so useTagGroup keeps
 value past the end points at the last one. This also applies when `items`
 changes and the old index no longer fits, for example after a parent removes
 tags. The returned `activeIndex` is the clamped value, and it is `-1` only when
-there are no items. Clamping does not call `onActiveIndexChange`.
+there are no items. Clamping does not call `onActiveIndexChange`. The arrow
+keys, Delete, Backspace and `addItem` also start from the clamped value, and the
+keys do nothing when there are no items.
 
 Focus follows `activeIndex` only while a tag has focus. When focus is somewhere
 else, for example in a combobox input, a parent changing `activeIndex` or

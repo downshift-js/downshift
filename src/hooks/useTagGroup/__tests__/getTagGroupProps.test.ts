@@ -198,7 +198,7 @@ describe('getTagGroupProps', () => {
 
       expect(newTagsCount).toEqual(tagsCount - 1)
       expect(
-        screen.queryByRole('tag', {name: defaultProps.initialItems[2]}),
+        screen.queryByRole('option', {name: defaultProps.initialItems[2]}),
       ).not.toBeInTheDocument()
       expect(getTags()[2]).toHaveAttribute('tabindex', '0')
       expect(getTags()[2]).toHaveFocus()
@@ -241,7 +241,7 @@ describe('getTagGroupProps', () => {
 
       expect(newTagsCount).toEqual(tagsCount - 1)
       expect(
-        screen.queryByRole('tag', {name: defaultProps.initialItems[2]}),
+        screen.queryByRole('option', {name: defaultProps.initialItems[2]}),
       ).not.toBeInTheDocument()
       expect(getTags()[2]).toHaveAttribute('tabindex', '0')
       expect(getTags()[2]).toHaveFocus()
