@@ -337,7 +337,19 @@ Focus follows `activeIndex` only while a tag has focus. When focus is somewhere
 else, for example in a combobox input, a parent changing `activeIndex` or
 `items` changes which tag is in the tab order but does not move focus. When the
 focused tag is removed, by Delete, Backspace, its remove button or a parent
-changing `items`, focus moves to the new active tag.
+changing `items`, focus moves to the new active tag. If no tags are left, focus
+moves to the tag group container. To send it somewhere else, such as a combobox
+input, focus that element from `onItemsChange`:
+
+```js
+useTagGroup({
+  onItemsChange({items}) {
+    if (items.length === 0) {
+      inputRef.current.focus()
+    }
+  },
+})
+```
 
 ### items
 
@@ -486,7 +498,25 @@ props being overridden (or overriding the props returned). For example:
 #### `getTagGroupProps`
 
 This method should be applied to the tag group container you render. It applies
-a `listbox` role along with some other ARIA properties and event handlers.
+a `listbox` role along with some other ARIA properties and event handlers. It
+also applies `tabIndex: -1`, so that the container can take focus when its last
+tag is removed.
+
+Optional properties:
+
+- `ref`: if you need to access the tag group element via a ref object, you'd
+  call the function like this: `getTagGroupProps({ref: yourTagGroupRef})`. As a
+  result, the tag group element will receive a composed `ref` property, which
+  guarantees that both your code and `useTagGroup` use the same correct
+  reference to the element.
+
+- `refKey`: if you're rendering a composite component, that component will need
+  to accept a prop which it forwards to the root DOM element. Commonly, folks
+  call this `innerRef`. So you'd call: `getTagGroupProps({refKey: 'innerRef'})`
+  and your composite component would forward like:
+  `<div ref={props.innerRef} />`. However, if you are just rendering a primitive
+  component like `<div>`, there is no need to specify this property. It defaults
+  to `ref`.
 
 #### `getTagProps`
 
@@ -631,12 +661,14 @@ described below.
 - `Click`: moves the focus to this tag. Useful to execute optional actions as
   well, such as opening a non-modal with additional information.
 - `Delete, Backspace`: removes the tag from the tag group and moves the focus to
-  either the next or previous tag, depending on the removed tag index.
+  either the next or previous tag, depending on the removed tag index. If it was
+  the last tag, focus moves to the tag group container.
 
 ### Tag Remove
 
 - `Click`: removes the tag from the tag group and moves the focus to either the
-  next or previous tag, depending on the removed tag index.
+  next or previous tag, depending on the removed tag index. If it was the last
+  tag, focus moves to the tag group container.
 
 ### Customizing Handlers
 

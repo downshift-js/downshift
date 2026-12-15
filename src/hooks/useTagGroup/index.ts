@@ -66,7 +66,7 @@ function useTagGroup<Item>(
     props.removeElementDescription,
   )
 
-  const itemRefs = useRovingTagFocus(
+  const {itemRefs, tagGroupRef} = useRovingTagFocus(
     activeIndex,
     items.length,
     elementIds.getTagId,
@@ -79,8 +79,12 @@ function useTagGroup<Item>(
     <Extra extends Record<string, unknown>>(
       options?: GetTagGroupPropsOptions & Extra,
     ) => {
-      const {onKeyDown, ...rest} =
-        options ?? ({} as GetTagGroupPropsOptions & Extra)
+      const {
+        onKeyDown,
+        refKey = 'ref',
+        ref,
+        ...rest
+      } = options ?? ({} as GetTagGroupPropsOptions & Extra)
       const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>): void => {
         switch (e.key) {
           case 'ArrowLeft':
@@ -108,18 +112,22 @@ function useTagGroup<Item>(
       }
 
       const tagGroupProps = {
+        [refKey]: handleRefs(ref, (tagGroupNode: HTMLElement | null) => {
+          tagGroupRef.current = tagGroupNode
+        }),
         id: elementIds.tagGroupId,
         'aria-live': 'polite',
         'aria-atomic': 'false',
         'aria-relevant': 'additions',
         role: 'listbox',
+        tabIndex: -1,
         onKeyDown: callAllEventHandlers(onKeyDown, handleKeyDown),
         ...rest,
       } as GetTagGroupPropsReturnValue & Extra
 
       return tagGroupProps
     },
-    [dispatch, elementIds.tagGroupId],
+    [dispatch, elementIds.tagGroupId, tagGroupRef],
   )
 
   const getTagProps = useCallback(
