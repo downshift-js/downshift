@@ -333,6 +333,12 @@ changes and the old index no longer fits, for example after a parent removes
 tags. The returned `activeIndex` is the clamped value, and it is `-1` only when
 there are no items. Clamping does not call `onActiveIndexChange`.
 
+Focus follows `activeIndex` only while a tag has focus. When focus is somewhere
+else, for example in a combobox input, a parent changing `activeIndex` or
+`items` changes which tag is in the tab order but does not move focus. When the
+focused tag is removed, by Delete, Backspace, its remove button or a parent
+changing `items`, focus moves to the new active tag.
+
 ### items
 
 > `any[]` | **control prop** (read more about this in
