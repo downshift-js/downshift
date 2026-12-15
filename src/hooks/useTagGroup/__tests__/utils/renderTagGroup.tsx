@@ -30,6 +30,10 @@ export function renderTagGroup(props: Partial<UseTagGroupProps<string>> = {}) {
     await user.click(tag)
   }
 
+  function rerenderWithProps(newProps: Partial<UseTagGroupProps<string>>) {
+    utils.rerender(<TagGroup {...defaultProps} {...newProps} />)
+  }
+
   async function clickOnRemoveTag(index: number) {
     const removeButtons = getTagsRemoves()
 
@@ -43,6 +47,7 @@ export function renderTagGroup(props: Partial<UseTagGroupProps<string>> = {}) {
     clickOnTag,
     clickOnRemoveTag,
     getTagsRemoves,
+    rerenderWithProps,
     user,
   }
 }

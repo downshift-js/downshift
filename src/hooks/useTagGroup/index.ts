@@ -66,12 +66,11 @@ function useTagGroup<Item>(
     props.removeElementDescription,
   )
 
-  // Uses the stored index, not the clamped one, so that a clamp caused by a
-  // parent changing `items` does not move focus into the group.
   const itemRefs = useRovingTagFocus(
-    state.activeIndex,
+    activeIndex,
     items.length,
     elementIds.getTagId,
+    props.environment,
   )
 
   /* Getter functions */

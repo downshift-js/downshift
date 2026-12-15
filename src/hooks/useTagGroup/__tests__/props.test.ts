@@ -172,6 +172,102 @@ describe('props', () => {
     })
   })
 
+  describe('focus with controlled props', () => {
+    let outsideInput: HTMLInputElement
+
+    beforeEach(() => {
+      outsideInput = document.createElement('input')
+      document.body.appendChild(outsideInput)
+    })
+
+    afterEach(() => {
+      outsideInput.remove()
+    })
+
+    test('a parent removing an item does not move focus into the group', () => {
+      const {rerenderWithProps} = renderTagGroup({items: colors.slice(0, 3)})
+
+      act(() => {
+        outsideInput.focus()
+      })
+      rerenderWithProps({items: colors.slice(0, 2)})
+
+      expect(outsideInput).toHaveFocus()
+    })
+
+    test('a parent changing activeIndex does not move focus into the group', () => {
+      const {rerenderWithProps} = renderTagGroup({activeIndex: 0})
+
+      act(() => {
+        outsideInput.focus()
+      })
+      rerenderWithProps({activeIndex: 2})
+
+      expect(outsideInput).toHaveFocus()
+    })
+
+    test('a parent removing the focused tag moves focus to the active tag', async () => {
+      const {clickOnTag, getTags, rerenderWithProps} = renderTagGroup({
+        items: colors.slice(0, 5),
+      })
+
+      await clickOnTag(2)
+      rerenderWithProps({
+        items: [colors[0], colors[1], colors[3], colors[4]] as string[],
+      })
+
+      expect(getTags()[2]).toHaveFocus()
+      expect(getTags()[2]).toHaveTextContent(colors[3] as string)
+    })
+
+    test('a parent changing activeIndex moves focus when a tag has focus', () => {
+      const {rerenderWithProps, getTags} = renderTagGroup({activeIndex: 0})
+
+      act(() => {
+        getTags()[0]?.focus()
+      })
+      rerenderWithProps({activeIndex: 2})
+
+      expect(getTags()[2]).toHaveFocus()
+    })
+
+    test('with controlled items, removing a tag before the active one moves focus to the tag in its place', async () => {
+      const {clickOnRemoveTag, getTags, rerenderWithProps} = renderTagGroup({
+        items: colors.slice(0, 5),
+        initialActiveIndex: 3,
+      })
+
+      // The hook moves activeIndex to 0 first, then the parent removes the tag.
+      await clickOnRemoveTag(0)
+      rerenderWithProps({items: colors.slice(1, 5)})
+
+      expect(getTags()).toHaveLength(4)
+      expect(getTags()[0]).toHaveFocus()
+      expect(getTags()[0]).toHaveTextContent(colors[1] as string)
+    })
+
+    test('with controlled items and activeIndex, delete moves focus to the next tag', async () => {
+      const {getTags, rerenderWithProps, user} = renderTagGroup({
+        items: colors.slice(0, 5),
+        activeIndex: 2,
+      })
+
+      act(() => {
+        getTags()[2]?.focus()
+      })
+      // Nothing changes until the parent applies the removal.
+      await user.keyboard('{Delete}')
+      rerenderWithProps({
+        items: [colors[0], colors[1], colors[3], colors[4]] as string[],
+        activeIndex: 2,
+      })
+
+      expect(getTags()).toHaveLength(4)
+      expect(getTags()[2]).toHaveFocus()
+      expect(getTags()[2]).toHaveTextContent(colors[3] as string)
+    })
+  })
+
   test('id if passed will override downshift default', () => {
     const {getTagGroup, getTags} = renderTagGroup({
       id: 'my-custom-little-id',
