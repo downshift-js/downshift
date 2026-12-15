@@ -4,6 +4,7 @@ import {
   UseTagGroupState,
 } from './index.types'
 import * as stateChangeTypes from './stateChangeTypes'
+import {getValidActiveIndex} from './utils'
 
 export function useTagGroupReducer<Item>(
   state: UseTagGroupState<Item>,
@@ -12,6 +13,9 @@ export function useTagGroupReducer<Item>(
   },
 ): Partial<UseTagGroupState<Item>> {
   const {type} = action
+  // A controlled or initial `activeIndex` may point outside the items. Start
+  // from the same clamped index the hook renders with.
+  const activeIndex = getValidActiveIndex(state.activeIndex, state.items.length)
 
   let changes
 
@@ -22,33 +26,43 @@ export function useTagGroupReducer<Item>(
       }
       break
     case stateChangeTypes.TagGroupKeyDownArrowLeft:
+      // With no tags there is nothing to move to.
+      if (activeIndex === -1) {
+        return state
+      }
+
       changes = {
         activeIndex:
-          state.activeIndex === 0
-            ? state.items.length - 1
-            : state.activeIndex - 1,
+          activeIndex === 0 ? state.items.length - 1 : activeIndex - 1,
       }
       break
     case stateChangeTypes.TagGroupKeyDownArrowRight:
+      if (activeIndex === -1) {
+        return state
+      }
+
       changes = {
         activeIndex:
-          state.activeIndex === state.items.length - 1
-            ? 0
-            : state.activeIndex + 1,
+          activeIndex === state.items.length - 1 ? 0 : activeIndex + 1,
       }
       break
     case stateChangeTypes.TagGroupKeyDownBackspace:
     case stateChangeTypes.TagGroupKeyDownDelete: {
+      // With no tags there is nothing to remove.
+      if (activeIndex === -1) {
+        return state
+      }
+
       const newItems = [
-        ...state.items.slice(0, state.activeIndex),
-        ...state.items.slice(state.activeIndex + 1),
+        ...state.items.slice(0, activeIndex),
+        ...state.items.slice(activeIndex + 1),
       ]
       const newActiveIndex =
         newItems.length === 0
           ? -1
-          : newItems.length === state.activeIndex
-            ? state.activeIndex - 1
-            : state.activeIndex
+          : newItems.length === activeIndex
+            ? activeIndex - 1
+            : activeIndex
       changes = {
         items: newItems,
         activeIndex: newActiveIndex,
@@ -57,6 +71,12 @@ export function useTagGroupReducer<Item>(
     }
     case stateChangeTypes.TagRemoveClick:
       {
+        // A remove button rendered with an index past the items, for example
+        // from a stale list, has no tag to remove.
+        if (action.index >= state.items.length) {
+          return state
+        }
+
         const newItems = [
           ...state.items.slice(0, action.index),
           ...state.items.slice(action.index + 1),
@@ -87,7 +107,7 @@ export function useTagGroupReducer<Item>(
       }
 
       const newActiveIndex =
-        state.activeIndex === -1 ? newItems.length - 1 : state.activeIndex
+        activeIndex === -1 ? newItems.length - 1 : activeIndex
 
       changes = {
         items: newItems,
