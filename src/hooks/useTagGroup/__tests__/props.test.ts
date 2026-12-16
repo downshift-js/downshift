@@ -12,6 +12,9 @@ import {
   defaultProps,
 } from './utils'
 
+// The default isItemDisabled from the merged props.
+const anyFunction: unknown = expect.any(Function)
+
 describe('props', () => {
   test('passing no props object will still work', () => {
     const result = renderHook(() => useTagGroup())
@@ -261,6 +264,81 @@ describe('props', () => {
     expect(getTags()[2]).toHaveTextContent(colors[3] as string)
   })
 
+  test('isItemDisabled makes the first tag that is not disabled tabbable at mount', () => {
+    const {getTags} = renderTagGroup({
+      isItemDisabled: item => item === defaultProps.initialItems[0],
+    })
+
+    const tags = getTags()
+
+    expect(tags[0]).toHaveAttribute('aria-disabled', 'true')
+    expect(tags[0]).not.toHaveAttribute('tabindex')
+    expect(tags[1]).toHaveAttribute('tabindex', '0')
+  })
+
+  test('isItemDisabled prevents a disabled tag from becoming active or focused on click', async () => {
+    const {clickOnTag, user, getTags} = renderTagGroup({
+      isItemDisabled: item => item === defaultProps.initialItems[2],
+    })
+
+    await clickOnTag(2)
+
+    const tags = getTags()
+
+    expect(tags[0]).toHaveAttribute('tabindex', '0')
+    expect(tags[2]).not.toHaveAttribute('tabindex')
+    expect(tags[2]).not.toHaveFocus()
+
+    // Keys pressed after the click do not remove the active tag.
+    await user.keyboard('{Delete}')
+
+    expect(getTags()).toHaveLength(defaultProps.initialItems.length)
+  })
+
+  test('isItemDisabled makes the arrow keys skip disabled tags', async () => {
+    const {clickOnTag, user, getTags} = renderTagGroup({
+      isItemDisabled: item => item === defaultProps.initialItems[2],
+    })
+
+    await clickOnTag(1)
+    await user.keyboard('{ArrowRight}')
+
+    expect(getTags()[3]).toHaveFocus()
+
+    await user.keyboard('{ArrowLeft}')
+
+    expect(getTags()[1]).toHaveFocus()
+  })
+
+  test('isItemDisabled makes delete move focus to the next tag that is not disabled', async () => {
+    const {clickOnTag, user, getTags} = renderTagGroup({
+      isItemDisabled: item => item === defaultProps.initialItems[2],
+    })
+
+    await clickOnTag(1)
+    await user.keyboard('{Delete}')
+
+    const tags = getTags()
+
+    expect(tags).toHaveLength(defaultProps.initialItems.length - 1)
+    expect(tags[2]).toHaveAccessibleName(defaultProps.initialItems[3])
+    expect(tags[2]).toHaveFocus()
+  })
+
+  test('isItemDisabled prevents removing a disabled tag with its remove button', async () => {
+    const disabledItem = defaultProps.initialItems[2] as string
+    const {clickOnRemoveTag, getTags} = renderTagGroup({
+      isItemDisabled: item => item === disabledItem,
+    })
+
+    await clickOnRemoveTag(2)
+
+    const tags = getTags()
+
+    expect(tags).toHaveLength(defaultProps.initialItems.length)
+    expect(tags[2]).toHaveAccessibleName(disabledItem)
+  })
+
   test('id if passed will override downshift default', () => {
     const {getTagGroup, getTags} = renderTagGroup({
       id: 'my-custom-little-id',
@@ -323,6 +401,7 @@ describe('props', () => {
         props: {
           environment: window,
           initialItems: defaultProps.initialItems,
+          isItemDisabled: anyFunction,
           removeElementDescription: 'Press Delete or Backspace to remove tag.',
           stateReducer,
         },
@@ -357,6 +436,7 @@ describe('props', () => {
         props: {
           environment: window,
           initialItems: defaultProps.initialItems,
+          isItemDisabled: anyFunction,
           removeElementDescription: 'Press Delete or Backspace to remove tag.',
           stateReducer,
         },
@@ -381,6 +461,7 @@ describe('props', () => {
         props: {
           environment: window,
           initialItems: defaultProps.initialItems,
+          isItemDisabled: anyFunction,
           removeElementDescription: 'Press Delete or Backspace to remove tag.',
           stateReducer,
         },
@@ -405,6 +486,7 @@ describe('props', () => {
         props: {
           environment: window,
           initialItems: defaultProps.initialItems,
+          isItemDisabled: anyFunction,
           removeElementDescription: 'Press Delete or Backspace to remove tag.',
           stateReducer,
         },
@@ -434,6 +516,7 @@ describe('props', () => {
         props: {
           environment: window,
           initialItems: defaultProps.initialItems,
+          isItemDisabled: anyFunction,
           removeElementDescription: 'Press Delete or Backspace to remove tag.',
           stateReducer,
         },
@@ -463,6 +546,7 @@ describe('props', () => {
         props: {
           environment: window,
           initialItems: defaultProps.initialItems,
+          isItemDisabled: anyFunction,
           removeElementDescription: 'Press Delete or Backspace to remove tag.',
           stateReducer,
         },
@@ -493,6 +577,7 @@ describe('props', () => {
         props: {
           environment: window,
           initialItems: defaultProps.initialItems,
+          isItemDisabled: anyFunction,
           removeElementDescription: 'Press Delete or Backspace to remove tag.',
           stateReducer,
         },

@@ -45,10 +45,15 @@ function useTagGroup<Item>(
   >(useTagGroupReducer, props, getInitialState, isStateEqual)
 
   const {items} = state
+  const {isItemDisabled} = props
   // A controlled `items` or `activeIndex` can leave the stored index outside
-  // the tags. Clamp it, so that exactly one tag is in the tab order whenever
-  // the group has tags.
-  const activeIndex = getValidActiveIndex(state.activeIndex, items.length)
+  // the tags or on a disabled tag. Move it to a valid tag, so that exactly one
+  // tag is in the tab order whenever the group has a tag that can be active.
+  const activeIndex = getValidActiveIndex(
+    state.activeIndex,
+    items,
+    isItemDisabled,
+  )
 
   /* Refs */
 
@@ -163,9 +168,11 @@ function useTagGroup<Item>(
         dispatch({type: stateChangeTypes.TagClick, index})
       }
       const tagId = elementIds.getTagId(index)
+      const disabled = isItemDisabled(items[index] as Item, index)
 
       return {
         'aria-describedby': descriptionId,
+        'aria-disabled': disabled,
         [refKey]: handleRefs(ref, itemNode => {
           if (itemNode) {
             itemRefs.current[tagId] = itemNode
@@ -174,12 +181,25 @@ function useTagGroup<Item>(
         'aria-labelledby': tagId,
         role: 'option',
         id: tagId,
-        onClick: callAllEventHandlers(onClick, handleClick),
-        tabIndex: activeIndex === index ? 0 : -1,
+        // A disabled tag cannot become active, so it gets no click handler.
+        ...(!disabled && {
+          onClick: callAllEventHandlers(onClick, handleClick),
+        }),
+        // A disabled tag gets no tabIndex, so that it cannot take focus, even
+        // when it is clicked.
+        tabIndex: disabled ? undefined : activeIndex === index ? 0 : -1,
         ...rest,
       } as GetTagPropsReturnValue & Extra
     },
-    [dispatch, elementIds, activeIndex, itemRefs, descriptionId],
+    [
+      dispatch,
+      elementIds,
+      activeIndex,
+      itemRefs,
+      descriptionId,
+      isItemDisabled,
+      items,
+    ],
   )
 
   const getTagRemoveProps = useCallback(
@@ -199,16 +219,20 @@ function useTagGroup<Item>(
 
       const tagId = elementIds.getTagId(index)
       const tagRemoveId = `${tagId}-remove`
+      const disabled = isItemDisabled(items[index] as Item, index)
 
       return {
         id: tagRemoveId,
         tabIndex: -1,
+        'aria-disabled': disabled,
         'aria-labelledby': `${tagRemoveId} ${tagId}`,
-        onClick: callAllEventHandlers(onClick, handleClick),
+        ...(!disabled && {
+          onClick: callAllEventHandlers(onClick, handleClick),
+        }),
         ...rest,
       } as GetTagRemovePropsReturnValue & Extra
     },
-    [elementIds, dispatch],
+    [elementIds, dispatch, isItemDisabled, items],
   )
 
   /* Imperative Functions */

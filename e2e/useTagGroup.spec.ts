@@ -1,7 +1,10 @@
 import {test, expect} from '@playwright/test'
 
 test.describe('useTagGroup', () => {
-  const colors = ['Black', 'Red', 'Green', 'Blue', 'Orange']
+  // The tags that can be focused and removed. Blue, between Green and Orange,
+  // is disabled.
+  const colors = ['Black', 'Red', 'Green', 'Orange']
+  const disabledColor = 'Blue'
 
   test.beforeEach(async ({page}) => {
     await page.goto('/useTagGroup')
@@ -17,7 +20,8 @@ test.describe('useTagGroup', () => {
     await page.getByRole('option', {name: /Black/i}).click()
     await expect(page.getByRole('option', {name: /Black/i})).toBeFocused()
 
-    // Arrow Right navigation through all tags
+    // Arrow Right navigation through all tags. Blue is disabled, so it is
+    // skipped between Green and Orange.
     // eslint-disable-next-line no-await-in-loop
     for (let index = 0; index < colors.length; index++) {
       const nextIndex = (index + 1) % colors.length
@@ -55,12 +59,15 @@ test.describe('useTagGroup', () => {
     await expect(page.getByRole('option')).toHaveCount(4)
     await expect(page.getByRole('option', {name: /Green/i})).toBeFocused()
 
+    // Blue, the next tag, is disabled, so focus moves past it to Orange.
     await page.keyboard.press('Backspace')
     await expect(page.getByRole('option')).toHaveCount(3)
-    await expect(page.getByRole('option', {name: /Blue/i})).toBeFocused()
+    await expect(page.getByRole('option', {name: /Orange/i})).toBeFocused()
   })
 
-  test('focuses the tag group after deleting the last tag', async ({page}) => {
+  test('focuses the tag group after deleting the last tag that can be removed', async ({
+    page,
+  }) => {
     await page.getByRole('option', {name: /Black/i}).click()
 
     // eslint-disable-next-line no-await-in-loop
@@ -69,16 +76,18 @@ test.describe('useTagGroup', () => {
       await page.keyboard.press('Delete')
     }
 
-    await expect(page.getByRole('option')).toHaveCount(0)
+    await expect(page.getByRole('option')).toHaveCount(1)
+    await expect(page.getByRole('option', {name: disabledColor})).toBeVisible()
     await expect(
       page.getByRole('listbox', {name: /colors example/i}),
     ).toBeFocused()
   })
 
   test('removes a tag via remove button', async ({page}) => {
-    const blueOption = page.getByRole('option', {name: /Blue/i})
-    await blueOption.getByRole('button', {name: /remove/i}).click()
+    const greenOption = page.getByRole('option', {name: /Green/i})
+    await greenOption.getByRole('button', {name: /remove/i}).click()
 
+    // Blue, the next tag, is disabled, so focus moves past it to Orange.
     await expect(page.getByRole('option')).toHaveCount(4)
     await expect(page.getByRole('option', {name: /Orange/i})).toBeFocused()
   })
@@ -89,5 +98,27 @@ test.describe('useTagGroup', () => {
 
     await expect(page.getByRole('option')).toHaveCount(6)
     await expect(page.getByRole('option', {name: /Lime/i})).toBeVisible()
+  })
+
+  test('does not focus or remove the disabled tag', async ({page}) => {
+    const disabledTag = page.getByRole('option', {name: disabledColor})
+
+    await expect(disabledTag).toHaveAttribute('aria-disabled', 'true')
+
+    // Playwright does not click elements with aria-disabled="true" unless
+    // forced, but a user can still click them.
+    await disabledTag.click({force: true})
+    await expect(disabledTag).not.toBeFocused()
+
+    // Black is still the active tag, and keys pressed after the click do not
+    // remove it.
+    await page.keyboard.press('Delete')
+    await expect(page.getByRole('option')).toHaveCount(5)
+
+    await disabledTag
+      .getByRole('button', {name: /remove/i})
+      .click({force: true})
+    await expect(page.getByRole('option')).toHaveCount(5)
+    await expect(disabledTag).toBeVisible()
   })
 })

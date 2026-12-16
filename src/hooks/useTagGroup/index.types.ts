@@ -31,6 +31,7 @@ export interface UseTagGroupProps<Item> extends Partial<
   id?: string
   initialActiveIndex?: number
   initialItems?: Item[]
+  isItemDisabled?: (item: Item, index: number) => boolean
   onActiveIndexChange?: (changes: UseTagGroupActiveIndexChange<Item>) => void
   onItemsChange?: (changes: UseTagGroupItemsChange<Item>) => void
   onStateChange?: (changes: UseTagGroupStateChange<Item>) => void
@@ -47,10 +48,13 @@ export interface UseTagGroupProps<Item> extends Partial<
 
 export type UseTagGroupMergedProps<Item> = Omit<
   UseTagGroupProps<Item>,
-  'stateReducer' | 'removeElementDescription'
+  'stateReducer' | 'removeElementDescription' | 'isItemDisabled'
 > &
   Required<
-    Pick<UseTagGroupProps<Item>, 'stateReducer' | 'removeElementDescription'>
+    Pick<
+      UseTagGroupProps<Item>,
+      'stateReducer' | 'removeElementDescription' | 'isItemDisabled'
+    >
   >
 
 export interface UseTagGroupInterface {
@@ -83,12 +87,13 @@ export interface GetTagPropsOptions extends React.HTMLProps<HTMLElement> {
 
 export interface GetTagPropsReturnValue {
   'aria-describedby': string
+  'aria-disabled': boolean
   id: string
   ref?: AnyRef
   role: 'option'
   onPress?: (event: React.BaseSyntheticEvent) => void
   onClick?: React.MouseEventHandler
-  tabIndex: 0 | -1
+  tabIndex: 0 | -1 | undefined
 }
 
 export interface GetTagRemovePropsOptions extends React.HTMLProps<HTMLElement> {
@@ -97,6 +102,7 @@ export interface GetTagRemovePropsOptions extends React.HTMLProps<HTMLElement> {
 
 export interface GetTagRemovePropsReturnValue {
   id: string
+  'aria-disabled': boolean
   'aria-labelledby': string
   onPress?: (event: React.BaseSyntheticEvent) => void
   onClick?: React.MouseEventHandler

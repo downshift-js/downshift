@@ -263,8 +263,23 @@ function stateReducer(state, actionAndChanges) {
 > `function(item: any, index: number)` | defaults to: `(_item, _index) => false`
 
 If an item needs to be marked as disabled, this function needs to return `true`
-for that item. Disabled items will be skipped from keyboard navigation, will not
-be removed and will be marked as disabled for screen readers.
+for that item. As with disabled items in `useSelect` and `useCombobox`, a
+disabled tag cannot be interacted with:
+
+- it never becomes the active tag, and it gets no `tabIndex`, so it does not
+  receive focus, not even when clicked. Clicking it does nothing, and the arrow
+  keys skip it.
+- it cannot be removed. Its remove button gets no click handler.
+- both the tag and its remove button get `aria-disabled="true"`.
+
+When the active tag would be a disabled one, for example at mount, after a
+removal or because of a controlled [`activeIndex`](#activeindex), the next tag
+that is not disabled becomes active, or the previous one if there is none after
+it. If all tags are disabled, no tag is in the tab order and the keyboard cannot
+reach the tag group.
+
+Removing a tag by changing a controlled [`items`](#items) prop is up to you, so
+check `isItemDisabled` there as well.
 
 ### initialItems
 
@@ -330,10 +345,12 @@ The active tag is the only tag in the tab order, so useTagGroup keeps
 `activeIndex` within the items. A negative value points at the first tag, and a
 value past the end points at the last one. This also applies when `items`
 changes and the old index no longer fits, for example after a parent removes
-tags. The returned `activeIndex` is the clamped value, and it is `-1` only when
-there are no items. Clamping does not call `onActiveIndexChange`. The arrow
-keys, Delete, Backspace and `addItem` also start from the clamped value, and the
-keys do nothing when there are no items.
+tags. It also moves off a [disabled](#isitemdisabled) tag. The returned
+`activeIndex` is the resulting value, and it is `-1` only when there are no
+items, or all of them are disabled. Clamping does not call
+`onActiveIndexChange`. The arrow keys, Delete, Backspace and `addItem` also
+start from this value, and the keys do nothing when there are no items, or all
+of them are disabled.
 
 Focus follows `activeIndex` only while a tag has focus. When focus is somewhere
 else, for example in a combobox input, a parent changing `activeIndex` or
@@ -651,15 +668,17 @@ described below.
 #### Tag Group
 
 - `ArrowLeft`: if a tag is focused and there are multiple tags in the tag group,
-  it will move focus to the tag that's placed to the left. If the tag has no
-  neighbours to the left, it will move focus to the last tag.
+  it will move focus to the tag that's placed to the left, skipping
+  [disabled](#isitemdisabled) tags. If the tag has no neighbours to the left, it
+  will move focus to the last tag.
 - `ArrowRight`: if a tag is focused and there are multiple tags in the tag
-  group, it will move focus to the tag that's placed to the right. If the tag
-  has no neighbours to the right, it will move focus to the first tag.
+  group, it will move focus to the tag that's placed to the right, skipping
+  disabled tags. If the tag has no neighbours to the right, it will move focus
+  to the first tag.
 - `Delete, Backspace`: if a tag is focused, it removes the tag from the tag
-  group and moves the focus to either the next or previous tag, depending on the
-  removed tag index. If it was the last tag, focus moves to the tag group
-  container.
+  group and moves the focus to the next tag that is not disabled, or to the
+  previous one if there is none after it. If no tag that can be focused is left,
+  focus moves to the tag group container.
 
 The tag group handles these keys only when they are pressed on a tag, and calls
 `event.preventDefault()` for them. Keys pressed in other elements inside the tag
@@ -670,13 +689,15 @@ group, such as an input, and keys pressed together with `Alt`, `Ctrl`, `Meta`
 #### Tag
 
 - `Click`: moves the focus to this tag. Useful to execute optional actions as
-  well, such as opening a non-modal with additional information.
+  well, such as opening a non-modal with additional information. Clicking a
+  disabled tag does nothing.
 
 ### Tag Remove
 
-- `Click`: removes the tag from the tag group and moves the focus to either the
-  next or previous tag, depending on the removed tag index. If it was the last
-  tag, focus moves to the tag group container.
+- `Click`: removes the tag from the tag group and moves the focus to the next
+  tag that is not disabled, or to the previous one if there is none after it. If
+  no tag that can be focused is left, focus moves to the tag group container.
+  The remove button of a disabled tag does nothing.
 
 ### Customizing Handlers
 

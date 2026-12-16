@@ -49,4 +49,26 @@ describe('getInitialState', () => {
       }),
     ).toEqual({activeIndex: 2, items})
   })
+
+  test('moves the activeIndex off a disabled item', () => {
+    expect(
+      getInitialState({
+        initialItems: items,
+        isItemDisabled: item => item === 'A',
+      }),
+    ).toEqual({activeIndex: 1, items})
+    expect(
+      getInitialState({
+        initialItems: items,
+        initialActiveIndex: 2,
+        isItemDisabled: item => item === 'C',
+      }),
+    ).toEqual({activeIndex: 1, items})
+  })
+
+  test('sets the activeIndex to -1 when all items are disabled', () => {
+    expect(
+      getInitialState({initialItems: items, isItemDisabled: () => true}),
+    ).toEqual({activeIndex: -1, items})
+  })
 })

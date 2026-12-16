@@ -3,6 +3,8 @@ import * as React from 'react'
 import {useTagGroup} from '../../src'
 import {colors} from '../utils'
 
+// Blue is shown as a disabled tag: it cannot be focused or removed.
+const disabledColor = 'Blue'
 
 export default function TagGroup() {
   const initialItems = colors.slice(0, 5)
@@ -13,7 +15,10 @@ export default function TagGroup() {
     getTagGroupProps,
     items,
     activeIndex,
-  } = useTagGroup({initialItems})
+  } = useTagGroup({
+    initialItems,
+    isItemDisabled: item => item === disabledColor,
+  })
   const itemsToAdd = colors.filter(color => !items.includes(color))
 
   return (
