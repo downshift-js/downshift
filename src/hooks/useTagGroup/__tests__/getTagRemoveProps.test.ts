@@ -47,6 +47,23 @@ describe('getTagRemoveProps', () => {
       )
     })
 
+    test('assign aria-disabled and omit the click handler for a disabled item', () => {
+      const {result} = renderUseTagGroup({
+        isItemDisabled: (_item, index) => index === 1,
+      })
+
+      const enabledTagRemoveProps = result.current.getTagRemoveProps({index: 0})
+      const disabledTagRemoveProps = result.current.getTagRemoveProps({
+        index: 1,
+        onClick: jest.fn(),
+      })
+
+      expect(enabledTagRemoveProps['aria-disabled']).toBe(false)
+      expect(enabledTagRemoveProps.onClick).toBeInstanceOf(Function)
+      expect(disabledTagRemoveProps['aria-disabled']).toBe(true)
+      expect(disabledTagRemoveProps.onClick).toBeUndefined()
+    })
+
     test('calling it without index results in error', () => {
       const {result} = renderUseTagGroup()
 

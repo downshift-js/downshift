@@ -17,7 +17,9 @@ test('reducer throws error if called without proper action type', () => {
 
 describe('activeIndex outside the items', () => {
   const items = ['A', 'B', 'C']
-  const props = {} as UseTagGroupMergedProps<string>
+  const props = {
+    isItemDisabled: () => false,
+  } as unknown as UseTagGroupMergedProps<string>
 
   test.each([
     [-1, 2],
@@ -143,5 +145,112 @@ describe('activeIndex outside the items', () => {
         props,
       }),
     ).toBe(state)
+  })
+})
+
+describe('isItemDisabled', () => {
+  const items = ['A', 'B', 'C', 'D']
+  const props = {
+    isItemDisabled: (item: string) => item === 'B',
+  } as unknown as UseTagGroupMergedProps<string>
+  const allDisabledProps = {
+    isItemDisabled: () => true,
+  } as unknown as UseTagGroupMergedProps<string>
+
+  test.each([
+    {
+      key: 'arrow right',
+      type: stateChangeTypes.TagGroupKeyDownArrowRight,
+      activeIndex: 0,
+      expectedActiveIndex: 2,
+    },
+    {
+      key: 'arrow left',
+      type: stateChangeTypes.TagGroupKeyDownArrowLeft,
+      activeIndex: 2,
+      expectedActiveIndex: 0,
+    },
+    {
+      key: 'arrow right',
+      type: stateChangeTypes.TagGroupKeyDownArrowRight,
+      activeIndex: 3,
+      expectedActiveIndex: 0,
+    },
+    {
+      key: 'arrow left',
+      type: stateChangeTypes.TagGroupKeyDownArrowLeft,
+      activeIndex: 0,
+      expectedActiveIndex: 3,
+    },
+  ])(
+    '$key from $activeIndex skips disabled tags and moves to $expectedActiveIndex',
+    ({type, activeIndex, expectedActiveIndex}) => {
+      const newState = useTagGroupReducer({activeIndex, items}, {type, props})
+
+      expect(newState.activeIndex).toBe(expectedActiveIndex)
+    },
+  )
+
+  test.each([
+    {key: 'delete', type: stateChangeTypes.TagGroupKeyDownDelete},
+    {key: 'backspace', type: stateChangeTypes.TagGroupKeyDownBackspace},
+  ])('$key makes the next tag that is not disabled active', ({type}) => {
+    const newState = useTagGroupReducer({activeIndex: 0, items}, {type, props})
+
+    expect(newState.items).toEqual(['B', 'C', 'D'])
+    expect(newState.activeIndex).toBe(1)
+  })
+
+  test.each([
+    {key: 'delete', type: stateChangeTypes.TagGroupKeyDownDelete},
+    {key: 'backspace', type: stateChangeTypes.TagGroupKeyDownBackspace},
+  ])(
+    '$key with an activeIndex on a disabled tag removes the active tag after it',
+    ({type}) => {
+      const newState = useTagGroupReducer(
+        {activeIndex: 1, items},
+        {type, props},
+      )
+
+      expect(newState.items).toEqual(['A', 'B', 'D'])
+      expect(newState.activeIndex).toBe(2)
+    },
+  )
+
+  test.each([
+    stateChangeTypes.TagGroupKeyDownArrowLeft,
+    stateChangeTypes.TagGroupKeyDownArrowRight,
+    stateChangeTypes.TagGroupKeyDownDelete,
+    stateChangeTypes.TagGroupKeyDownBackspace,
+  ])('%s leaves the state unchanged if all tags are disabled', type => {
+    const state = {activeIndex: 0, items}
+
+    expect(useTagGroupReducer(state, {type, props: allDisabledProps})).toBe(
+      state,
+    )
+  })
+
+  test('remove click makes the next tag that is not disabled active', () => {
+    const newState = useTagGroupReducer(
+      {activeIndex: 3, items},
+      {type: stateChangeTypes.TagRemoveClick, index: 0, props},
+    )
+
+    expect(newState.items).toEqual(['B', 'C', 'D'])
+    expect(newState.activeIndex).toBe(1)
+  })
+
+  test('addItem does not make a disabled item active', () => {
+    const newState = useTagGroupReducer(
+      {activeIndex: -1, items: []},
+      {
+        type: stateChangeTypes.FunctionAddItem,
+        item: 'A',
+        props: allDisabledProps,
+      },
+    )
+
+    expect(newState.items).toEqual(['A'])
+    expect(newState.activeIndex).toBe(-1)
   })
 })

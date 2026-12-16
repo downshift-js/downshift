@@ -13,6 +13,9 @@ export function getMergedProps<Item>(
       /* istanbul ignore next (ssr) */
       typeof window === 'undefined' || isReactNative ? undefined : window,
     removeElementDescription: 'Press Delete or Backspace to remove tag.',
+    isItemDisabled() {
+      return false
+    },
     ...userProps,
   }
 }
