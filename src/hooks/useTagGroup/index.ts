@@ -6,6 +6,7 @@ import * as stateChangeTypes from './stateChangeTypes'
 import {
   GetTagGroupPropsOptions,
   GetTagPropsOptions,
+  GetTagCellPropsOptions,
   GetTagRemovePropsOptions,
   UseTagGroupInterface,
   UseTagGroupProps,
@@ -14,6 +15,7 @@ import {
   UseTagGroupState,
   GetTagRemovePropsReturnValue,
   GetTagPropsReturnValue,
+  GetTagCellPropsReturnValue,
   GetTagGroupPropsReturnValue,
   UseTagGroupMergedProps,
 } from './index.types'
@@ -143,7 +145,9 @@ function useTagGroup<Item>(
         'aria-live': 'polite',
         'aria-atomic': 'false',
         'aria-relevant': 'additions',
-        role: 'listbox',
+        // A grid and not a listbox, because a tag contains a remove button,
+        // and a listbox option cannot contain interactive elements.
+        role: 'grid',
         tabIndex: -1,
         onKeyDown: callAllEventHandlers(onKeyDown, handleKeyDown),
         ...rest,
@@ -179,7 +183,7 @@ function useTagGroup<Item>(
           }
         }),
         'aria-labelledby': tagId,
-        role: 'option',
+        role: 'row',
         id: tagId,
         // A disabled tag cannot become active, so it gets no click handler.
         ...(!disabled && {
@@ -200,6 +204,18 @@ function useTagGroup<Item>(
       isItemDisabled,
       items,
     ],
+  )
+
+  // A grid row must contain a cell, so the tag content is wrapped in one.
+  const getTagCellProps = useCallback(
+    <Extra extends Record<string, unknown>>(
+      options?: GetTagCellPropsOptions & Extra,
+    ) =>
+      ({
+        role: 'gridcell',
+        ...options,
+      }) as GetTagCellPropsReturnValue & Extra,
+    [],
   )
 
   const getTagRemoveProps = useCallback(
@@ -249,6 +265,7 @@ function useTagGroup<Item>(
     addItem,
     getTagGroupProps,
     getTagProps,
+    getTagCellProps,
     getTagRemoveProps,
     items,
   }

@@ -11,11 +11,11 @@ jest.mock('react', () => {
 
 describe('getTagProps', () => {
   describe('hook props', () => {
-    test('assign assigns a role of "option"', () => {
+    test('assign assigns a role of "row"', () => {
       const {result} = renderUseTagGroup()
       const tagProps = result.current.getTagProps({index: 0})
 
-      expect(tagProps.role).toEqual('option')
+      expect(tagProps.role).toEqual('row')
       expect(tagProps.tabIndex).toEqual(0)
       expect(tagProps['aria-describedby']).toEqual(
         `${defaultIds.tagGroupId}-a11y-description`,

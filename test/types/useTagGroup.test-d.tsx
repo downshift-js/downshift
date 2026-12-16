@@ -26,6 +26,7 @@ export default function TagGroup() {
     addItem,
     getTagGroupProps,
     getTagProps,
+    getTagCellProps,
     getTagRemoveProps,
     items,
     activeIndex,
@@ -52,10 +53,12 @@ export default function TagGroup() {
               ref: index === 0 ? tagRef : undefined,
             })}
           >
-            {color}
-            <li {...getTagRemoveProps({index, 'aria-label': 'remove'})}>
-              &#10005;
-            </li>
+            <span {...getTagCellProps({className: 'tag-cell'})}>
+              {color}
+              <li {...getTagRemoveProps({index, 'aria-label': 'remove'})}>
+                &#10005;
+              </li>
+            </span>
           </span>
         ))}
       </div>

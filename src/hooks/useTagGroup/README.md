@@ -6,15 +6,18 @@ You want to build a tag group component in your app that's accessible and offers
 a great user experience. There is no dedicated ARIA design pattern for this
 component, but since it's widely used, we compiled the list of specifications
 and implemented them through a React hook that's compliant with Downshift's
-principles.
+principles. The tag group is a `grid` with a `row` for each tag, as in the [pill
+list example][pill-list-example] of the ARIA Authoring Practices. A `listbox` is
+not used, because its options cannot contain interactive elements such as the
+remove button.
 
 ## This solution
 
 `useTagGroup` is a React hook that manages all the stateful logic needed to make
 the tag group functional and accessible. It returns a set of props that are
 meant to be called and their results destructured on the tag group's elements:
-its container, tag item and tag remove button. The props are similar to the ones
-provided by vanilla `<Downshift>` to the children render prop.
+its container, tag item, tag cell and tag remove button. The props are similar
+to the ones provided by vanilla `<Downshift>` to the children render prop.
 
 These props are called getter props, and their return values are destructured as
 a set of ARIA attributes and event listeners. Together with the action props and
@@ -22,6 +25,11 @@ state props, they create all the stateful logic needed for the tag group to
 implement the list of requirements. Every functionality needed should be
 provided out-of-the-box: item removal and selection, and left/right arrow
 movement between items, screen reader support etc.
+
+## Migration through breaking changes
+
+The hook received breaking changes in v10. They are documented in the [v10
+migration guide][migration-guide-v10].
 
 ## Table of Contents
 
@@ -51,6 +59,7 @@ movement between items, screen reader support etc.
   - [prop getters](#prop-getters)
     - [`getTagGroupProps`](#gettaggroupprops)
     - [`getTagProps`](#gettagprops)
+    - [`getTagCellProps`](#gettagcellprops)
     - [`getTagRemoveProps`](#gettagremoveprops)
   - [actions](#actions)
   - [state](#state)
@@ -95,6 +104,7 @@ function TagGroup() {
   const {
     addItem,
     getTagProps,
+    getTagCellProps,
     getTagRemoveProps,
     getTagGroupProps,
     items,
@@ -129,19 +139,21 @@ function TagGroup() {
               fontStyle: index === activeIndex ? 'italic' : 'normal',
             }}
           >
-            {color}
-            <button
-              type="button"
-              {...getTagRemoveProps({index, 'aria-label': 'remove'})}
-              style={{
-                padding: '4px',
-                cursor: 'pointer',
-                border: 'none',
-                backgroundColor: 'transparent',
-              }}
-            >
-              &#10005;
-            </button>
+            <span {...getTagCellProps()}>
+              {color}
+              <button
+                type="button"
+                {...getTagRemoveProps({index, 'aria-label': 'remove'})}
+                style={{
+                  padding: '4px',
+                  cursor: 'pointer',
+                  border: 'none',
+                  backgroundColor: 'transparent',
+                }}
+              >
+                &#10005;
+              </button>
+            </span>
           </span>
         ))}
       </div>
@@ -512,14 +524,15 @@ props being overridden (or overriding the props returned). For example:
 | ------------------- | -------------- | ------------------------------------------------------------------------------------ |
 | `getTagGroupProps`  | `function({})` | returns the props you should apply to the tag group container element you render.    |
 | `getTagProps`       | `function({})` | returns the props you should apply to any tag elements you render.                   |
+| `getTagCellProps`   | `function({})` | returns the props you should apply to the element that wraps the content of a tag.   |
 | `getTagRemoveProps` | `function({})` | returns the props you should apply to the tag remove button element that you render. |
 
 #### `getTagGroupProps`
 
 This method should be applied to the tag group container you render. It applies
-a `listbox` role along with some other ARIA properties and event handlers. It
-also applies `tabIndex: -1`, so that the container can take focus when its last
-tag is removed.
+a `grid` role along with some other ARIA properties and event handlers. It also
+applies `tabIndex: -1`, so that the container can take focus when its last tag
+is removed.
 
 Optional properties:
 
@@ -541,7 +554,9 @@ Optional properties:
 
 This method should be applied to the tag element that makes up the list of tags
 in the tag group. Typically, this will be a `<span>` or a `<div>`. This applies
-ARIA attributes and event handlers.
+a `row` role along with some other ARIA attributes and event handlers. A row
+must contain a cell, so wrap the content of the tag in an element that gets the
+props of [`getTagCellProps`](#gettagcellprops).
 
 Required properties:
 
@@ -565,13 +580,15 @@ Optional properties:
   is no need to specify this property. It defaults to `ref`.
 
 ```jsx
-const {getTagProps, getTagGroupProps, items} = useTagGroup()
+const {getTagProps, getTagCellProps, getTagGroupProps, items} = useTagGroup()
 const ui = (
   <div {...getTagGroupProps()}>
     {items.length === 0
       ? null
       : items.map((item, index) => (
-          <span {...getTagProps({index, key: item.id})}>{item.name}</span>
+          <span {...getTagProps({index, key: item.id})}>
+            <span {...getTagCellProps()}>{item.name}</span>
+          </span>
         ))}
   </div>
 )
@@ -606,6 +623,21 @@ items.map((item, index) =>
 
 </details>
 
+#### `getTagCellProps`
+
+This method should be applied to the element that wraps the content of each tag,
+including its remove button. It applies the `gridcell` role, and passes any
+other props through. Render exactly one cell in each tag.
+
+```jsx
+<span {...getTagProps({index, key: item.id})}>
+  <span {...getTagCellProps()}>
+    {item.name}
+    <button {...getTagRemoveProps({index, 'aria-label': 'Remove'})}>X</button>
+  </span>
+</span>
+```
+
 #### `getTagRemoveProps`
 
 The props returned from calling this function should be applied to the remove
@@ -616,8 +648,10 @@ button element for each tag, if there is need for such an element
 ```jsx
 // rendering the tag
 <span {...getTagProps({index, key: item.id})}>
-  {item.name}
-  <button {...getTagRemoveProps({index, 'aria-label': 'Remove'})}>X</button>
+  <span {...getTagCellProps()}>
+    {item.name}
+    <button {...getTagRemoveProps({index, 'aria-label': 'Remove'})}>X</button>
+  </span>
 </span>
 ```
 
@@ -794,3 +828,7 @@ suggestion and the Codesandbox for it, and we will take it from there.
   https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Findex.js&moduleview=1
 [advanced-react-component-patterns-course]:
   https://github.com/downshift-js/downshift#advanced-react-component-patterns-course
+[pill-list-example]:
+  https://www.w3.org/WAI/ARIA/apg/patterns/grid/examples/layout-grids/#ex2_label
+[migration-guide-v10]:
+  https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V10.md#usetaggroup

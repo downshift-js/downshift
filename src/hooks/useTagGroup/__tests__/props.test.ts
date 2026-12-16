@@ -640,10 +640,10 @@ describe('props', () => {
       removeElementDescription: 'second description',
     })
 
-    expect(screen.getByRole('option', {name: 'A'})).toHaveAccessibleDescription(
+    expect(screen.getByRole('row', {name: 'A'})).toHaveAccessibleDescription(
       'first description',
     )
-    expect(screen.getByRole('option', {name: 'B'})).toHaveAccessibleDescription(
+    expect(screen.getByRole('row', {name: 'B'})).toHaveAccessibleDescription(
       'second description',
     )
   })
