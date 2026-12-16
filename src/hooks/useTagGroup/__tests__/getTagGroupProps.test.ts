@@ -19,11 +19,11 @@ jest.mock('react', () => {
 
 describe('getTagGroupProps', () => {
   describe('hook props', () => {
-    test('assign assigns a role of "listbox", tabindex -1 and aria live attributes', () => {
+    test('assign assigns a role of "grid", tabindex -1 and aria live attributes', () => {
       const {result} = renderUseTagGroup()
       const tagGroupProps = result.current.getTagGroupProps()
 
-      expect(tagGroupProps.role).toEqual('listbox')
+      expect(tagGroupProps.role).toEqual('grid')
       expect(tagGroupProps.id).toEqual('downshift-test-id-tag-group')
       expect(tagGroupProps['aria-live']).toEqual('polite')
       expect(tagGroupProps['aria-atomic']).toEqual('false')
@@ -206,7 +206,7 @@ describe('getTagGroupProps', () => {
 
       expect(newTagsCount).toEqual(tagsCount - 1)
       expect(
-        screen.queryByRole('option', {name: defaultProps.initialItems[2]}),
+        screen.queryByRole('row', {name: defaultProps.initialItems[2]}),
       ).not.toBeInTheDocument()
       expect(getTags()[2]).toHaveAttribute('tabindex', '0')
       expect(getTags()[2]).toHaveFocus()
@@ -233,7 +233,7 @@ describe('getTagGroupProps', () => {
       await user.keyboard('{Delete}')
 
       // eslint-disable-next-line testing-library/prefer-screen-queries
-      expect(queryByRole('option')).not.toBeInTheDocument()
+      expect(queryByRole('row')).not.toBeInTheDocument()
       expect(getTagGroup()).toHaveFocus()
     })
 
@@ -249,7 +249,7 @@ describe('getTagGroupProps', () => {
 
       expect(newTagsCount).toEqual(tagsCount - 1)
       expect(
-        screen.queryByRole('option', {name: defaultProps.initialItems[2]}),
+        screen.queryByRole('row', {name: defaultProps.initialItems[2]}),
       ).not.toBeInTheDocument()
       expect(getTags()[2]).toHaveAttribute('tabindex', '0')
       expect(getTags()[2]).toHaveFocus()
@@ -276,7 +276,7 @@ describe('getTagGroupProps', () => {
       await user.keyboard('{Backspace}')
 
       // eslint-disable-next-line testing-library/prefer-screen-queries
-      expect(queryByRole('option')).not.toBeInTheDocument()
+      expect(queryByRole('row')).not.toBeInTheDocument()
       expect(getTagGroup()).toHaveFocus()
     })
 

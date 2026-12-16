@@ -17,11 +17,11 @@ export function renderTagGroup(
     utils.rerender(uiCallback(<TagGroup {...defaultProps} {...newProps} />))
 
   function getTags() {
-    return utils.getAllByRole('option')
+    return utils.getAllByRole('row')
   }
 
   function getTagGroup() {
-    return utils.getByRole('listbox')
+    return utils.getByRole('grid')
   }
 
   function getTagsRemoves() {
@@ -66,8 +66,14 @@ export function withOutsideInput(ui: React.ReactElement) {
 }
 
 function TagGroup(props: Partial<UseTagGroupProps<string>> = {}) {
-  const {getTagProps, getTagRemoveProps, getTagGroupProps, items, activeIndex} =
-    useTagGroup(props)
+  const {
+    getTagProps,
+    getTagCellProps,
+    getTagRemoveProps,
+    getTagGroupProps,
+    items,
+    activeIndex,
+  } = useTagGroup(props)
 
   return (
     <div {...getTagGroupProps()} className="tag-group">
@@ -78,13 +84,15 @@ function TagGroup(props: Partial<UseTagGroupProps<string>> = {}) {
           aria-label={color}
           {...getTagProps({index})}
         >
-          {color}
-          <button
-            className="tag-remove-button"
-            {...getTagRemoveProps({index, 'aria-label': 'remove color'})}
-          >
-            &#10005;
-          </button>
+          <span {...getTagCellProps()}>
+            {color}
+            <button
+              className="tag-remove-button"
+              {...getTagRemoveProps({index, 'aria-label': 'remove color'})}
+            >
+              &#10005;
+            </button>
+          </span>
         </span>
       ))}
     </div>
