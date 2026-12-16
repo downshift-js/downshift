@@ -141,7 +141,7 @@ describe('getTagRemoveProps', () => {
       await clickOnRemoveTag(2)
 
       expect(
-        screen.getByRole('option', {name: defaultProps.initialItems[1]}),
+        screen.getByRole('row', {name: defaultProps.initialItems[1]}),
       ).toBeInTheDocument()
     })
 
@@ -163,7 +163,7 @@ describe('getTagRemoveProps', () => {
       await clickOnRemoveTag(0)
 
       // eslint-disable-next-line testing-library/prefer-screen-queries
-      expect(queryByRole('option')).not.toBeInTheDocument()
+      expect(queryByRole('row')).not.toBeInTheDocument()
       expect(getTagGroup()).toHaveFocus()
     })
   })

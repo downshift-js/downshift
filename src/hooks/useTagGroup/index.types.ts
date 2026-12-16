@@ -75,6 +75,7 @@ export interface UseTagGroupReturnValue<Item> {
   addItem: (item: Item, index?: number) => void
   getTagGroupProps: GetTagGroupProps
   getTagProps: GetTagProps
+  getTagCellProps: GetTagCellProps
   getTagRemoveProps: GetTagRemoveProps
   items: Item[]
 }
@@ -90,10 +91,16 @@ export interface GetTagPropsReturnValue {
   'aria-disabled': boolean
   id: string
   ref?: AnyRef
-  role: 'option'
+  role: 'row'
   onPress?: (event: React.BaseSyntheticEvent) => void
   onClick?: React.MouseEventHandler
   tabIndex: 0 | -1 | undefined
+}
+
+export type GetTagCellPropsOptions = React.HTMLProps<HTMLElement>
+
+export interface GetTagCellPropsReturnValue {
+  role: 'gridcell'
 }
 
 export interface GetTagRemovePropsOptions extends React.HTMLProps<HTMLElement> {
@@ -117,7 +124,7 @@ export interface GetTagGroupPropsOptions extends React.HTMLProps<HTMLElement> {
 export interface GetTagGroupPropsReturnValue {
   id: string
   ref?: AnyRef
-  role: 'listbox'
+  role: 'grid'
   tabIndex: -1
   'aria-live': 'polite'
   'aria-atomic': 'false'
@@ -131,6 +138,10 @@ export type GetTagGroupProps = <Extra extends Record<string, unknown> = {}>(
 export type GetTagProps = <Extra extends Record<string, unknown> = {}>(
   options: GetTagPropsOptions & Extra,
 ) => GetTagPropsReturnValue & Extra
+
+export type GetTagCellProps = <Extra extends Record<string, unknown> = {}>(
+  options?: GetTagCellPropsOptions & Extra,
+) => GetTagCellPropsReturnValue & Extra
 
 export type GetTagRemoveProps = <Extra extends Record<string, unknown> = {}>(
   options: GetTagRemovePropsOptions & Extra,

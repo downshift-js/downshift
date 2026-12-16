@@ -13,6 +13,7 @@ describe('returnProps', () => {
 
       expect(result.current.getTagGroupProps).toBeInstanceOf(Function)
       expect(result.current.getTagProps).toBeInstanceOf(Function)
+      expect(result.current.getTagCellProps).toBeInstanceOf(Function)
       expect(result.current.getTagRemoveProps).toBeInstanceOf(Function)
     })
   })

@@ -11,6 +11,7 @@ export default function TagGroup() {
   const {
     addItem,
     getTagProps,
+    getTagCellProps,
     getTagRemoveProps,
     getTagGroupProps,
     items,
@@ -33,14 +34,16 @@ export default function TagGroup() {
             key={color}
             {...getTagProps({index, 'aria-label': color})}
           >
-            {color}
-            <button
-              className="tag-remove-button"
-              type="button"
-              {...getTagRemoveProps({index, 'aria-label': 'remove'})}
-            >
-              &#10005;
-            </button>
+            <span {...getTagCellProps()}>
+              {color}
+              <button
+                className="tag-remove-button"
+                type="button"
+                {...getTagRemoveProps({index, 'aria-label': 'remove'})}
+              >
+                &#10005;
+              </button>
+            </span>
           </span>
         ))}
       </div>
