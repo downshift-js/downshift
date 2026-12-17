@@ -82,6 +82,18 @@ describe('returnProps', () => {
         expect(result.current.items[expectedActiveIndex]).toEqual(activeItem)
       },
     )
+
+    test('removeItem removes the item at the index', () => {
+      const {result} = renderUseTagGroup()
+
+      const previousItems = result.current.items
+
+      act(() => {
+        result.current.removeItem(0)
+      })
+
+      expect(result.current.items).toEqual(previousItems.slice(1))
+    })
   })
 
   describe('state and props', () => {

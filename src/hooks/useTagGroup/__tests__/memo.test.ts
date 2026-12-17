@@ -27,5 +27,6 @@ test('functions are memoized', () => {
     secondRenderResult.getTagRemoveProps,
   )
   expect(firstRenderResult.addItem).toBe(secondRenderResult.addItem)
+  expect(firstRenderResult.removeItem).toBe(secondRenderResult.removeItem)
   expect(firstRenderResult).toEqual(secondRenderResult)
 })

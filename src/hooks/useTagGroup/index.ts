@@ -267,9 +267,17 @@ function useTagGroup<Item>(
     [dispatch],
   )
 
+  const removeItem = useCallback<UseTagGroupReturnValue<Item>['removeItem']>(
+    (index): void => {
+      dispatch({type: stateChangeTypes.FunctionRemoveItem, index})
+    },
+    [dispatch],
+  )
+
   return {
     activeIndex,
     addItem,
+    removeItem,
     getTagGroupProps,
     getTagProps,
     getTagCellProps,

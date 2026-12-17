@@ -113,6 +113,38 @@ export function useTagGroupReducer<Item>(
       }
       break
     }
+    case stateChangeTypes.FunctionRemoveItem: {
+      const {index} = action
+
+      // Nothing to remove, for example removeItem(items.length - 1) when there
+      // are no items.
+      if (
+        !Number.isInteger(index) ||
+        index < 0 ||
+        index >= state.items.length
+      ) {
+        return state
+      }
+
+      const newItems = [
+        ...state.items.slice(0, index),
+        ...state.items.slice(index + 1),
+      ]
+      // A tag removed before the active one pulls it one place to the left, so
+      // shift activeIndex to keep the same tag active. If the active tag itself
+      // is removed, the tag in its place becomes active.
+      const newActiveIndex = index < activeIndex ? activeIndex - 1 : activeIndex
+
+      changes = {
+        items: newItems,
+        activeIndex: getValidActiveIndex(
+          newActiveIndex,
+          newItems,
+          isItemDisabled,
+        ),
+      }
+      break
+    }
     default:
       throw new Error('Invalid useTagGroup reducer action.')
   }
