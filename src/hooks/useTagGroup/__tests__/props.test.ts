@@ -15,11 +15,55 @@ import {
 // The default isItemDisabled from the merged props.
 const anyFunction: unknown = expect.any(Function)
 
+const controlPropsWarning =
+  'This prop should not switch from controlled to uncontrolled (or vice versa). Decide between using a controlled or uncontrolled Downshift element for the lifetime of the component. More info: https://github.com/downshift-js/downshift#control-props'
+
 describe('props', () => {
   test('passing no props object will still work', () => {
     const result = renderHook(() => useTagGroup())
 
     expect(result.result.current.getTagGroupProps).toBeDefined()
+  })
+
+  test('a prop of the wrong type logs a prop types error', () => {
+    const consoleError = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {})
+
+    renderUseTagGroup({initialItems: 'Black' as unknown as string[]})
+
+    expect(consoleError.mock.calls[0]?.[0]).toBe(
+      'Warning: Failed prop type: Invalid prop `initialItems` of type `string` supplied to `useTagGroup`, expected `array`.',
+    )
+    consoleError.mockRestore()
+  })
+
+  test('an uncontrolled prop that becomes controlled logs an error', () => {
+    const consoleError = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {})
+    const {rerender} = renderTagGroup()
+
+    rerender({activeIndex: 1})
+
+    expect(consoleError.mock.calls[0]?.[0]).toBe(
+      `downshift: A component has changed the uncontrolled prop "activeIndex" to be controlled. ${controlPropsWarning}`,
+    )
+    consoleError.mockRestore()
+  })
+
+  test('a controlled prop that becomes uncontrolled logs an error', () => {
+    const consoleError = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {})
+    const {rerender} = renderTagGroup({items: ['Black', 'Red']})
+
+    rerender({})
+
+    expect(consoleError.mock.calls[0]?.[0]).toBe(
+      `downshift: A component has changed the controlled prop "items" to be uncontrolled. ${controlPropsWarning}`,
+    )
+    consoleError.mockRestore()
   })
 
   test('initialActiveIndex sets activeIndex at mount', () => {
@@ -591,10 +635,12 @@ describe('props', () => {
       document: {
         body: {appendChild: jest.fn()},
         createElement: jest.fn().mockReturnValue(element),
+        getElementById: jest.fn(),
+        activeElement: document.createElement('div'),
       } as unknown as Document,
       addEventListener: jest.fn(),
       removeEventListener: jest.fn(),
-      Node: {} as unknown as typeof window.Node,
+      Node: window.Node,
     }
     const {unmount, getTagGroup} = renderTagGroup({
       environment,

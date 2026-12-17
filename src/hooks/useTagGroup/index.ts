@@ -2,7 +2,7 @@ import {useCallback} from 'react'
 
 import {isReactNative, isReactNativeWeb} from '../../is.macro'
 import {callAllEventHandlers, handleRefs, validatePropTypes} from '../../utils'
-import {useControlledReducer} from '../utils'
+import {useControlledReducer, useControlPropsValidator} from '../utils'
 import * as stateChangeTypes from './stateChangeTypes'
 import {
   GetTagGroupPropsOptions,
@@ -69,6 +69,8 @@ function useTagGroup<Item>(
   const descriptionId = `${elementIds.tagGroupId}-a11y-description`
 
   /* Effects */
+
+  useControlPropsValidator({props, state})
 
   useAccessibleDescription(
     props.environment?.document,
