@@ -67,12 +67,14 @@ export interface UseTagGroupInterface {
     TagGroupKeyDownDelete: UseTagGroupStateChangeTypes.TagGroupKeyDownDelete
     TagRemoveClick: UseTagGroupStateChangeTypes.TagRemoveClick
     FunctionAddItem: UseTagGroupStateChangeTypes.FunctionAddItem
+    FunctionRemoveItem: UseTagGroupStateChangeTypes.FunctionRemoveItem
   }
 }
 
 export interface UseTagGroupReturnValue<Item> {
   activeIndex: number
   addItem: (item: Item, index?: number) => void
+  removeItem: (index: number) => void
   getTagGroupProps: GetTagGroupProps
   getTagProps: GetTagProps
   getTagCellProps: GetTagCellProps
@@ -158,6 +160,7 @@ export enum UseTagGroupStateChangeTypes {
   TagGroupKeyDownDelete = '__taggroup_keydown_delete__',
   TagRemoveClick = '__tagremove_click__',
   FunctionAddItem = '__function_add_item__',
+  FunctionRemoveItem = '__function_remove_item__',
 }
 
 export type UseTagGroupReducerAction<Item> =
@@ -168,6 +171,7 @@ export type UseTagGroupReducerAction<Item> =
   | UseTagGroupTagKeyDownDeleteAction
   | UseTagGroupTagRemoveClickAction
   | UseTagGroupFunctionAddItem<Item>
+  | UseTagGroupFunctionRemoveItem
 
 export type UseTagGroupTagClickReducerAction = {
   type: UseTagGroupStateChangeTypes.TagClick
@@ -194,6 +198,11 @@ export type UseTagGroupFunctionAddItem<Item> = {
   type: UseTagGroupStateChangeTypes.FunctionAddItem
   item: Item
   index?: number
+}
+
+export type UseTagGroupFunctionRemoveItem = {
+  type: UseTagGroupStateChangeTypes.FunctionRemoveItem
+  index: number
 }
 
 export declare const useTagGroup: UseTagGroupInterface

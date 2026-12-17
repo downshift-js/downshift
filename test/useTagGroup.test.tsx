@@ -24,6 +24,7 @@ const initialItems = colors.slice(0, 5)
 export default function TagGroup() {
   const {
     addItem,
+    removeItem,
     getTagGroupProps,
     getTagProps,
     getTagCellProps,
@@ -62,6 +63,9 @@ export default function TagGroup() {
           </span>
         ))}
       </div>
+      <button onClick={() => removeItem(items.length - 1)}>
+        Remove the last item
+      </button>
       <div>Add more items:</div>
       <ul>
         {itemsToAdd.map(item => (

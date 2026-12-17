@@ -254,3 +254,84 @@ describe('isItemDisabled', () => {
     expect(newState.activeIndex).toBe(-1)
   })
 })
+
+describe('removeItem', () => {
+  const items = ['A', 'B', 'C', 'D']
+  const props = {
+    isItemDisabled: () => false,
+  } as unknown as UseTagGroupMergedProps<string>
+
+  test.each([
+    {index: 0, expectedItems: ['B', 'C', 'D'], expectedActiveIndex: 1},
+    {index: 2, expectedItems: ['A', 'B', 'D'], expectedActiveIndex: 2},
+    {index: 3, expectedItems: ['A', 'B', 'C'], expectedActiveIndex: 2},
+  ])(
+    'removing the item at $index with C active makes the item at $expectedActiveIndex active',
+    ({index, expectedItems, expectedActiveIndex}) => {
+      const newState = useTagGroupReducer(
+        {activeIndex: 2, items},
+        {type: stateChangeTypes.FunctionRemoveItem, index, props},
+      )
+
+      expect(newState.items).toEqual(expectedItems)
+      expect(newState.activeIndex).toBe(expectedActiveIndex)
+    },
+  )
+
+  test('removing the active last item makes the previous item active', () => {
+    const newState = useTagGroupReducer(
+      {activeIndex: 3, items},
+      {type: stateChangeTypes.FunctionRemoveItem, index: 3, props},
+    )
+
+    expect(newState.items).toEqual(['A', 'B', 'C'])
+    expect(newState.activeIndex).toBe(2)
+  })
+
+  test.each([-1, 4, 1.5])(
+    'removing the item at %s leaves the state unchanged',
+    index => {
+      const state = {activeIndex: 0, items}
+
+      expect(
+        useTagGroupReducer(state, {
+          type: stateChangeTypes.FunctionRemoveItem,
+          index,
+          props,
+        }),
+      ).toBe(state)
+    },
+  )
+
+  test('removes a disabled item', () => {
+    const newState = useTagGroupReducer(
+      {activeIndex: 0, items},
+      {
+        type: stateChangeTypes.FunctionRemoveItem,
+        index: 1,
+        props: {
+          isItemDisabled: (item: string) => item === 'B',
+        } as unknown as UseTagGroupMergedProps<string>,
+      },
+    )
+
+    expect(newState.items).toEqual(['A', 'C', 'D'])
+    expect(newState.activeIndex).toBe(0)
+  })
+
+  test('removing the active item makes the next item that is not disabled active', () => {
+    const newState = useTagGroupReducer(
+      {activeIndex: 0, items},
+      {
+        type: stateChangeTypes.FunctionRemoveItem,
+        index: 0,
+        props: {
+          isItemDisabled: (item: string) => item === 'B',
+        } as unknown as UseTagGroupMergedProps<string>,
+      },
+    )
+
+    expect(newState.items).toEqual(['B', 'C', 'D'])
+    expect(newState.activeIndex).toBe(1)
+  })
+})
