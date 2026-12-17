@@ -1,18 +1,110 @@
 # Migration from v9 to v10
 
-Downshift v10 has breaking changes in `useTagGroup` that need changes in your
-code. They are detailed below.
+Downshift v10 removes `useMultipleSelection`, which `useTagGroup` replaces, and
+has breaking changes in `useTagGroup`. Both need changes in your code. They are
+detailed below.
 
 ## Table of Contents
 
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
+- [useMultipleSelection is removed](#usemultipleselection-is-removed)
+  - [Props](#props)
+  - [Returned values](#returned-values)
+  - [stateChangeTypes](#statechangetypes)
+  - [Behaviour differences](#behaviour-differences)
 - [useTagGroup](#usetaggroup)
   - [Grid roles and getTagCellProps](#grid-roles-and-gettagcellprops)
   - [tabIndex of a disabled tag](#tabindex-of-a-disabled-tag)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
+## useMultipleSelection is removed
+
+Use [`useTagGroup`](./useTagGroup/README.md) instead. It renders the selected
+items as an accessible group of tags, each with an optional remove button, and
+it works on its own or next to `useCombobox` and `useSelect`.
+
+The tables below map each part of the `useMultipleSelection` API to its
+`useTagGroup` equivalent. The TypeScript types follow the same renaming, for
+example `UseMultipleSelectionProps` becomes `UseTagGroupProps` and
+`UseMultipleSelectionStateChangeTypes` becomes `UseTagGroupStateChangeTypes`.
+
+### Props
+
+| useMultipleSelection                                       | useTagGroup                                                                                                                              |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `selectedItems`                                            | `items`                                                                                                                                  |
+| `initialSelectedItems`                                     | `initialItems`                                                                                                                           |
+| `onSelectedItemsChange`                                    | `onItemsChange`, which receives `items`                                                                                                  |
+| `activeIndex`, `initialActiveIndex`, `onActiveIndexChange` | Same names. The default `activeIndex` is `0`, not `-1`. See [Behaviour differences](#behaviour-differences).                             |
+| `stateReducer`, `onStateChange`, `environment`             | Same names. The state has `items` instead of `selectedItems`.                                                                            |
+| `defaultSelectedItems`, `defaultActiveIndex`               | None. They were the values `reset` returned to. Control `items` and `activeIndex` instead.                                               |
+| `itemToKey`                                                | None. `removeItem` takes an index, so no item comparison is needed.                                                                      |
+| `getA11yStatusMessage`                                     | None. The tag group is a live region that announces added tags, and each tag describes how to remove it with `removeElementDescription`. |
+| `keyNavigationNext`, `keyNavigationPrevious`               | None. ArrowRight and ArrowLeft move between tags.                                                                                        |
+|                                                            | New: [`isItemDisabled`](./useTagGroup/README.md#isitemdisabled), `removeElementDescription`, `id`, `tagGroupId`, `getTagId`              |
+
+### Returned values
+
+| useMultipleSelection                          | useTagGroup                                                                                                                                 |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `selectedItems`                               | `items`                                                                                                                                     |
+| `activeIndex`                                 | `activeIndex`                                                                                                                               |
+| `getSelectedItemProps({selectedItem, index})` | `getTagProps({index})`. `index` is required.                                                                                                |
+| `getDropdownProps`                            | None. Pass your input or toggle button props without it. The hook handles keys only on its tags.                                            |
+|                                               | New: `getTagGroupProps` for the element that contains the tags, `getTagCellProps` and `getTagRemoveProps`. See [useTagGroup](#usetaggroup). |
+| `addSelectedItem(item)`                       | `addItem(item, index?)`                                                                                                                     |
+| `removeSelectedItem(item)`                    | `removeItem(index)`, for example `removeItem(items.indexOf(item))`                                                                          |
+| `setSelectedItems(items)`                     | None. Control `items`.                                                                                                                      |
+| `setActiveIndex(index)`                       | None. Control `activeIndex`.                                                                                                                |
+| `reset()`                                     | None. Control `items` and `activeIndex`.                                                                                                    |
+
+### stateChangeTypes
+
+| useMultipleSelection                    | useTagGroup                                                                                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `SelectedItemClick`                     | `TagClick`                                                                                                         |
+| `SelectedItemKeyDownNavigationPrevious` | `TagGroupKeyDownArrowLeft`                                                                                         |
+| `SelectedItemKeyDownNavigationNext`     | `TagGroupKeyDownArrowRight`                                                                                        |
+| `SelectedItemKeyDownBackspace`          | `TagGroupKeyDownBackspace`                                                                                         |
+| `SelectedItemKeyDownDelete`             | `TagGroupKeyDownDelete`                                                                                            |
+|                                         | New: `TagRemoveClick`, for a click on a remove button                                                              |
+| `FunctionAddSelectedItem`               | `FunctionAddItem`                                                                                                  |
+| `FunctionRemoveSelectedItem`            | `FunctionRemoveItem`                                                                                               |
+| `FunctionSetSelectedItems`              | None. Control `items`.                                                                                             |
+| `FunctionSetActiveIndex`                | None. Control `activeIndex`.                                                                                       |
+| `FunctionReset`                         | None. Control `items` and `activeIndex`.                                                                           |
+| `DropdownKeyDownBackspace`              | None. Handle Backspace in the input's `onKeyDown` and call `removeItem(items.length - 1)`.                         |
+| `DropdownKeyDownNavigationPrevious`     | None. Handle ArrowLeft in the input's `onKeyDown`: set the controlled `activeIndex` to the last tag, and focus it. |
+| `DropdownClick`                         | None                                                                                                               |
+
+### Behaviour differences
+
+- **Active tag.** `activeIndex` starts at `0`. While the group has a tag that is
+  not disabled, `activeIndex` points at one, so exactly one tag is in the tab
+  order. It is `-1` only when there is none. In `useMultipleSelection`, `-1` was
+  the default and meant that no tag was active.
+- **Arrow keys.** Navigation wraps around at both ends. `useMultipleSelection`
+  stopped at the first tag, and ArrowRight on the last tag moved focus to the
+  dropdown.
+- **Keys in the input.** Through `getDropdownProps`, `useMultipleSelection`
+  handled the input as well: with the caret at the start, ArrowLeft focused the
+  last tag and Backspace removed it, and a click on the input reset
+  `activeIndex` to `-1`. `useTagGroup` handles keys only on its tags. Add these
+  behaviours in the input's `onKeyDown` if you need them.
+- **Focus.** `useMultipleSelection` focused the active tag whenever
+  `activeIndex` changed, including after `setActiveIndex` or a change of the
+  controlled prop. `useTagGroup` moves focus with `activeIndex` only while a tag
+  has focus, or when the focused tag is removed. When the last tag is removed,
+  focus moves to the tag group, not to the input. To send it to the input, focus
+  it from `onItemsChange`, as the
+  [`activeIndex`](./useTagGroup/README.md#activeindex) section shows.
+- **Markup.** The tags need a container with `getTagGroupProps` and an
+  accessible name, such as `aria-label`. See
+  [Grid roles and getTagCellProps](#grid-roles-and-gettagcellprops) for the
+  markup of each tag.
 
 ## useTagGroup
 
