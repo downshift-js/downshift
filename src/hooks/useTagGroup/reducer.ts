@@ -1,17 +1,28 @@
+import {getHighlightedIndex} from '../../utils'
 import {
   UseTagGroupMergedProps,
   UseTagGroupReducerAction,
   UseTagGroupState,
 } from './index.types'
 import * as stateChangeTypes from './stateChangeTypes'
+import {getValidActiveIndex} from './utils'
 
+/* eslint-disable complexity */
 export function useTagGroupReducer<Item>(
   state: UseTagGroupState<Item>,
   action: UseTagGroupReducerAction<Item> & {
     props: UseTagGroupMergedProps<Item>
   },
 ): Partial<UseTagGroupState<Item>> {
-  const {type} = action
+  const {type, props} = action
+  const {isItemDisabled} = props
+  // A controlled or initial `activeIndex` may point outside the items or at a
+  // disabled tag. Start from the same valid index the hook renders with.
+  const activeIndex = getValidActiveIndex(
+    state.activeIndex,
+    state.items,
+    isItemDisabled,
+  )
 
   let changes
 
@@ -22,57 +33,53 @@ export function useTagGroupReducer<Item>(
       }
       break
     case stateChangeTypes.TagGroupKeyDownArrowLeft:
-      changes = {
-        activeIndex:
-          state.activeIndex === 0
-            ? state.items.length - 1
-            : state.activeIndex - 1,
-      }
-      break
     case stateChangeTypes.TagGroupKeyDownArrowRight:
+      // With no tags, or only disabled ones, there is nothing to move to.
+      if (activeIndex === -1) {
+        return state
+      }
+
+      // Move to the previous or next tag that is not disabled, wrapping around.
       changes = {
-        activeIndex:
-          state.activeIndex === state.items.length - 1
-            ? 0
-            : state.activeIndex + 1,
+        activeIndex: getHighlightedIndex(
+          activeIndex,
+          type === stateChangeTypes.TagGroupKeyDownArrowLeft ? -1 : 1,
+          state.items,
+          isItemDisabled,
+          true,
+        ),
       }
       break
     case stateChangeTypes.TagGroupKeyDownBackspace:
-    case stateChangeTypes.TagGroupKeyDownDelete: {
+    case stateChangeTypes.TagGroupKeyDownDelete:
+    case stateChangeTypes.TagRemoveClick: {
+      // The keys remove the active tag, which is never a disabled one. A
+      // disabled tag's remove button has no click handler, so it never
+      // dispatches TagRemoveClick.
+      const removeIndex =
+        action.type === stateChangeTypes.TagRemoveClick
+          ? action.index
+          : activeIndex
+
+      // -1: there are no tags, or only disabled ones, so there is nothing to
+      // remove. Past the end: a remove button rendered from a stale list has no
+      // tag to remove.
+      if (removeIndex === -1 || removeIndex >= state.items.length) {
+        return state
+      }
+
       const newItems = [
-        ...state.items.slice(0, state.activeIndex),
-        ...state.items.slice(state.activeIndex + 1),
+        ...state.items.slice(0, removeIndex),
+        ...state.items.slice(removeIndex + 1),
       ]
-      const newActiveIndex =
-        newItems.length === 0
-          ? -1
-          : newItems.length === state.activeIndex
-            ? state.activeIndex - 1
-            : state.activeIndex
+      // The next tag that is not disabled becomes active, or the previous one
+      // if there is none after it.
       changes = {
         items: newItems,
-        activeIndex: newActiveIndex,
+        activeIndex: getValidActiveIndex(removeIndex, newItems, isItemDisabled),
       }
       break
     }
-    case stateChangeTypes.TagRemoveClick:
-      {
-        const newItems = [
-          ...state.items.slice(0, action.index),
-          ...state.items.slice(action.index + 1),
-        ]
-        const newActiveIndex =
-          newItems.length === 0
-            ? -1
-            : newItems.length === action.index
-              ? action.index - 1
-              : action.index
-        changes = {
-          items: newItems,
-          activeIndex: newActiveIndex,
-        }
-      }
-      break
     case stateChangeTypes.FunctionAddItem: {
       let newItems: Item[] = []
 
@@ -86,12 +93,23 @@ export function useTagGroupReducer<Item>(
         ]
       }
 
+      // An item inserted at or before the active tag pushes it one place to
+      // the right, so shift activeIndex to keep the same tag active.
       const newActiveIndex =
-        state.activeIndex === -1 ? newItems.length - 1 : state.activeIndex
+        activeIndex === -1
+          ? newItems.length - 1
+          : action.index !== undefined && action.index <= activeIndex
+            ? activeIndex + 1
+            : activeIndex
 
       changes = {
         items: newItems,
-        activeIndex: newActiveIndex,
+        // The added item cannot become active if it is disabled.
+        activeIndex: getValidActiveIndex(
+          newActiveIndex,
+          newItems,
+          isItemDisabled,
+        ),
       }
       break
     }
@@ -101,3 +119,4 @@ export function useTagGroupReducer<Item>(
 
   return {...state, ...changes}
 }
+/* eslint-enable complexity */

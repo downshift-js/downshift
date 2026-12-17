@@ -1,14 +1,19 @@
 /* eslint-disable testing-library/prefer-screen-queries */
 import useTagGroup from '..'
-import {A11Y_DESCRIPTION_ELEMENT_ID} from '../utils'
 import {
   renderTagGroup,
+  withOutsideInput,
+  outsideInputTestId,
+  screen,
   renderHook,
   colors,
   renderUseTagGroup,
   act,
   defaultProps,
 } from './utils'
+
+// The default isItemDisabled from the merged props.
+const anyFunction: unknown = expect.any(Function)
 
 describe('props', () => {
   test('passing no props object will still work', () => {
@@ -78,6 +83,262 @@ describe('props', () => {
     expect(result.current.items).toEqual([colors[2]])
   })
 
+  test('activeIndex past the last item makes the last tag tabbable', () => {
+    const {getTags} = renderTagGroup({
+      initialItems: colors.slice(0, 3),
+      activeIndex: 10,
+    })
+
+    const tags = getTags()
+
+    expect(tags[0]).toHaveAttribute('tabindex', '-1')
+    expect(tags[1]).toHaveAttribute('tabindex', '-1')
+    expect(tags[2]).toHaveAttribute('tabindex', '0')
+  })
+
+  test('activeIndex below zero makes the first tag tabbable', () => {
+    const {getTags} = renderTagGroup({
+      initialItems: colors.slice(0, 3),
+      activeIndex: -1,
+    })
+
+    const tags = getTags()
+
+    expect(tags[0]).toHaveAttribute('tabindex', '0')
+    expect(tags[1]).toHaveAttribute('tabindex', '-1')
+    expect(tags[2]).toHaveAttribute('tabindex', '-1')
+  })
+
+  test('initialActiveIndex past the last item makes the last tag tabbable', () => {
+    const {getTags} = renderTagGroup({
+      initialItems: colors.slice(0, 3),
+      initialActiveIndex: 5,
+    })
+
+    const tags = getTags()
+
+    expect(tags[0]).toHaveAttribute('tabindex', '-1')
+    expect(tags[1]).toHaveAttribute('tabindex', '-1')
+    expect(tags[2]).toHaveAttribute('tabindex', '0')
+  })
+
+  test('activeIndex changed by the parent does not move focus from outside the group', () => {
+    const {rerender} = renderTagGroup({activeIndex: 0}, withOutsideInput)
+    const outsideInput = screen.getByTestId(outsideInputTestId)
+
+    act(() => {
+      outsideInput.focus()
+    })
+    rerender({activeIndex: 2})
+
+    expect(outsideInput).toHaveFocus()
+  })
+
+  test('activeIndex changed by the parent moves focus when a tag has focus', () => {
+    const {getTags, rerender} = renderTagGroup({activeIndex: 0})
+
+    act(() => {
+      getTags()[0]?.focus()
+    })
+    rerender({activeIndex: 2})
+
+    expect(getTags()[2]).toHaveFocus()
+  })
+
+  test('items changed from empty by the parent makes the first tag tabbable', () => {
+    const {getTags, rerender} = renderTagGroup({items: []})
+
+    rerender({items: [colors[0] as string]})
+
+    expect(getTags()[0]).toHaveAttribute('tabindex', '0')
+  })
+
+  test('items shrunk below activeIndex by the parent makes the last tag tabbable', () => {
+    const {getTags, rerender} = renderTagGroup({
+      items: colors.slice(0, 5),
+      initialActiveIndex: 4,
+    })
+
+    rerender({items: colors.slice(0, 2)})
+
+    const tags = getTags()
+
+    expect(tags[0]).toHaveAttribute('tabindex', '-1')
+    expect(tags[1]).toHaveAttribute('tabindex', '0')
+  })
+
+  test('items shrunk below activeIndex by the parent does not call onActiveIndexChange', () => {
+    const onActiveIndexChange = jest.fn()
+    const {rerender} = renderTagGroup({
+      items: colors.slice(0, 5),
+      initialActiveIndex: 4,
+      onActiveIndexChange,
+    })
+
+    rerender({items: colors.slice(0, 2), onActiveIndexChange})
+
+    expect(onActiveIndexChange).not.toHaveBeenCalled()
+  })
+
+  test('items emptied by the parent returns an activeIndex of -1', () => {
+    const {result, rerender} = renderUseTagGroup({items: colors.slice(0, 3)})
+
+    rerender({items: []})
+
+    expect(result.current.activeIndex).toBe(-1)
+  })
+
+  test('items changed by the parent does not move focus from outside the group', () => {
+    const {rerender} = renderTagGroup(
+      {items: colors.slice(0, 3)},
+      withOutsideInput,
+    )
+    const outsideInput = screen.getByTestId(outsideInputTestId)
+
+    act(() => {
+      outsideInput.focus()
+    })
+    rerender({items: colors.slice(0, 2)})
+
+    expect(outsideInput).toHaveFocus()
+  })
+
+  test('items without the focused tag moves focus to the active tag', async () => {
+    const {clickOnTag, getTags, rerender} = renderTagGroup({
+      items: colors.slice(0, 5),
+    })
+
+    await clickOnTag(2)
+    rerender({
+      items: [colors[0], colors[1], colors[3], colors[4]] as string[],
+    })
+
+    expect(getTags()[2]).toHaveFocus()
+    expect(getTags()[2]).toHaveTextContent(colors[3] as string)
+  })
+
+  test('items emptied by the parent while a tag has focus focuses the tag group', async () => {
+    const {clickOnTag, getTagGroup, rerender} = renderTagGroup({
+      items: colors.slice(0, 3),
+    })
+
+    await clickOnTag(1)
+    rerender({items: []})
+
+    expect(getTagGroup()).toHaveFocus()
+  })
+
+  test('items controlled, removing a tag before the active one moves focus to the tag in its place', async () => {
+    const {clickOnRemoveTag, getTags, rerender} = renderTagGroup({
+      items: colors.slice(0, 5),
+      initialActiveIndex: 3,
+    })
+
+    // The hook moves activeIndex to 0 first, then the parent removes the tag.
+    await clickOnRemoveTag(0)
+    rerender({items: colors.slice(1, 5)})
+
+    expect(getTags()).toHaveLength(4)
+    expect(getTags()[0]).toHaveFocus()
+    expect(getTags()[0]).toHaveTextContent(colors[1] as string)
+  })
+
+  test('items and activeIndex controlled, delete moves focus to the next tag', async () => {
+    const {getTags, rerender, user} = renderTagGroup({
+      items: colors.slice(0, 5),
+      activeIndex: 2,
+    })
+
+    act(() => {
+      getTags()[2]?.focus()
+    })
+    // Nothing changes until the parent applies the removal.
+    await user.keyboard('{Delete}')
+    rerender({
+      items: [colors[0], colors[1], colors[3], colors[4]] as string[],
+      activeIndex: 2,
+    })
+
+    expect(getTags()).toHaveLength(4)
+    expect(getTags()[2]).toHaveFocus()
+    expect(getTags()[2]).toHaveTextContent(colors[3] as string)
+  })
+
+  test('isItemDisabled makes the first tag that is not disabled tabbable at mount', () => {
+    const {getTags} = renderTagGroup({
+      isItemDisabled: item => item === defaultProps.initialItems[0],
+    })
+
+    const tags = getTags()
+
+    expect(tags[0]).toHaveAttribute('aria-disabled', 'true')
+    expect(tags[0]).not.toHaveAttribute('tabindex')
+    expect(tags[1]).toHaveAttribute('tabindex', '0')
+  })
+
+  test('isItemDisabled prevents a disabled tag from becoming active or focused on click', async () => {
+    const {clickOnTag, user, getTags} = renderTagGroup({
+      isItemDisabled: item => item === defaultProps.initialItems[2],
+    })
+
+    await clickOnTag(2)
+
+    const tags = getTags()
+
+    expect(tags[0]).toHaveAttribute('tabindex', '0')
+    expect(tags[2]).not.toHaveAttribute('tabindex')
+    expect(tags[2]).not.toHaveFocus()
+
+    // Keys pressed after the click do not remove the active tag.
+    await user.keyboard('{Delete}')
+
+    expect(getTags()).toHaveLength(defaultProps.initialItems.length)
+  })
+
+  test('isItemDisabled makes the arrow keys skip disabled tags', async () => {
+    const {clickOnTag, user, getTags} = renderTagGroup({
+      isItemDisabled: item => item === defaultProps.initialItems[2],
+    })
+
+    await clickOnTag(1)
+    await user.keyboard('{ArrowRight}')
+
+    expect(getTags()[3]).toHaveFocus()
+
+    await user.keyboard('{ArrowLeft}')
+
+    expect(getTags()[1]).toHaveFocus()
+  })
+
+  test('isItemDisabled makes delete move focus to the next tag that is not disabled', async () => {
+    const {clickOnTag, user, getTags} = renderTagGroup({
+      isItemDisabled: item => item === defaultProps.initialItems[2],
+    })
+
+    await clickOnTag(1)
+    await user.keyboard('{Delete}')
+
+    const tags = getTags()
+
+    expect(tags).toHaveLength(defaultProps.initialItems.length - 1)
+    expect(tags[2]).toHaveAccessibleName(defaultProps.initialItems[3])
+    expect(tags[2]).toHaveFocus()
+  })
+
+  test('isItemDisabled prevents removing a disabled tag with its remove button', async () => {
+    const disabledItem = defaultProps.initialItems[2] as string
+    const {clickOnRemoveTag, getTags} = renderTagGroup({
+      isItemDisabled: item => item === disabledItem,
+    })
+
+    await clickOnRemoveTag(2)
+
+    const tags = getTags()
+
+    expect(tags).toHaveLength(defaultProps.initialItems.length)
+    expect(tags[2]).toHaveAccessibleName(disabledItem)
+  })
+
   test('id if passed will override downshift default', () => {
     const {getTagGroup, getTags} = renderTagGroup({
       id: 'my-custom-little-id',
@@ -140,6 +401,7 @@ describe('props', () => {
         props: {
           environment: window,
           initialItems: defaultProps.initialItems,
+          isItemDisabled: anyFunction,
           removeElementDescription: 'Press Delete or Backspace to remove tag.',
           stateReducer,
         },
@@ -174,6 +436,7 @@ describe('props', () => {
         props: {
           environment: window,
           initialItems: defaultProps.initialItems,
+          isItemDisabled: anyFunction,
           removeElementDescription: 'Press Delete or Backspace to remove tag.',
           stateReducer,
         },
@@ -198,6 +461,7 @@ describe('props', () => {
         props: {
           environment: window,
           initialItems: defaultProps.initialItems,
+          isItemDisabled: anyFunction,
           removeElementDescription: 'Press Delete or Backspace to remove tag.',
           stateReducer,
         },
@@ -222,6 +486,7 @@ describe('props', () => {
         props: {
           environment: window,
           initialItems: defaultProps.initialItems,
+          isItemDisabled: anyFunction,
           removeElementDescription: 'Press Delete or Backspace to remove tag.',
           stateReducer,
         },
@@ -251,6 +516,7 @@ describe('props', () => {
         props: {
           environment: window,
           initialItems: defaultProps.initialItems,
+          isItemDisabled: anyFunction,
           removeElementDescription: 'Press Delete or Backspace to remove tag.',
           stateReducer,
         },
@@ -280,6 +546,7 @@ describe('props', () => {
         props: {
           environment: window,
           initialItems: defaultProps.initialItems,
+          isItemDisabled: anyFunction,
           removeElementDescription: 'Press Delete or Backspace to remove tag.',
           stateReducer,
         },
@@ -310,6 +577,7 @@ describe('props', () => {
         props: {
           environment: window,
           initialItems: defaultProps.initialItems,
+          isItemDisabled: anyFunction,
           removeElementDescription: 'Press Delete or Backspace to remove tag.',
           stateReducer,
         },
@@ -328,7 +596,7 @@ describe('props', () => {
       removeEventListener: jest.fn(),
       Node: {} as unknown as typeof window.Node,
     }
-    const {unmount} = renderTagGroup({
+    const {unmount, getTagGroup} = renderTagGroup({
       environment,
     })
 
@@ -337,7 +605,7 @@ describe('props', () => {
     expect(element.setAttribute).toHaveBeenCalledTimes(1)
     expect(element.setAttribute).toHaveBeenCalledWith(
       'id',
-      A11Y_DESCRIPTION_ELEMENT_ID,
+      `${getTagGroup().id}-a11y-description`,
     )
     expect(environment.document.body.appendChild).toHaveBeenCalledTimes(1)
     expect(environment.document.body.appendChild).toHaveBeenCalledWith(element)
@@ -358,6 +626,26 @@ describe('props', () => {
     expect(
       queryByText('Press Delete or Backspace to remove tag.'),
     ).not.toBeInTheDocument()
+  })
+
+  test('removeElementDescription of each tag group describes only its own tags', () => {
+    renderTagGroup({
+      id: 'first',
+      initialItems: ['A'],
+      removeElementDescription: 'first description',
+    })
+    renderTagGroup({
+      id: 'second',
+      initialItems: ['B'],
+      removeElementDescription: 'second description',
+    })
+
+    expect(screen.getByRole('row', {name: 'A'})).toHaveAccessibleDescription(
+      'first description',
+    )
+    expect(screen.getByRole('row', {name: 'B'})).toHaveAccessibleDescription(
+      'second description',
+    )
   })
 
   test('removeElementDescription has a default options', () => {
@@ -484,5 +772,22 @@ describe('props', () => {
         ...defaultProps.initialItems.slice(3),
       ],
     })
+  })
+
+  test('onItemsChange can move focus elsewhere when the last tag is removed', async () => {
+    const {clickOnTag, user} = renderTagGroup(
+      {
+        initialItems: colors.slice(0, 1),
+        onItemsChange() {
+          screen.getByTestId(outsideInputTestId).focus()
+        },
+      },
+      withOutsideInput,
+    )
+
+    await clickOnTag(0)
+    await user.keyboard('{Delete}')
+
+    expect(screen.getByTestId(outsideInputTestId)).toHaveFocus()
   })
 })

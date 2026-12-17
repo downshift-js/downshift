@@ -7,16 +7,21 @@ import useTagGroup from '../..'
 import {UseTagGroupProps} from '../../index.types'
 import {defaultProps} from './defaultProps'
 
-export function renderTagGroup(props: Partial<UseTagGroupProps<string>> = {}) {
-  const utils = render(<TagGroup {...defaultProps} {...props} />)
+export function renderTagGroup(
+  props: Partial<UseTagGroupProps<string>> = {},
+  uiCallback: (ui: React.ReactElement) => React.ReactElement = ui => ui,
+) {
+  const utils = render(uiCallback(<TagGroup {...defaultProps} {...props} />))
   const user = userEvent.setup()
+  const rerender = (newProps: Partial<UseTagGroupProps<string>>) =>
+    utils.rerender(uiCallback(<TagGroup {...defaultProps} {...newProps} />))
 
   function getTags() {
-    return utils.getAllByRole('option')
+    return utils.getAllByRole('row')
   }
 
   function getTagGroup() {
-    return utils.getByRole('listbox')
+    return utils.getByRole('grid')
   }
 
   function getTagsRemoves() {
@@ -43,13 +48,32 @@ export function renderTagGroup(props: Partial<UseTagGroupProps<string>> = {}) {
     clickOnTag,
     clickOnRemoveTag,
     getTagsRemoves,
+    rerender,
     user,
   }
 }
 
+export const outsideInputTestId = 'outside-input'
+
+// A renderTagGroup uiCallback that renders an input outside the tag group.
+export function withOutsideInput(ui: React.ReactElement) {
+  return (
+    <>
+      <input data-testid={outsideInputTestId} />
+      {ui}
+    </>
+  )
+}
+
 function TagGroup(props: Partial<UseTagGroupProps<string>> = {}) {
-  const {getTagProps, getTagRemoveProps, getTagGroupProps, items, activeIndex} =
-    useTagGroup(props)
+  const {
+    getTagProps,
+    getTagCellProps,
+    getTagRemoveProps,
+    getTagGroupProps,
+    items,
+    activeIndex,
+  } = useTagGroup(props)
 
   return (
     <div {...getTagGroupProps()} className="tag-group">
@@ -60,13 +84,15 @@ function TagGroup(props: Partial<UseTagGroupProps<string>> = {}) {
           aria-label={color}
           {...getTagProps({index})}
         >
-          {color}
-          <button
-            className="tag-remove-button"
-            {...getTagRemoveProps({index, 'aria-label': 'remove color'})}
-          >
-            &#10005;
-          </button>
+          <span {...getTagCellProps()}>
+            {color}
+            <button
+              className="tag-remove-button"
+              {...getTagRemoveProps({index, 'aria-label': 'remove color'})}
+            >
+              &#10005;
+            </button>
+          </span>
         </span>
       ))}
     </div>

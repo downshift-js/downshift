@@ -3,13 +3,13 @@ import * as React from 'react'
 import {useTagGroup, useCombobox} from '../../src'
 import {colors} from '../utils'
 
-
 export default function TagGroup() {
   const initialItems = colors.slice(0, 5)
   const [inputValue, setInputValue] = React.useState('')
   const {
     addItem,
     getTagProps,
+    getTagCellProps,
     getTagRemoveProps,
     getTagGroupProps,
     items,
@@ -67,14 +67,16 @@ export default function TagGroup() {
             key={color}
             {...getTagProps({index, 'aria-label': color})}
           >
-            {color}
-            <button
-              className="tag-remove-button"
-              type="button"
-              {...getTagRemoveProps({index, 'aria-label': 'remove'})}
-            >
-              &#10005;
-            </button>
+            <span {...getTagCellProps()}>
+              {color}
+              <button
+                className="tag-remove-button"
+                type="button"
+                {...getTagRemoveProps({index, 'aria-label': 'remove'})}
+              >
+                &#10005;
+              </button>
+            </span>
           </span>
         ))}
       </div>

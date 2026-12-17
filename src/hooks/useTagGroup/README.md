@@ -6,15 +6,18 @@ You want to build a tag group component in your app that's accessible and offers
 a great user experience. There is no dedicated ARIA design pattern for this
 component, but since it's widely used, we compiled the list of specifications
 and implemented them through a React hook that's compliant with Downshift's
-principles.
+principles. The tag group is a `grid` with a `row` for each tag, as in the [pill
+list example][pill-list-example] of the ARIA Authoring Practices. A `listbox` is
+not used, because its options cannot contain interactive elements such as the
+remove button.
 
 ## This solution
 
 `useTagGroup` is a React hook that manages all the stateful logic needed to make
 the tag group functional and accessible. It returns a set of props that are
 meant to be called and their results destructured on the tag group's elements:
-its container, tag item and tag remove button. The props are similar to the ones
-provided by vanilla `<Downshift>` to the children render prop.
+its container, tag item, tag cell and tag remove button. The props are similar
+to the ones provided by vanilla `<Downshift>` to the children render prop.
 
 These props are called getter props, and their return values are destructured as
 a set of ARIA attributes and event listeners. Together with the action props and
@@ -22,6 +25,11 @@ state props, they create all the stateful logic needed for the tag group to
 implement the list of requirements. Every functionality needed should be
 provided out-of-the-box: item removal and selection, and left/right arrow
 movement between items, screen reader support etc.
+
+## Migration through breaking changes
+
+The hook received breaking changes in v10. They are documented in the [v10
+migration guide][migration-guide-v10].
 
 ## Table of Contents
 
@@ -51,6 +59,7 @@ movement between items, screen reader support etc.
   - [prop getters](#prop-getters)
     - [`getTagGroupProps`](#gettaggroupprops)
     - [`getTagProps`](#gettagprops)
+    - [`getTagCellProps`](#gettagcellprops)
     - [`getTagRemoveProps`](#gettagremoveprops)
   - [actions](#actions)
   - [state](#state)
@@ -95,6 +104,7 @@ function TagGroup() {
   const {
     addItem,
     getTagProps,
+    getTagCellProps,
     getTagRemoveProps,
     getTagGroupProps,
     items,
@@ -129,19 +139,21 @@ function TagGroup() {
               fontStyle: index === activeIndex ? 'italic' : 'normal',
             }}
           >
-            {color}
-            <button
-              type="button"
-              {...getTagRemoveProps({index, 'aria-label': 'remove'})}
-              style={{
-                padding: '4px',
-                cursor: 'pointer',
-                border: 'none',
-                backgroundColor: 'transparent',
-              }}
-            >
-              &#10005;
-            </button>
+            <span {...getTagCellProps()}>
+              {color}
+              <button
+                type="button"
+                {...getTagRemoveProps({index, 'aria-label': 'remove'})}
+                style={{
+                  padding: '4px',
+                  cursor: 'pointer',
+                  border: 'none',
+                  backgroundColor: 'transparent',
+                }}
+              >
+                &#10005;
+              </button>
+            </span>
           </span>
         ))}
       </div>
@@ -263,8 +275,23 @@ function stateReducer(state, actionAndChanges) {
 > `function(item: any, index: number)` | defaults to: `(_item, _index) => false`
 
 If an item needs to be marked as disabled, this function needs to return `true`
-for that item. Disabled items will be skipped from keyboard navigation, will not
-be removed and will be marked as disabled for screen readers.
+for that item. As with disabled items in `useSelect` and `useCombobox`, a
+disabled tag cannot be interacted with:
+
+- it never becomes the active tag, and it gets no `tabIndex`, so it does not
+  receive focus, not even when clicked. Clicking it does nothing, and the arrow
+  keys skip it.
+- it cannot be removed. Its remove button gets no click handler.
+- both the tag and its remove button get `aria-disabled="true"`.
+
+When the active tag would be a disabled one, for example at mount, after a
+removal or because of a controlled [`activeIndex`](#activeindex), the next tag
+that is not disabled becomes active, or the previous one if there is none after
+it. If all tags are disabled, no tag is in the tab order and the keyboard cannot
+reach the tag group.
+
+Removing a tag by changing a controlled [`items`](#items) prop is up to you, so
+check `isItemDisabled` there as well.
 
 ### initialItems
 
@@ -278,7 +305,8 @@ initialized.
 > `number` | defaults to `0` if there are initial items or `-1` otherwise.
 
 Pass a number that sets the index of the active tag when useTagGroup is
-initialized.
+initialized. A value outside the items is clamped, as described in
+[activeIndex](#activeindex).
 
 ### onActiveIndexChange
 
@@ -324,6 +352,35 @@ than letting useTagGroup control all its state itself.
 > [the Control Props section](#control-props))
 
 The index of the item that should be active so that it receives focus.
+
+The active tag is the only tag in the tab order, so useTagGroup keeps
+`activeIndex` within the items. A negative value points at the first tag, and a
+value past the end points at the last one. This also applies when `items`
+changes and the old index no longer fits, for example after a parent removes
+tags. It also moves off a [disabled](#isitemdisabled) tag. The returned
+`activeIndex` is the resulting value, and it is `-1` only when there are no
+items, or all of them are disabled. Clamping does not call
+`onActiveIndexChange`. The arrow keys, Delete, Backspace and `addItem` also
+start from this value, and the keys do nothing when there are no items, or all
+of them are disabled.
+
+Focus follows `activeIndex` only while a tag has focus. When focus is somewhere
+else, for example in a combobox input, a parent changing `activeIndex` or
+`items` changes which tag is in the tab order but does not move focus. When the
+focused tag is removed, by Delete, Backspace, its remove button or a parent
+changing `items`, focus moves to the new active tag. If no tags are left, focus
+moves to the tag group container. To send it somewhere else, such as a combobox
+input, focus that element from `onItemsChange`:
+
+```js
+useTagGroup({
+  onItemsChange({items}) {
+    if (items.length === 0) {
+      inputRef.current.focus()
+    }
+  },
+})
+```
 
 ### items
 
@@ -467,18 +524,39 @@ props being overridden (or overriding the props returned). For example:
 | ------------------- | -------------- | ------------------------------------------------------------------------------------ |
 | `getTagGroupProps`  | `function({})` | returns the props you should apply to the tag group container element you render.    |
 | `getTagProps`       | `function({})` | returns the props you should apply to any tag elements you render.                   |
+| `getTagCellProps`   | `function({})` | returns the props you should apply to the element that wraps the content of a tag.   |
 | `getTagRemoveProps` | `function({})` | returns the props you should apply to the tag remove button element that you render. |
 
 #### `getTagGroupProps`
 
 This method should be applied to the tag group container you render. It applies
-a `listbox` role along with some other ARIA properties and event handlers.
+a `grid` role along with some other ARIA properties and event handlers. It also
+applies `tabIndex: -1`, so that the container can take focus when its last tag
+is removed.
+
+Optional properties:
+
+- `ref`: if you need to access the tag group element via a ref object, you'd
+  call the function like this: `getTagGroupProps({ref: yourTagGroupRef})`. As a
+  result, the tag group element will receive a composed `ref` property, which
+  guarantees that both your code and `useTagGroup` use the same correct
+  reference to the element.
+
+- `refKey`: if you're rendering a composite component, that component will need
+  to accept a prop which it forwards to the root DOM element. Commonly, folks
+  call this `innerRef`. So you'd call: `getTagGroupProps({refKey: 'innerRef'})`
+  and your composite component would forward like:
+  `<div ref={props.innerRef} />`. However, if you are just rendering a primitive
+  component like `<div>`, there is no need to specify this property. It defaults
+  to `ref`.
 
 #### `getTagProps`
 
 This method should be applied to the tag element that makes up the list of tags
 in the tag group. Typically, this will be a `<span>` or a `<div>`. This applies
-ARIA attributes and event handlers.
+a `row` role along with some other ARIA attributes and event handlers. A row
+must contain a cell, so wrap the content of the tag in an element that gets the
+props of [`getTagCellProps`](#gettagcellprops).
 
 Required properties:
 
@@ -502,13 +580,15 @@ Optional properties:
   is no need to specify this property. It defaults to `ref`.
 
 ```jsx
-const {getTagProps, getTagGroupProps, items} = useTagGroup()
+const {getTagProps, getTagCellProps, getTagGroupProps, items} = useTagGroup()
 const ui = (
   <div {...getTagGroupProps()}>
     {items.length === 0
       ? null
       : items.map((item, index) => (
-          <span {...getTagProps({index, key: item.id})}>{item.name}</span>
+          <span {...getTagProps({index, key: item.id})}>
+            <span {...getTagCellProps()}>{item.name}</span>
+          </span>
         ))}
   </div>
 )
@@ -543,6 +623,21 @@ items.map((item, index) =>
 
 </details>
 
+#### `getTagCellProps`
+
+This method should be applied to the element that wraps the content of each tag,
+including its remove button. It applies the `gridcell` role, and passes any
+other props through. Render exactly one cell in each tag.
+
+```jsx
+<span {...getTagProps({index, key: item.id})}>
+  <span {...getTagCellProps()}>
+    {item.name}
+    <button {...getTagRemoveProps({index, 'aria-label': 'Remove'})}>X</button>
+  </span>
+</span>
+```
+
 #### `getTagRemoveProps`
 
 The props returned from calling this function should be applied to the remove
@@ -553,8 +648,10 @@ button element for each tag, if there is need for such an element
 ```jsx
 // rendering the tag
 <span {...getTagProps({index, key: item.id})}>
-  {item.name}
-  <button {...getTagRemoveProps({index, 'aria-label': 'Remove'})}>X</button>
+  <span {...getTagCellProps()}>
+    {item.name}
+    <button {...getTagRemoveProps({index, 'aria-label': 'Remove'})}>X</button>
+  </span>
 </span>
 ```
 
@@ -568,10 +665,9 @@ Required properties:
 Optional properties:
 
 - `ref`: if you need to access the remove button element via a ref object, you'd
-  call the function like this: `getTagRemoveProps({ref: yourButtonRef})`. As a
-  result, the button element will receive a composed `ref` property, which
-  guarantees that both your code and `useTagGroup` use the same correct
-  reference to the element.
+  call the function like this: `getTagRemoveProps({ref: yourButtonRef})`.
+  `useTagGroup` does not use a ref to the remove button, so your `ref` is passed
+  to the button unchanged.
 
 ### actions
 
@@ -580,9 +676,9 @@ These are functions you can call to change the state of the downshift
 
 <!-- This table was generated via http://www.tablesgenerator.com/markdown_tables -->
 
-| property  | type                                  | description                                                                            |
-| --------- | ------------------------------------- | -------------------------------------------------------------------------------------- |
-| `addItem` | `function(item: any, index?: number)` | it adds the given item to the collection, at `index` if provided, otherwise at the end |
+| property  | type                                  | description                                                                                                                                                                                  |
+| --------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `addItem` | `function(item: any, index?: number)` | it adds the given item to the collection, at `index` if provided, otherwise at the end. The active tag stays the same: if the item is added at or before it, `activeIndex` is shifted by one |
 
 ### state
 
@@ -606,23 +702,37 @@ described below.
 #### Tag Group
 
 - `ArrowLeft`: if a tag is focused and there are multiple tags in the tag group,
-  it will move focus to the tag that's placed to the left. If the tag has no
-  neighbours to the left, it will move focus to the last tag.
+  it will move focus to the tag that's placed to the left, skipping
+  [disabled](#isitemdisabled) tags. If the tag has no neighbours to the left, it
+  will move focus to the last tag.
 - `ArrowRight`: if a tag is focused and there are multiple tags in the tag
-  group, it will move focus to the tag that's placed to the right. If the tag
-  has no neighbours to the right, it will move focus to the first tag.
+  group, it will move focus to the tag that's placed to the right, skipping
+  disabled tags. If the tag has no neighbours to the right, it will move focus
+  to the first tag.
+- `Delete, Backspace`: if a tag is focused, it removes the tag from the tag
+  group and moves the focus to the next tag that is not disabled, or to the
+  previous one if there is none after it. If no tag that can be focused is left,
+  focus moves to the tag group container.
+
+The tag group handles these keys only when they are pressed on a tag, and calls
+`event.preventDefault()` for them. Keys pressed in other elements inside the tag
+group, such as an input, and keys pressed together with `Alt`, `Ctrl`, `Meta`
+(`Cmd`) or `Shift` are left alone, so that shortcuts such as `Alt+ArrowLeft` or
+`Cmd+Backspace` keep working. React Native has no keyboard events, so there tags
+are activated and removed only by press.
 
 #### Tag
 
-- `Click`: moves the focus to this tag. Useful to execute optional actions as
-  well, such as opening a non-modal with additional information.
-- `Delete, Backspace`: removes the tag from the tag group and moves the focus to
-  either the next or previous tag, depending on the removed tag index.
+- `Click` (`Press` on React Native): moves the focus to this tag. Useful to
+  execute optional actions as well, such as opening a non-modal with additional
+  information. Clicking a disabled tag does nothing.
 
 ### Tag Remove
 
-- `Click`: removes the tag from the tag group and moves the focus to either the
-  next or previous tag, depending on the removed tag index.
+- `Click` (`Press` on React Native): removes the tag from the tag group and
+  moves the focus to the next tag that is not disabled, or to the previous one
+  if there is none after it. If no tag that can be focused is left, focus moves
+  to the tag group container. The remove button of a disabled tag does nothing.
 
 ### Customizing Handlers
 
@@ -719,3 +829,7 @@ suggestion and the Codesandbox for it, and we will take it from there.
   https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Findex.js&moduleview=1
 [advanced-react-component-patterns-course]:
   https://github.com/downshift-js/downshift#advanced-react-component-patterns-course
+[pill-list-example]:
+  https://www.w3.org/WAI/ARIA/apg/patterns/grid/examples/layout-grids/#ex2_label
+[migration-guide-v10]:
+  https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V10.md#usetaggroup
