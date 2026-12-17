@@ -264,9 +264,9 @@ function stateReducer(state, actionAndChanges) {
 > to use this to handle events. If you wish to handle events, put your event
 > handlers directly on the elements (make sure to use the prop getters though!
 > For example `<button onBlur={handleBlur} />` should be
-> `<button {...getTagRemoveProps({onBlur: handleBlur})} />`). Also, your reducer
-> function should be "pure." This means it should do nothing other than return
-> the state changes you want to have happen.
+> `<button {...getTagRemoveProps({index, onBlur: handleBlur})} />`). Also, your
+> reducer function should be "pure." This means it should do nothing other than
+> return the state changes you want to have happen.
 
 ## Advanced Props
 
@@ -344,7 +344,7 @@ than letting useTagGroup control all its state itself.
 > to use this to handle events. If you wish to handle events, put your event
 > handlers directly on the elements (make sure to use the prop getters though!
 > For example: `<span onBlur={handleBlur} />` should be
-> `<span {...getTagProps({onBlur: handleBlur})} />`).
+> `<span {...getTagProps({index, onBlur: handleBlur})} />`).
 
 ### activeIndex
 
@@ -512,11 +512,11 @@ return (
 
 These functions are used to apply props to the elements that you render. This
 gives you maximum flexibility to render what, when, and wherever you like. You
-call these on the element in question, for example on the toggle button:
-`<button {...getTagRemoveProps()}`. It's advisable to pass all your props to
-that function rather than applying them on the element yourself to avoid your
+call these on the element in question, for example on the remove button:
+`<button {...getTagRemoveProps({index})}`. It's advisable to pass all your props
+to that function rather than applying them on the element yourself to avoid your
 props being overridden (or overriding the props returned). For example:
-`getTagRemoveProps({onKeyDown(event) {console.log(event)}})`.
+`getTagRemoveProps({index, onKeyDown(event) {console.log(event)}})`.
 
 <!-- This table was generated via http://www.tablesgenerator.com/markdown_tables -->
 
@@ -567,17 +567,18 @@ Required properties:
 
 Optional properties:
 
-- `ref`: if you need to access the menu element via a ref object, you'd call the
-  function like this: `getTagProps({ref: yourTagRef})`. As a result, the tag
-  element will receive a composed `ref` property, which guarantees that both
+- `ref`: if you need to access the tag element via a ref object, you'd call the
+  function like this: `getTagProps({index, ref: yourTagRef})`. As a result, the
+  tag element will receive a composed `ref` property, which guarantees that both
   your code and `useTagGroup` use the same correct reference to the element.
 
 - `refKey`: if you're rendering a composite component, that component will need
   to accept a prop which it forwards to the root DOM element. Commonly, folks
-  call this `innerRef`. So you'd call: `getTagProps({refKey: 'innerRef'})` and
-  your composite component would forward like: `<span ref={props.innerRef} />`.
-  However, if you are just rendering a primitive component like `<div>`, there
-  is no need to specify this property. It defaults to `ref`.
+  call this `innerRef`. So you'd call:
+  `getTagProps({index, refKey: 'innerRef'})` and your composite component would
+  forward like: `<span ref={props.innerRef} />`. However, if you are just
+  rendering a primitive component like `<div>`, there is no need to specify this
+  property. It defaults to `ref`.
 
 ```jsx
 const {getTagProps, getTagCellProps, getTagGroupProps, items} = useTagGroup()
@@ -586,7 +587,7 @@ const ui = (
     {items.length === 0
       ? null
       : items.map((item, index) => (
-          <span {...getTagProps({index, key: item.id})}>
+          <span key={item.id} {...getTagProps({index})}>
             <span {...getTagCellProps()}>{item.name}</span>
           </span>
         ))}
@@ -630,7 +631,7 @@ including its remove button. It applies the `gridcell` role, and passes any
 other props through. Render exactly one cell in each tag.
 
 ```jsx
-<span {...getTagProps({index, key: item.id})}>
+<span key={item.id} {...getTagProps({index})}>
   <span {...getTagCellProps()}>
     {item.name}
     <button {...getTagRemoveProps({index, 'aria-label': 'Remove'})}>X</button>
@@ -647,7 +648,7 @@ button element for each tag, if there is need for such an element
 
 ```jsx
 // rendering the tag
-<span {...getTagProps({index, key: item.id})}>
+<span key={item.id} {...getTagProps({index})}>
   <span {...getTagCellProps()}>
     {item.name}
     <button {...getTagRemoveProps({index, 'aria-label': 'Remove'})}>X</button>
@@ -665,7 +666,7 @@ Required properties:
 Optional properties:
 
 - `ref`: if you need to access the remove button element via a ref object, you'd
-  call the function like this: `getTagRemoveProps({ref: yourButtonRef})`.
+  call the function like this: `getTagRemoveProps({index, ref: yourButtonRef})`.
   `useTagGroup` does not use a ref to the remove button, so your `ref` is passed
   to the button unchanged.
 
