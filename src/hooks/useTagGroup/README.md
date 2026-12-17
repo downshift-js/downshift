@@ -69,6 +69,11 @@ migration guide][migration-guide-v10].
     - [Tag](#tag)
   - [Tag Remove](#tag-remove)
   - [Customizing Handlers](#customizing-handlers)
+- [Recipes](#recipes)
+  - [Backspace in the input removes the last tag](#backspace-in-the-input-removes-the-last-tag)
+  - [ArrowLeft in the input moves to the last tag](#arrowleft-in-the-input-moves-to-the-last-tag)
+  - [Clear all](#clear-all)
+  - [Focus the input when the last tag is removed](#focus-the-input-when-the-last-tag-is-removed)
 - [Examples](#examples)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
@@ -813,6 +818,120 @@ const ui = (
   />
 )
 ```
+
+## Recipes
+
+useTagGroup handles keys only on its tags. These recipes add common behaviours
+to an input next to the tag group, such as the input of
+[`useCombobox`](../useCombobox/README.md). They replace what `getDropdownProps`
+did in the deprecated `useMultipleSelection`. They work the same with a plain
+`<input>`.
+
+The keyboard recipes act only when the caret is at the start of the input and no
+modifier key is held, so that the keys still edit the text. If you use more than
+one, check the keys in a single `onKeyDown`:
+
+```js
+function isCaretAtStart(event) {
+  const {selectionStart, selectionEnd} = event.currentTarget
+
+  return (
+    selectionStart === 0 &&
+    selectionEnd === 0 &&
+    !event.altKey &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.shiftKey
+  )
+}
+```
+
+### Backspace in the input removes the last tag
+
+```jsx
+<input
+  {...getInputProps({
+    onKeyDown(event) {
+      if (event.key === 'Backspace' && isCaretAtStart(event)) {
+        removeItem(items.length - 1)
+      }
+    },
+  })}
+/>
+```
+
+`removeItem` does nothing when there are no items, so the handler needs no
+check. It removes a disabled item too, so skip the call if the last item is
+disabled and should stay.
+
+### ArrowLeft in the input moves to the last tag
+
+Keep a ref to each tag, and on ArrowLeft make the last tag active and focus it:
+
+```jsx
+const tagRefs = React.useRef([])
+
+// Each tag:
+<span
+  key={color}
+  {...getTagProps({
+    index,
+    ref: node => {
+      tagRefs.current[index] = node
+    },
+  })}
+>
+
+// The input:
+<input
+  {...getInputProps({
+    onKeyDown(event) {
+      if (
+        event.key === 'ArrowLeft' &&
+        isCaretAtStart(event) &&
+        items.length > 0
+      ) {
+        const lastIndex = items.length - 1
+
+        setActiveIndex(lastIndex)
+        tagRefs.current[lastIndex].focus()
+      }
+    },
+  })}
+/>
+```
+
+`setActiveIndex` does not move focus while focus is in the input, so the handler
+focuses the tag itself. From there, the arrow keys move between the tags. If the
+last tag can be [disabled](#isitemdisabled), use the last index that is not
+disabled instead, because `setActiveIndex` ignores a disabled tag.
+
+### Clear all
+
+useTagGroup has no action that sets all the items, so control them with
+[`items`](#items) and [`onItemsChange`](#onitemschange), and clear your state:
+
+```jsx
+const [items, setItems] = React.useState(initialItems)
+const {getTagGroupProps, getTagProps} = useTagGroup({
+  items,
+  onItemsChange({items: newItems}) {
+    setItems(newItems)
+  },
+})
+
+// ...
+
+<button type="button" onClick={() => setItems([])}>
+  Clear all
+</button>
+```
+
+### Focus the input when the last tag is removed
+
+When the focused tag is the last one and it is removed, focus moves to the tag
+group. To send it to the input instead, focus the input from `onItemsChange`, as
+the [`activeIndex`](#activeindex) section shows.
 
 ## Examples
 

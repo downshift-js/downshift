@@ -44,14 +44,14 @@ example `UseMultipleSelectionProps` becomes `UseTagGroupProps` and
    - `getTagRemoveProps({index})` on a `button` inside it, instead of your own
      `onClick` that called `removeSelectedItem`.
 3. Remove `getDropdownProps` from the input or toggle button. If you relied on
-   its keys, handle them in the input's `onKeyDown`. See
-   [Behaviour differences](#behaviour-differences).
+   its keys, add them back with the [recipes](./useTagGroup/README.md#recipes).
 4. With `useCombobox` or `useSelect`, keep `selectedItem: null` on that hook,
    and call `addItem` from its `onSelectedItemChange`.
 5. If you kept `selectedItems` in your own state only to apply the removals from
    `onStateChange`, remove that state and let `useTagGroup` keep the items. If
-   you also change the items from outside the hook, for example with a "clear
-   all" button, control them with `items` and `onItemsChange`.
+   you also change the items from outside the hook, for example with a
+   [clear all](./useTagGroup/README.md#clear-all) button, control them with
+   `items` and `onItemsChange`.
 
 ### Props
 
@@ -75,7 +75,7 @@ example `UseMultipleSelectionProps` becomes `UseTagGroupProps` and
 | `selectedItems`                               | `items`                                                                                                                                     |
 | `activeIndex`                                 | `activeIndex`                                                                                                                               |
 | `getSelectedItemProps({selectedItem, index})` | `getTagProps({index})`. `index` is required.                                                                                                |
-| `getDropdownProps`                            | None. Pass your input or toggle button props without it. The hook handles keys only on its tags.                                            |
+| `getDropdownProps`                            | None. Pass your input or toggle button props without it. The [recipes](./useTagGroup/README.md#recipes) add its keys back.                  |
 |                                               | New: `getTagGroupProps` for the element that contains the tags, `getTagCellProps` and `getTagRemoveProps`. See [useTagGroup](#usetaggroup). |
 | `addSelectedItem(item)`                       | `addItem(item, index?)`                                                                                                                     |
 | `removeSelectedItem(item)`                    | `removeItem(index)`, for example `removeItem(items.indexOf(item))`                                                                          |
@@ -85,22 +85,22 @@ example `UseMultipleSelectionProps` becomes `UseTagGroupProps` and
 
 ### stateChangeTypes
 
-| useMultipleSelection                    | useTagGroup                                                                                                         |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `SelectedItemClick`                     | `TagClick`                                                                                                          |
-| `SelectedItemKeyDownNavigationPrevious` | `TagGroupKeyDownArrowLeft`                                                                                          |
-| `SelectedItemKeyDownNavigationNext`     | `TagGroupKeyDownArrowRight`                                                                                         |
-| `SelectedItemKeyDownBackspace`          | `TagGroupKeyDownBackspace`                                                                                          |
-| `SelectedItemKeyDownDelete`             | `TagGroupKeyDownDelete`                                                                                             |
-|                                         | New: `TagRemoveClick`, for a click on a remove button                                                               |
-| `FunctionAddSelectedItem`               | `FunctionAddItem`                                                                                                   |
-| `FunctionRemoveSelectedItem`            | `FunctionRemoveItem`                                                                                                |
-| `FunctionSetSelectedItems`              | None. Control `items`.                                                                                              |
-| `FunctionSetActiveIndex`                | `FunctionSetActiveIndex`                                                                                            |
-| `FunctionReset`                         | None. Control `items` and `activeIndex`.                                                                            |
-| `DropdownKeyDownBackspace`              | None. Handle Backspace in the input's `onKeyDown` and call `removeItem(items.length - 1)`.                          |
-| `DropdownKeyDownNavigationPrevious`     | None. Handle ArrowLeft in the input's `onKeyDown`: call `setActiveIndex(items.length - 1)`, and focus the last tag. |
-| `DropdownClick`                         | None                                                                                                                |
+| useMultipleSelection                    | useTagGroup                                                                                             |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `SelectedItemClick`                     | `TagClick`                                                                                              |
+| `SelectedItemKeyDownNavigationPrevious` | `TagGroupKeyDownArrowLeft`                                                                              |
+| `SelectedItemKeyDownNavigationNext`     | `TagGroupKeyDownArrowRight`                                                                             |
+| `SelectedItemKeyDownBackspace`          | `TagGroupKeyDownBackspace`                                                                              |
+| `SelectedItemKeyDownDelete`             | `TagGroupKeyDownDelete`                                                                                 |
+|                                         | New: `TagRemoveClick`, for a click on a remove button                                                   |
+| `FunctionAddSelectedItem`               | `FunctionAddItem`                                                                                       |
+| `FunctionRemoveSelectedItem`            | `FunctionRemoveItem`                                                                                    |
+| `FunctionSetSelectedItems`              | None. Control `items`.                                                                                  |
+| `FunctionSetActiveIndex`                | `FunctionSetActiveIndex`                                                                                |
+| `FunctionReset`                         | None. Control `items` and `activeIndex`.                                                                |
+| `DropdownKeyDownBackspace`              | None. See the [Backspace recipe](./useTagGroup/README.md#backspace-in-the-input-removes-the-last-tag).  |
+| `DropdownKeyDownNavigationPrevious`     | None. See the [ArrowLeft recipe](./useTagGroup/README.md#arrowleft-in-the-input-moves-to-the-last-tag). |
+| `DropdownClick`                         | None                                                                                                    |
 
 ### Behaviour differences
 
@@ -114,8 +114,9 @@ example `UseMultipleSelectionProps` becomes `UseTagGroupProps` and
 - **Keys in the input.** Through `getDropdownProps`, `useMultipleSelection`
   handled the input as well: with the caret at the start, ArrowLeft focused the
   last tag and Backspace removed it, and a click on the input reset
-  `activeIndex` to `-1`. `useTagGroup` handles keys only on its tags. Add these
-  behaviours in the input's `onKeyDown` if you need them.
+  `activeIndex` to `-1`. `useTagGroup` handles keys only on its tags. The
+  [recipes](./useTagGroup/README.md#recipes) add the keys back in the input's
+  `onKeyDown`.
 - **Focus.** `useMultipleSelection` focused the active tag whenever
   `activeIndex` changed, including after `setActiveIndex` or a change of the
   controlled prop. `useTagGroup` moves focus with `activeIndex` only while a tag
