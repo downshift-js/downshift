@@ -67,13 +67,9 @@ migration guide][migration-guide-v10].
   - [Default handlers](#default-handlers)
     - [Tag Group](#tag-group)
     - [Tag](#tag)
-  - [Tag Remove](#tag-remove)
+    - [Tag Remove](#tag-remove)
   - [Customizing Handlers](#customizing-handlers)
-- [Recipes](#recipes)
-  - [Backspace in the input removes the last tag](#backspace-in-the-input-removes-the-last-tag)
-  - [ArrowLeft in the input moves to the last tag](#arrowleft-in-the-input-moves-to-the-last-tag)
-  - [Clear all](#clear-all)
-  - [Focus the input when the last tag is removed](#focus-the-input-when-the-last-tag-is-removed)
+    - [Handling keys in an input next to the tag group](#handling-keys-in-an-input-next-to-the-tag-group)
 - [Examples](#examples)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
@@ -393,7 +389,29 @@ useTagGroup({
 > `any[]` | **control prop** (read more about this in
 > [the Control Props section](#control-props))
 
-The items that are part of the tag group
+The items that are part of the tag group.
+
+To change the items from outside the hook, for example with a button that
+removes all of them, control them and update your state from
+[`onItemsChange`](#onitemschange):
+
+```javascript
+const [items, setItems] = React.useState(initialItems)
+const {getTagGroupProps, getTagProps} = useTagGroup({
+  items,
+  onItemsChange: ({items: newItems}) => {
+    setItems(newItems)
+  },
+})
+const ui = (
+  <>
+    {/* tag group, ... */}
+    <button type="button" onClick={() => setItems([])}>
+      Remove all
+    </button>
+  </>
+)
+```
 
 ### id
 
@@ -541,6 +559,10 @@ This method should be applied to the tag group container you render. It applies
 a `grid` role along with some other ARIA properties and event handlers. It also
 applies `tabIndex: -1`, so that the container can take focus when its last tag
 is removed.
+
+Give the tag group an accessible name, so that screen readers announce what the
+tags are: pass `aria-label`, as in `getTagGroupProps({'aria-label': 'colors'})`,
+or `aria-labelledby` with the id of a visible label.
 
 Optional properties:
 
@@ -732,13 +754,16 @@ group, such as an input, and keys pressed together with `Alt`, `Ctrl`, `Meta`
 `Cmd+Backspace` keep working. React Native has no keyboard events, so there tags
 are activated and removed only by press.
 
+To reach or remove the tags from an input next to the tag group, see
+[Handling keys in an input next to the tag group](#handling-keys-in-an-input-next-to-the-tag-group).
+
 #### Tag
 
 - `Click` (`Press` on React Native): moves the focus to this tag. Useful to
   execute optional actions as well, such as opening a non-modal with additional
   information. Clicking a disabled tag does nothing.
 
-### Tag Remove
+#### Tag Remove
 
 - `Click` (`Press` on React Native): removes the tag from the tag group and
   moves the focus to the next tag that is not disabled, or to the previous one
@@ -819,19 +844,15 @@ const ui = (
 )
 ```
 
-## Recipes
+#### Handling keys in an input next to the tag group
 
-useTagGroup handles keys only on its tags. These recipes add common behaviours
-to an input next to the tag group, such as the input of
-[`useCombobox`](../useCombobox/README.md). They replace what `getDropdownProps`
-did in the deprecated `useMultipleSelection`. They work the same with a plain
-`<input>`.
+useTagGroup handles keys only on its tags. To reach or remove the tags from an
+input next to the tag group, such as the input of
+[`useCombobox`](../useCombobox/README.md), handle the keys in the input's own
+`onKeyDown`. Act only when the caret is at the start of the input and no
+modifier key is held, so that the keys still edit the text:
 
-The keyboard recipes act only when the caret is at the start of the input and no
-modifier key is held, so that the keys still edit the text. If you use more than
-one, check the keys in a single `onKeyDown`:
-
-```js
+```javascript
 function isCaretAtStart(event) {
   const {selectionStart, selectionEnd} = event.currentTarget
 
@@ -846,92 +867,75 @@ function isCaretAtStart(event) {
 }
 ```
 
-### Backspace in the input removes the last tag
+To remove the last tag with `Backspace`, call `removeItem`. It does nothing when
+there are no items, so the handler needs no check. It removes a disabled item
+too, so skip the call if the last item is disabled and should stay:
 
-```jsx
-<input
-  {...getInputProps({
-    onKeyDown(event) {
-      if (event.key === 'Backspace' && isCaretAtStart(event)) {
-        removeItem(items.length - 1)
-      }
-    },
-  })}
-/>
+```javascript
+const {items, removeItem} = useTagGroup({initialItems})
+const {getInputProps} = useCombobox({items: itemsToAdd})
+const ui = (
+  /* tag group, label, menu, ... */
+  <input
+    {...getInputProps({
+      onKeyDown: event => {
+        if (event.key === 'Backspace' && isCaretAtStart(event)) {
+          removeItem(items.length - 1)
+        }
+      },
+    })}
+  />
+)
 ```
 
-`removeItem` does nothing when there are no items, so the handler needs no
-check. It removes a disabled item too, so skip the call if the last item is
-disabled and should stay.
+To move to the last tag with `ArrowLeft`, keep a ref to each tag, make the last
+tag active with `setActiveIndex`, and focus it. `setActiveIndex` does not move
+focus while focus is in the input, so the handler focuses the tag itself. From
+there, the arrow keys move between the tags. If the last tag can be
+[disabled](#isitemdisabled), use the last index that is not disabled instead,
+because `setActiveIndex` ignores a disabled tag:
 
-### ArrowLeft in the input moves to the last tag
-
-Keep a ref to each tag, and on ArrowLeft make the last tag active and focus it:
-
-```jsx
+```javascript
 const tagRefs = React.useRef([])
+const {items, getTagProps, setActiveIndex} = useTagGroup({initialItems})
+const {getInputProps} = useCombobox({items: itemsToAdd})
+const ui = (
+  <>
+    {/* tag group, with each tag rendered as: */}
+    <span
+      key={item}
+      {...getTagProps({
+        index,
+        ref: node => {
+          tagRefs.current[index] = node
+        },
+      })}
+    >
+      {/* tag content */}
+    </span>
+    {/* label, menu, ... */}
+    <input
+      {...getInputProps({
+        onKeyDown: event => {
+          if (
+            event.key === 'ArrowLeft' &&
+            isCaretAtStart(event) &&
+            items.length > 0
+          ) {
+            const lastIndex = items.length - 1
 
-// Each tag:
-<span
-  key={color}
-  {...getTagProps({
-    index,
-    ref: node => {
-      tagRefs.current[index] = node
-    },
-  })}
->
-
-// The input:
-<input
-  {...getInputProps({
-    onKeyDown(event) {
-      if (
-        event.key === 'ArrowLeft' &&
-        isCaretAtStart(event) &&
-        items.length > 0
-      ) {
-        const lastIndex = items.length - 1
-
-        setActiveIndex(lastIndex)
-        tagRefs.current[lastIndex].focus()
-      }
-    },
-  })}
-/>
+            setActiveIndex(lastIndex)
+            tagRefs.current[lastIndex].focus()
+          }
+        },
+      })}
+    />
+  </>
+)
 ```
 
-`setActiveIndex` does not move focus while focus is in the input, so the handler
-focuses the tag itself. From there, the arrow keys move between the tags. If the
-last tag can be [disabled](#isitemdisabled), use the last index that is not
-disabled instead, because `setActiveIndex` ignores a disabled tag.
-
-### Clear all
-
-useTagGroup has no action that sets all the items, so control them with
-[`items`](#items) and [`onItemsChange`](#onitemschange), and clear your state:
-
-```jsx
-const [items, setItems] = React.useState(initialItems)
-const {getTagGroupProps, getTagProps} = useTagGroup({
-  items,
-  onItemsChange({items: newItems}) {
-    setItems(newItems)
-  },
-})
-
-// ...
-
-<button type="button" onClick={() => setItems([])}>
-  Clear all
-</button>
-```
-
-### Focus the input when the last tag is removed
-
-When the focused tag is the last one and it is removed, focus moves to the tag
-group. To send it to the input instead, focus the input from `onItemsChange`, as
-the [`activeIndex`](#activeindex) section shows.
+To send focus back to the input when its last tag is removed, see
+[`activeIndex`](#activeindex).
 
 ## Examples
 
