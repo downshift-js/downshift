@@ -20,6 +20,7 @@ describe('getTagProps', () => {
       expect(tagProps['aria-describedby']).toEqual(
         `${defaultIds.tagGroupId}-a11y-description`,
       )
+      expect(tagProps['aria-labelledby']).toEqual(defaultIds.getTagId(0))
     })
 
     test('assign default value to id', () => {

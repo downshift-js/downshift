@@ -1,5 +1,6 @@
 import {useCallback} from 'react'
 
+import {isReactNative, isReactNativeWeb} from '../../is.macro'
 import {callAllEventHandlers, handleRefs, validatePropTypes} from '../../utils'
 import {useControlledReducer} from '../utils'
 import * as stateChangeTypes from './stateChangeTypes'
@@ -162,7 +163,7 @@ function useTagGroup<Item>(
     <Extra extends Record<string, unknown>>(
       options: GetTagPropsOptions & Extra,
     ) => {
-      const {index, refKey = 'ref', ref, onClick, ...rest} = options
+      const {index, refKey = 'ref', ref, onClick, onPress, ...rest} = options
 
       if (!Number.isInteger(index) || index < 0) {
         throw new Error('Pass correct item index to getTagProps!')
@@ -186,9 +187,12 @@ function useTagGroup<Item>(
         role: 'row',
         id: tagId,
         // A disabled tag cannot become active, so it gets no click handler.
-        ...(!disabled && {
-          onClick: callAllEventHandlers(onClick, handleClick),
-        }),
+        ...(!disabled &&
+          (isReactNative || isReactNativeWeb
+            ? /* istanbul ignore next (react-native) */ {
+                onPress: callAllEventHandlers(onPress, handleClick),
+              }
+            : {onClick: callAllEventHandlers(onClick, handleClick)})),
         // A disabled tag gets no tabIndex, so that it cannot take focus, even
         // when it is clicked.
         tabIndex: disabled ? undefined : activeIndex === index ? 0 : -1,
@@ -222,13 +226,13 @@ function useTagGroup<Item>(
     <Extra extends Record<string, unknown>>(
       options: GetTagRemovePropsOptions & Extra,
     ) => {
-      const {index, onClick, ...rest} = options
+      const {index, onClick, onPress, ...rest} = options
 
       if (!Number.isInteger(index) || index < 0) {
         throw new Error('Pass correct item index to getTagRemoveProps!')
       }
 
-      const handleClick = (event: React.MouseEvent) => {
+      const handleClick = (event: React.BaseSyntheticEvent) => {
         event.stopPropagation()
         dispatch({type: stateChangeTypes.TagRemoveClick, index})
       }
@@ -242,9 +246,12 @@ function useTagGroup<Item>(
         tabIndex: -1,
         'aria-disabled': disabled,
         'aria-labelledby': `${tagRemoveId} ${tagId}`,
-        ...(!disabled && {
-          onClick: callAllEventHandlers(onClick, handleClick),
-        }),
+        ...(!disabled &&
+          (isReactNative || isReactNativeWeb
+            ? /* istanbul ignore next (react-native) */ {
+                onPress: callAllEventHandlers(onPress, handleClick),
+              }
+            : {onClick: callAllEventHandlers(onClick, handleClick)})),
         ...rest,
       } as GetTagRemovePropsReturnValue & Extra
     },
