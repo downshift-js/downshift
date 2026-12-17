@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types'
 import {type PropTypesMap} from '../../../utils'
+import {commonPropTypes} from '../../utils'
 
 export {useElementIds} from './useElementIds'
 export {getInitialState} from './getInitialState'
@@ -14,5 +15,17 @@ export const propTypes: PropTypesMap =
   process.env.NODE_ENV === 'production'
     ? /* istanbul ignore next (production only) */ {}
     : {
+        ...commonPropTypes,
+        activeIndex: PropTypes.number,
+        getTagId: PropTypes.func,
+        id: PropTypes.string,
+        initialActiveIndex: PropTypes.number,
+        initialItems: PropTypes.array,
         isItemDisabled: PropTypes.func,
+        items: PropTypes.array,
+        onActiveIndexChange: PropTypes.func,
+        onItemsChange: PropTypes.func,
+        onStateChange: PropTypes.func,
+        removeElementDescription: PropTypes.string,
+        tagGroupId: PropTypes.string,
       }
