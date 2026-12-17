@@ -42,13 +42,6 @@ components from [ChakraUI][chakra-ui]. It offers a brief crash course to:
 - enhance the Select and Combobox with multiple selection.
 - use custom features like control props, the state reducer and action props.
 
-## Roadmap and contributions
-
-Next steps:
-
-- iterate on `useSelect`, `useCombobox`, `useMultipleSelection` to improve them.
-- remove the `Downshift` component once the hooks are mature.
-
 [hooks-issue]: https://github.com/downshift-js/downshift/issues/683
 [select-readme]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect
