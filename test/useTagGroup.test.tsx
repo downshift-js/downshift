@@ -25,6 +25,7 @@ export default function TagGroup() {
   const {
     addItem,
     removeItem,
+    setActiveIndex,
     getTagGroupProps,
     getTagProps,
     getTagCellProps,
@@ -65,6 +66,9 @@ export default function TagGroup() {
       </div>
       <button onClick={() => removeItem(items.length - 1)}>
         Remove the last item
+      </button>
+      <button onClick={() => setActiveIndex(items.length - 1)}>
+        Make the last item active
       </button>
       <div>Add more items:</div>
       <ul>

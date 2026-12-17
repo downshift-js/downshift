@@ -94,6 +94,24 @@ describe('returnProps', () => {
 
       expect(result.current.items).toEqual(previousItems.slice(1))
     })
+
+    test('setActiveIndex makes the item at the index active', () => {
+      const onActiveIndexChange = jest.fn()
+      const {result} = renderUseTagGroup({onActiveIndexChange})
+
+      act(() => {
+        result.current.setActiveIndex(2)
+      })
+
+      expect(result.current.activeIndex).toBe(2)
+      expect(onActiveIndexChange).toHaveBeenCalledTimes(1)
+      expect(onActiveIndexChange).toHaveBeenCalledWith(
+        expect.objectContaining({
+          activeIndex: 2,
+          type: stateChangeTypes.FunctionSetActiveIndex,
+        }),
+      )
+    })
   })
 
   describe('state and props', () => {

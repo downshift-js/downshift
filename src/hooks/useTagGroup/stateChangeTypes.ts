@@ -29,3 +29,7 @@ export const FunctionAddItem = productionEnum(
 export const FunctionRemoveItem = productionEnum(
   '__function_remove_item__',
 ) as UseTagGroupStateChangeTypes.FunctionRemoveItem
+
+export const FunctionSetActiveIndex = productionEnum(
+  '__function_set_active_index__',
+) as UseTagGroupStateChangeTypes.FunctionSetActiveIndex

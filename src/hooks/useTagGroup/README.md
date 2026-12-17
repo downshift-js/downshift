@@ -313,7 +313,8 @@ initialized. A value outside the items is clamped, as described in
 > `function(changes: object)` | optional, no useful default
 
 Called each time the active index was changed. Active item can be changed by
-clicking the tag or by using left and right arrows while a tag is focused.
+clicking the tag, by using left and right arrows while a tag is focused, or with
+`setActiveIndex`.
 
 - `changes`: These are the properties that actually have changed since the last
   state change. This object is guaranteed to contain the `activeIndex` property
@@ -365,12 +366,12 @@ items, or all of them are disabled. Clamping does not call
 no items, or all of them are disabled.
 
 Focus follows `activeIndex` only while a tag has focus. When focus is somewhere
-else, for example in a combobox input, a parent changing `activeIndex` or
-`items` changes which tag is in the tab order but does not move focus. When the
-focused tag is removed, by Delete, Backspace, its remove button, `removeItem` or
-a parent changing `items`, focus moves to the new active tag. If no tags are
-left, focus moves to the tag group container. To send it somewhere else, such as
-a combobox input, focus that element from `onItemsChange`:
+else, for example in a combobox input, `setActiveIndex` or a parent changing
+`activeIndex` or `items` changes which tag is in the tab order but does not move
+focus. When the focused tag is removed, by Delete, Backspace, its remove button,
+`removeItem` or a parent changing `items`, focus moves to the new active tag. If
+no tags are left, focus moves to the tag group container. To send it somewhere
+else, such as a combobox input, focus that element from `onItemsChange`:
 
 ```js
 useTagGroup({
@@ -444,6 +445,7 @@ The list of all possible values this `type` property can take is defined in
 - `useTagGroup.stateChangeTypes.TagRemoveClick`
 - `useTagGroup.stateChangeTypes.FunctionAddItem`
 - `useTagGroup.stateChangeTypes.FunctionRemoveItem`
+- `useTagGroup.stateChangeTypes.FunctionSetActiveIndex`
 
 See [`stateReducer`](#statereducer) for a concrete example on how to use the
 `type` property.
@@ -678,10 +680,11 @@ These are functions you can call to change the state of the downshift
 
 <!-- This table was generated via http://www.tablesgenerator.com/markdown_tables -->
 
-| property     | type                                  | description                                                                                                                                                                                                                                                                                                                            |
-| ------------ | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `addItem`    | `function(item: any, index?: number)` | it adds the given item to the collection, at `index` if provided, otherwise at the end. The active tag stays the same: if the item is added at or before it, `activeIndex` is shifted by one                                                                                                                                           |
-| `removeItem` | `function(index: number)`             | it removes the item at `index`, even if it is disabled. An index outside the items does nothing, so `removeItem(items.length - 1)` is safe when there are no items. The active tag stays the same: if an item before it is removed, `activeIndex` is shifted by one. If the active tag is removed, the tag in its place becomes active |
+| property         | type                                  | description                                                                                                                                                                                                                                                                                                                            |
+| ---------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `addItem`        | `function(item: any, index?: number)` | it adds the given item to the collection, at `index` if provided, otherwise at the end. The active tag stays the same: if the item is added at or before it, `activeIndex` is shifted by one                                                                                                                                           |
+| `removeItem`     | `function(index: number)`             | it removes the item at `index`, even if it is disabled. An index outside the items does nothing, so `removeItem(items.length - 1)` is safe when there are no items. The active tag stays the same: if an item before it is removed, `activeIndex` is shifted by one. If the active tag is removed, the tag in its place becomes active |
+| `setActiveIndex` | `function(index: number)`             | it makes the tag at `index` active, which puts it in the tab order. An index outside the items, or of a [disabled](#isitemdisabled) tag, does nothing. It moves focus only while a tag has focus, as described in [`activeIndex`](#activeindex)                                                                                        |
 
 ### state
 

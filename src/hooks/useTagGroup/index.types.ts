@@ -68,6 +68,7 @@ export interface UseTagGroupInterface {
     TagRemoveClick: UseTagGroupStateChangeTypes.TagRemoveClick
     FunctionAddItem: UseTagGroupStateChangeTypes.FunctionAddItem
     FunctionRemoveItem: UseTagGroupStateChangeTypes.FunctionRemoveItem
+    FunctionSetActiveIndex: UseTagGroupStateChangeTypes.FunctionSetActiveIndex
   }
 }
 
@@ -75,6 +76,7 @@ export interface UseTagGroupReturnValue<Item> {
   activeIndex: number
   addItem: (item: Item, index?: number) => void
   removeItem: (index: number) => void
+  setActiveIndex: (index: number) => void
   getTagGroupProps: GetTagGroupProps
   getTagProps: GetTagProps
   getTagCellProps: GetTagCellProps
@@ -161,6 +163,7 @@ export enum UseTagGroupStateChangeTypes {
   TagRemoveClick = '__tagremove_click__',
   FunctionAddItem = '__function_add_item__',
   FunctionRemoveItem = '__function_remove_item__',
+  FunctionSetActiveIndex = '__function_set_active_index__',
 }
 
 export type UseTagGroupReducerAction<Item> =
@@ -172,6 +175,7 @@ export type UseTagGroupReducerAction<Item> =
   | UseTagGroupTagRemoveClickAction
   | UseTagGroupFunctionAddItem<Item>
   | UseTagGroupFunctionRemoveItem
+  | UseTagGroupFunctionSetActiveIndex
 
 export type UseTagGroupTagClickReducerAction = {
   type: UseTagGroupStateChangeTypes.TagClick
@@ -202,6 +206,11 @@ export type UseTagGroupFunctionAddItem<Item> = {
 
 export type UseTagGroupFunctionRemoveItem = {
   type: UseTagGroupStateChangeTypes.FunctionRemoveItem
+  index: number
+}
+
+export type UseTagGroupFunctionSetActiveIndex = {
+  type: UseTagGroupStateChangeTypes.FunctionSetActiveIndex
   index: number
 }
 

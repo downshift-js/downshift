@@ -276,10 +276,20 @@ function useTagGroup<Item>(
     [dispatch],
   )
 
+  const setActiveIndex = useCallback<
+    UseTagGroupReturnValue<Item>['setActiveIndex']
+  >(
+    (index): void => {
+      dispatch({type: stateChangeTypes.FunctionSetActiveIndex, index})
+    },
+    [dispatch],
+  )
+
   return {
     activeIndex,
     addItem,
     removeItem,
+    setActiveIndex,
     getTagGroupProps,
     getTagProps,
     getTagCellProps,
