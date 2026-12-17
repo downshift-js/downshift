@@ -335,3 +335,34 @@ describe('removeItem', () => {
     expect(newState.activeIndex).toBe(1)
   })
 })
+
+describe('setActiveIndex', () => {
+  const items = ['A', 'B', 'C']
+  const props = {
+    isItemDisabled: (item: string) => item === 'B',
+  } as unknown as UseTagGroupMergedProps<string>
+
+  test('makes the item at the index active', () => {
+    const newState = useTagGroupReducer(
+      {activeIndex: 0, items},
+      {type: stateChangeTypes.FunctionSetActiveIndex, index: 2, props},
+    )
+
+    expect(newState).toEqual({activeIndex: 2, items})
+  })
+
+  test.each([-1, 3, 1.5, 1])(
+    'setting the active index to %s leaves the state unchanged',
+    index => {
+      const state = {activeIndex: 0, items}
+
+      expect(
+        useTagGroupReducer(state, {
+          type: stateChangeTypes.FunctionSetActiveIndex,
+          index,
+          props,
+        }),
+      ).toBe(state)
+    },
+  )
+})

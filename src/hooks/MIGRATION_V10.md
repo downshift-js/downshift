@@ -80,27 +80,27 @@ example `UseMultipleSelectionProps` becomes `UseTagGroupProps` and
 | `addSelectedItem(item)`                       | `addItem(item, index?)`                                                                                                                     |
 | `removeSelectedItem(item)`                    | `removeItem(index)`, for example `removeItem(items.indexOf(item))`                                                                          |
 | `setSelectedItems(items)`                     | None. Control `items`.                                                                                                                      |
-| `setActiveIndex(index)`                       | None. Control `activeIndex`.                                                                                                                |
+| `setActiveIndex(index)`                       | `setActiveIndex(index)`. An index outside the items, or of a disabled tag, does nothing.                                                    |
 | `reset()`                                     | None. Control `items` and `activeIndex`.                                                                                                    |
 
 ### stateChangeTypes
 
-| useMultipleSelection                    | useTagGroup                                                                                                        |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `SelectedItemClick`                     | `TagClick`                                                                                                         |
-| `SelectedItemKeyDownNavigationPrevious` | `TagGroupKeyDownArrowLeft`                                                                                         |
-| `SelectedItemKeyDownNavigationNext`     | `TagGroupKeyDownArrowRight`                                                                                        |
-| `SelectedItemKeyDownBackspace`          | `TagGroupKeyDownBackspace`                                                                                         |
-| `SelectedItemKeyDownDelete`             | `TagGroupKeyDownDelete`                                                                                            |
-|                                         | New: `TagRemoveClick`, for a click on a remove button                                                              |
-| `FunctionAddSelectedItem`               | `FunctionAddItem`                                                                                                  |
-| `FunctionRemoveSelectedItem`            | `FunctionRemoveItem`                                                                                               |
-| `FunctionSetSelectedItems`              | None. Control `items`.                                                                                             |
-| `FunctionSetActiveIndex`                | None. Control `activeIndex`.                                                                                       |
-| `FunctionReset`                         | None. Control `items` and `activeIndex`.                                                                           |
-| `DropdownKeyDownBackspace`              | None. Handle Backspace in the input's `onKeyDown` and call `removeItem(items.length - 1)`.                         |
-| `DropdownKeyDownNavigationPrevious`     | None. Handle ArrowLeft in the input's `onKeyDown`: set the controlled `activeIndex` to the last tag, and focus it. |
-| `DropdownClick`                         | None                                                                                                               |
+| useMultipleSelection                    | useTagGroup                                                                                                         |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `SelectedItemClick`                     | `TagClick`                                                                                                          |
+| `SelectedItemKeyDownNavigationPrevious` | `TagGroupKeyDownArrowLeft`                                                                                          |
+| `SelectedItemKeyDownNavigationNext`     | `TagGroupKeyDownArrowRight`                                                                                         |
+| `SelectedItemKeyDownBackspace`          | `TagGroupKeyDownBackspace`                                                                                          |
+| `SelectedItemKeyDownDelete`             | `TagGroupKeyDownDelete`                                                                                             |
+|                                         | New: `TagRemoveClick`, for a click on a remove button                                                               |
+| `FunctionAddSelectedItem`               | `FunctionAddItem`                                                                                                   |
+| `FunctionRemoveSelectedItem`            | `FunctionRemoveItem`                                                                                                |
+| `FunctionSetSelectedItems`              | None. Control `items`.                                                                                              |
+| `FunctionSetActiveIndex`                | `FunctionSetActiveIndex`                                                                                            |
+| `FunctionReset`                         | None. Control `items` and `activeIndex`.                                                                            |
+| `DropdownKeyDownBackspace`              | None. Handle Backspace in the input's `onKeyDown` and call `removeItem(items.length - 1)`.                          |
+| `DropdownKeyDownNavigationPrevious`     | None. Handle ArrowLeft in the input's `onKeyDown`: call `setActiveIndex(items.length - 1)`, and focus the last tag. |
+| `DropdownClick`                         | None                                                                                                                |
 
 ### Behaviour differences
 

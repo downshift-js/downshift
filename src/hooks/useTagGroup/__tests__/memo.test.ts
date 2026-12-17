@@ -28,5 +28,8 @@ test('functions are memoized', () => {
   )
   expect(firstRenderResult.addItem).toBe(secondRenderResult.addItem)
   expect(firstRenderResult.removeItem).toBe(secondRenderResult.removeItem)
+  expect(firstRenderResult.setActiveIndex).toBe(
+    secondRenderResult.setActiveIndex,
+  )
   expect(firstRenderResult).toEqual(secondRenderResult)
 })

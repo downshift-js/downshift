@@ -145,6 +145,25 @@ export function useTagGroupReducer<Item>(
       }
       break
     }
+    case stateChangeTypes.FunctionSetActiveIndex: {
+      const {index} = action
+
+      // Only an existing tag that is not disabled can become active, as with a
+      // click on a tag.
+      if (
+        !Number.isInteger(index) ||
+        index < 0 ||
+        index >= state.items.length ||
+        isItemDisabled(state.items[index] as Item, index)
+      ) {
+        return state
+      }
+
+      changes = {
+        activeIndex: index,
+      }
+      break
+    }
     default:
       throw new Error('Invalid useTagGroup reducer action.')
   }
