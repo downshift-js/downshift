@@ -84,11 +84,13 @@ export interface GetTagPropsOptions extends React.HTMLProps<HTMLElement> {
   index: number
   refKey?: string
   ref?: AnyRef
+  onPress?: (event: React.BaseSyntheticEvent) => void
 }
 
 export interface GetTagPropsReturnValue {
   'aria-describedby': string
   'aria-disabled': boolean
+  'aria-labelledby': string
   id: string
   ref?: AnyRef
   role: 'row'
@@ -105,6 +107,7 @@ export interface GetTagCellPropsReturnValue {
 
 export interface GetTagRemovePropsOptions extends React.HTMLProps<HTMLElement> {
   index: number
+  onPress?: (event: React.BaseSyntheticEvent) => void
 }
 
 export interface GetTagRemovePropsReturnValue {
