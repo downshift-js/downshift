@@ -10,6 +10,7 @@ detailed below.
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
 - [useMultipleSelection is removed](#usemultipleselection-is-removed)
+  - [Steps](#steps)
   - [Props](#props)
   - [Returned values](#returned-values)
   - [stateChangeTypes](#statechangetypes)
@@ -30,6 +31,27 @@ The tables below map each part of the `useMultipleSelection` API to its
 `useTagGroup` equivalent. The TypeScript types follow the same renaming, for
 example `UseMultipleSelectionProps` becomes `UseTagGroupProps` and
 `UseMultipleSelectionStateChangeTypes` becomes `UseTagGroupStateChangeTypes`.
+
+### Steps
+
+1. Replace `useMultipleSelection` with `useTagGroup`, and rename the props and
+   returned values as the tables below show.
+2. Render the tags with the `useTagGroup` prop getters:
+   - `getTagGroupProps` on the element that contains the tags, with an
+     accessible name such as `aria-label`;
+   - `getTagProps({index})` on each tag, instead of `getSelectedItemProps`;
+   - `getTagCellProps()` on an element that wraps the content of each tag;
+   - `getTagRemoveProps({index})` on a `button` inside it, instead of your own
+     `onClick` that called `removeSelectedItem`.
+3. Remove `getDropdownProps` from the input or toggle button. If you relied on
+   its keys, handle them in the input's `onKeyDown`. See
+   [Behaviour differences](#behaviour-differences).
+4. With `useCombobox` or `useSelect`, keep `selectedItem: null` on that hook,
+   and call `addItem` from its `onSelectedItemChange`.
+5. If you kept `selectedItems` in your own state only to apply the removals from
+   `onStateChange`, remove that state and let `useTagGroup` keep the items. If
+   you also change the items from outside the hook, for example with a "clear
+   all" button, control them with `items` and `onItemsChange`.
 
 ### Props
 
