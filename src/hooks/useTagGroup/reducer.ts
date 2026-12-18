@@ -81,15 +81,24 @@ export function useTagGroupReducer<Item>(
       break
     }
     case stateChangeTypes.FunctionAddItem: {
+      // An index that is not an integer from 0 to the number of items adds the
+      // item at the end, as no index does.
+      const index =
+        action.index !== undefined &&
+        Number.isInteger(action.index) &&
+        action.index >= 0 &&
+        action.index <= state.items.length
+          ? action.index
+          : undefined
       let newItems: Item[] = []
 
-      if (action.index === undefined) {
+      if (index === undefined) {
         newItems = [...state.items, action.item]
       } else {
         newItems = [
-          ...state.items.slice(0, action.index),
+          ...state.items.slice(0, index),
           action.item,
-          ...state.items.slice(action.index),
+          ...state.items.slice(index),
         ]
       }
 
@@ -98,7 +107,7 @@ export function useTagGroupReducer<Item>(
       const newActiveIndex =
         activeIndex === -1
           ? newItems.length - 1
-          : action.index !== undefined && action.index <= activeIndex
+          : index !== undefined && index <= activeIndex
             ? activeIndex + 1
             : activeIndex
 
