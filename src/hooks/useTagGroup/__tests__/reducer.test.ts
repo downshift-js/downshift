@@ -106,6 +106,19 @@ describe('activeIndex outside the items', () => {
     },
   )
 
+  test.each([-1, 1.5, 4])(
+    'addItem at index %s adds the item at the end and keeps the same item active',
+    index => {
+      const newState = useTagGroupReducer(
+        {activeIndex: 0, items},
+        {type: stateChangeTypes.FunctionAddItem, item: 'D', index, props},
+      )
+
+      expect(newState.items).toEqual(['A', 'B', 'C', 'D'])
+      expect(newState.activeIndex).toBe(0)
+    },
+  )
+
   test('arrows, delete and backspace leave the state unchanged if there are no items', () => {
     const state = {activeIndex: -1, items: [] as string[]}
 
