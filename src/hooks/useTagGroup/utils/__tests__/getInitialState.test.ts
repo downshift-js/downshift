@@ -1,4 +1,13 @@
-import {getInitialState} from '..'
+import {
+  getInitialState as getInitialStateFromMergedProps,
+  getMergedProps,
+} from '..'
+import {UseTagGroupProps} from '../../index.types'
+
+// The hook merges the defaults into the props before it gets the initial state.
+function getInitialState(props: UseTagGroupProps<string>) {
+  return getInitialStateFromMergedProps(getMergedProps(props))
+}
 
 describe('getInitialState', () => {
   const items = ['A', 'B', 'C']

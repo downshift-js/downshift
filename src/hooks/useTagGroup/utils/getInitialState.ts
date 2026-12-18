@@ -1,8 +1,8 @@
-import {UseTagGroupProps, UseTagGroupState} from '../index.types'
+import {UseTagGroupMergedProps, UseTagGroupState} from '../index.types'
 import {getValidActiveIndex} from './getValidActiveIndex'
 
 export function getInitialState<I>(
-  props: UseTagGroupProps<I>,
+  props: UseTagGroupMergedProps<I>,
 ): UseTagGroupState<I> {
   const items = props.items ?? props.initialItems ?? []
   // Store the same valid index the hook renders with, so the first action
@@ -10,7 +10,7 @@ export function getInitialState<I>(
   const activeIndex = getValidActiveIndex(
     props.activeIndex ?? props.initialActiveIndex ?? 0,
     items,
-    props.isItemDisabled ?? (() => false),
+    props.isItemDisabled,
   )
 
   return {
