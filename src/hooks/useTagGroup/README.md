@@ -23,8 +23,8 @@ These props are called getter props, and their return values are destructured as
 a set of ARIA attributes and event listeners. Together with the action props and
 state props, they create all the stateful logic needed for the tag group to
 implement the list of requirements. Every functionality needed should be
-provided out-of-the-box: item removal and selection, and left/right arrow
-movement between items, screen reader support etc.
+provided out-of-the-box: tag removal, left/right arrow movement between tags,
+screen reader support etc.
 
 ## Migration through breaking changes
 
@@ -211,10 +211,10 @@ removed with `removeItem`, the keyboard or the remove buttons.
 
 - `changes`: These are the properties that actually have changed since the last
   state change. This object is guaranteed to contain the `items` property with
-  the newly selected value. This also has a `type` property which you can learn
-  more about in the [`stateChangeTypes`](#statechangetypes) section. This
-  property will be part of the actions that can trigger an `items` change, for
-  example `useTagGroup.stateChangeTypes.FunctionAddItem`.
+  the new value. This also has a `type` property which you can learn more about
+  in the [`stateChangeTypes`](#statechangetypes) section. This property will be
+  part of the actions that can trigger an `items` change, for example
+  `useTagGroup.stateChangeTypes.FunctionAddItem`.
 
 ### stateReducer
 
@@ -251,6 +251,8 @@ function stateReducer(state, actionAndChanges) {
   switch (type) {
     case useTagGroup.stateChangeTypes.TagGroupKeyDownBackspace:
     case useTagGroup.stateChangeTypes.TagGroupKeyDownDelete:
+    case useTagGroup.stateChangeTypes.TagRemoveClick:
+    case useTagGroup.stateChangeTypes.FunctionRemoveItem:
       return {
         ...changes, // default tagGroup new state changes on item removal.
         activeIndex: changes.items.length === 0 ? -1 : 0,
@@ -298,8 +300,7 @@ check `isItemDisabled` there as well.
 
 > `any[]` | defaults to `[]`
 
-Pass an items collection that should be selected when useTagGroup is
-initialized.
+Pass the items that the tag group has when useTagGroup is initialized.
 
 ### initialActiveIndex
 
@@ -314,8 +315,9 @@ initialized. A value outside the items is clamped, as described in
 > `function(changes: object)` | optional, no useful default
 
 Called each time the active index was changed. Active item can be changed by
-clicking the tag, by using left and right arrows while a tag is focused, or with
-`setActiveIndex`.
+clicking the tag, by using left and right arrows while a tag is focused, by
+removing a tag with the keyboard or its remove button, or with `setActiveIndex`,
+`addItem` and `removeItem`.
 
 - `changes`: These are the properties that actually have changed since the last
   state change. This object is guaranteed to contain the `activeIndex` property
@@ -433,9 +435,10 @@ Used for `aria` attributes and the `id` prop of the element you use
 > `function(index)` | defaults to a function that generates an ID based on the
 > index
 
-Used for `aria` attributes and the `id` prop of the element (`li`) you use
-[`getTagProps`](#gettagprops) and [`getTagRemoveProps`](#gettagremoveprops)
-with.
+Used for `aria` attributes and the `id` prop of the tag you use
+[`getTagProps`](#gettagprops) with. The remove button you use
+[`getTagRemoveProps`](#gettagremoveprops) with gets the same `id` with a
+`-remove` suffix.
 
 ### environment
 
@@ -558,7 +561,9 @@ props being overridden (or overriding the props returned). For example:
 This method should be applied to the tag group container you render. It applies
 a `grid` role along with some other ARIA properties and event handlers. It also
 applies `tabIndex: -1`, so that the container can take focus when its last tag
-is removed.
+is removed. It is also a polite live region for additions (`aria-live`,
+`aria-relevant` and `aria-atomic`), so that screen readers announce the tags
+that are added.
 
 Give the tag group an accessible name, so that screen readers announce what the
 tags are: pass `aria-label`, as in `getTagGroupProps({'aria-label': 'colors'})`,
@@ -587,6 +592,11 @@ in the tag group. Typically, this will be a `<span>` or a `<div>`. This applies
 a `row` role along with some other ARIA attributes and event handlers. A row
 must contain a cell, so wrap the content of the tag in an element that gets the
 props of [`getTagCellProps`](#gettagcellprops).
+
+Only the active tag is in the tab order, with `tabIndex: 0`. The other tags get
+`tabIndex: -1`, and a [disabled](#isitemdisabled) tag gets no `tabIndex`. Each
+tag is labelled by its own content, or its `aria-label`, and described by
+[`removeElementDescription`](#removeelementdescription).
 
 Required properties:
 
@@ -672,7 +682,13 @@ other props through. Render exactly one cell in each tag.
 #### `getTagRemoveProps`
 
 The props returned from calling this function should be applied to the remove
-button element for each tag, if there is need for such an element
+button element for each tag, if there is need for such an element.
+
+The button is labelled by its own `aria-label` followed by the tag's label, for
+example "Remove Black". It gets `tabIndex: -1`, so it stays out of the tab
+order: keyboard users remove the focused tag with `Delete` or `Backspace`. Its
+click handler calls `event.stopPropagation()`, so a click on it does not reach
+click handlers on the tag or its ancestors.
 
 **This is an impure function**, same as `getTagProps`.
 
@@ -722,7 +738,7 @@ These are values that represent the current state of the downshift component.
 | property      | type     | description                |
 | ------------- | -------- | -------------------------- |
 | `activeIndex` | `number` | the currently active item  |
-| `items`       | `any[]`  | the items in the selection |
+| `items`       | `any[]`  | the items in the tag group |
 
 ## Event Handlers
 

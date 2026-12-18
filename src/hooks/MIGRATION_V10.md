@@ -14,6 +14,7 @@ detailed below.
   - [Props](#props)
   - [Returned values](#returned-values)
   - [stateChangeTypes](#statechangetypes)
+  - [TypeScript types](#typescript-types)
   - [Behaviour differences](#behaviour-differences)
 - [useTagGroup](#usetaggroup)
   - [Grid roles and getTagCellProps](#grid-roles-and-gettagcellprops)
@@ -28,14 +29,13 @@ items as an accessible group of tags, each with an optional remove button, and
 it works on its own or next to `useCombobox` and `useSelect`.
 
 The tables below map each part of the `useMultipleSelection` API to its
-`useTagGroup` equivalent. The TypeScript types follow the same renaming, for
-example `UseMultipleSelectionProps` becomes `UseTagGroupProps` and
-`UseMultipleSelectionStateChangeTypes` becomes `UseTagGroupStateChangeTypes`.
+`useTagGroup` equivalent.
 
 ### Steps
 
-1. Replace `useMultipleSelection` with `useTagGroup`, and rename the props and
-   returned values as the tables below show.
+1. Replace `useMultipleSelection` with `useTagGroup`, and rename the props,
+   returned values, state change types and TypeScript types as the tables below
+   show.
 2. Render the tags with the `useTagGroup` prop getters:
    - `getTagGroupProps` on the element that contains the tags, with an
      accessible name such as `aria-label`;
@@ -103,6 +103,28 @@ example `UseMultipleSelectionProps` becomes `UseTagGroupProps` and
 | `DropdownKeyDownBackspace`              | None. Handle Backspace in the input, as [Handling keys in an input next to the tag group](./useTagGroup/README.md#handling-keys-in-an-input-next-to-the-tag-group) shows. |
 | `DropdownKeyDownNavigationPrevious`     | None. Handle ArrowLeft in the input, as [Handling keys in an input next to the tag group](./useTagGroup/README.md#handling-keys-in-an-input-next-to-the-tag-group) shows. |
 | `DropdownClick`                         | None                                                                                                                                                                      |
+
+The actions that [`stateReducer`](./useTagGroup/README.md#statereducer) receives
+carry different fields. A `stateReducer` that reads them needs to change:
+
+- `FunctionAddItem` has `item`, and an optional `index`, where
+  `FunctionAddSelectedItem` had `selectedItem`.
+- `FunctionRemoveItem` has `index`, where `FunctionRemoveSelectedItem` had
+  `selectedItem`.
+- `FunctionSetActiveIndex` has `index`, where it had `activeIndex`.
+
+### TypeScript types
+
+| useMultipleSelection                                                                                                                                                                | useTagGroup                                                                                             |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `UseMultipleSelectionProps`                                                                                                                                                         | `UseTagGroupProps`                                                                                      |
+| `UseMultipleSelectionState`                                                                                                                                                         | `UseTagGroupState`                                                                                      |
+| `UseMultipleSelectionReturnValue`                                                                                                                                                   | `UseTagGroupReturnValue`                                                                                |
+| `UseMultipleSelectionStateChangeTypes`                                                                                                                                              | `UseTagGroupStateChangeTypes`                                                                           |
+| `UseMultipleSelectionStateChange`, `UseMultipleSelectionActiveIndexChange`, `UseMultipleSelectionSelectedItemsChange`                                                               | `UseTagGroupStateChange`, `UseTagGroupActiveIndexChange`, `UseTagGroupItemsChange`                      |
+| `UseMultipleSelectionStateChangeOptions`, `UseMultipleSelectionDispatchAction`                                                                                                      | `UseTagGroupReducerAction`, the action that `stateReducer` receives together with `changes` and `props` |
+| `UseMultipleSelectionGetSelectedItemPropsOptions`, `UseMultipleSelectionGetSelectedItemReturnValue`                                                                                 | `GetTagPropsOptions`, `GetTagPropsReturnValue`                                                          |
+| `UseMultipleSelectionGetDropdownPropsOptions`, `UseMultipleSelectionGetDropdownReturnValue`, `UseMultipleSelectionPropGetters`, `UseMultipleSelectionActions`, `A11yRemovalMessage` | None                                                                                                    |
 
 ### Behaviour differences
 
