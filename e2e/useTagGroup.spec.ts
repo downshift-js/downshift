@@ -22,7 +22,6 @@ test.describe('useTagGroup', () => {
 
     // Arrow Right navigation through all tags. Blue is disabled, so it is
     // skipped between Green and Orange.
-    // eslint-disable-next-line no-await-in-loop
     for (let index = 0; index < colors.length; index++) {
       const nextIndex = (index + 1) % colors.length
       // eslint-disable-next-line no-await-in-loop
@@ -34,15 +33,11 @@ test.describe('useTagGroup', () => {
     }
 
     // Arrow Left navigation through all tags (circular)
-    // eslint-disable-next-line no-await-in-loop
     for (let index = colors.length - 1; index >= 0; index--) {
-      const prevIndex = (index + colors.length) % colors.length
       // eslint-disable-next-line no-await-in-loop
       await page.keyboard.press('ArrowLeft')
       // eslint-disable-next-line no-await-in-loop
-      await expect(
-        page.getByRole('row', {name: colors[prevIndex]}),
-      ).toBeFocused()
+      await expect(page.getByRole('row', {name: colors[index]})).toBeFocused()
     }
 
     // Circular on the left
@@ -70,7 +65,6 @@ test.describe('useTagGroup', () => {
   }) => {
     await page.getByRole('row', {name: /Black/i}).click()
 
-    // eslint-disable-next-line no-await-in-loop
     for (let count = colors.length; count > 0; count--) {
       // eslint-disable-next-line no-await-in-loop
       await page.keyboard.press('Delete')
