@@ -37,9 +37,9 @@ release, and bump the pin in the same change.
   getters), `reducer.ts`, `stateChangeTypes.ts`, `index.types.ts` (public
   types), `utils/propTypes.ts`, `README.md`, and `__tests__/` (one file per
   getter, plus `props`, `returnProps`, `memo`, `utils`).
-- `src/hooks/useTagGroup`: TypeScript, same layout, with its own
-  `getMergedProps` (defaults) and `getInitialState` in `utils/`. It replaces
-  useMultipleSelection in v10.
+- `src/hooks/useTagGroup`: TypeScript, same layout, except that its propTypes
+  are in `utils/index.ts`. It has its own `getMergedProps` (defaults) and
+  `getInitialState` in `utils/`, and replaces useMultipleSelection in v10.
 - `src/hooks/useMultipleSelection`: JavaScript, deprecated, removed in v10. Bug
   fixes only.
 - `src/downshift.js`: the legacy `Downshift` component. Ask before adding a
@@ -56,15 +56,17 @@ release, and bump the pin in the same change.
 
 1. A getter's handler or an action calls `dispatch({type, ...payload})`.
 2. `useEnhancedReducer` merges controlled props into state, runs the hook
-   reducer (unknown types fall through to the common reducer), then the user's
-   `stateReducer(state, {...action, changes})`.
+   reducer, then the user's `stateReducer(state, {...action, changes})`. The
+   useSelect and useCombobox reducers pass types they don't handle to the common
+   reducer. The useTagGroup reducer throws on them.
 3. An effect compares states and calls `on<Key>Change` and `onStateChange`. A
    new state key gets its `on<Key>Change` prop automatically.
 4. `useControlledReducer` applies the controlled props again to the returned
    state.
 
 Initial state precedence: controlled prop, `initial*`, `default*`, then the
-hook's defaults. `reset` and post-selection states use `default*`.
+hook's defaults. `reset` and post-selection states use `default*`. useTagGroup
+has no `default*` props and no `reset`.
 
 ## Rules that are easy to break
 
@@ -86,9 +88,10 @@ hook's defaults. `reset` and post-selection states use `default*`.
   with one helper, and apply it in the initial state, the reducer and the value
   the hook returns.
 - **Handlers**: compose with `callAllEventHandlers(userHandler, ownHandler)`,
-  user first, so `event.preventDownshiftDefault` works. A getter called with
-  `disabled: true`, or for an item that `isItemDisabled` disables, returns no
-  handlers. Disabled items come only from `isItemDisabled`.
+  user first, so `event.preventDownshiftDefault` works. A getter for an item or
+  tag that `isItemDisabled` disables returns no handlers. In useSelect and
+  useCombobox, so does a toggle button or input getter called with
+  `disabled: true`. Disabled items come only from `isItemDisabled`.
 - **Platforms**: on React Native and React Native Web, getters return `onPress`
   instead of `onClick`. Mark untested branches with
   `/* istanbul ignore next (react-native) */` (or `(preact)`, `(ssr)`). Guard
