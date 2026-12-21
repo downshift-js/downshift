@@ -54,8 +54,13 @@ export function getHighlightedIndexOnOpen<Item>(
     return defaultHighlightedIndex
   }
 
-  if (selectedItem) {
-    return items.findIndex(item => itemToKey(selectedItem) === itemToKey(item))
+  if (hasSelectedItem(selectedItem)) {
+    const selectedKey = itemToKey(selectedItem)
+    const index = items.findIndex(item => selectedKey === itemToKey(item))
+    if (index === -1 || isItemDisabled(items[index] as Item, index)) {
+      return -1
+    }
+    return index
   }
 
   if (
@@ -71,4 +76,8 @@ export function getHighlightedIndexOnOpen<Item>(
   }
 
   return -1
+}
+
+function hasSelectedItem<Item>(item: Item | null): item is Item {
+  return item != null && !Number.isNaN(item)
 }

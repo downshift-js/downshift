@@ -426,3 +426,38 @@ test('initialHighlightedIndex takes priority over defaultHighlightedIndex when i
     ),
   ).toBe(0)
 })
+
+test.each([0, false, ''])('highlights a selected %p on open', value => {
+  for (const direction of [-1, 1]) {
+    expect(
+      getHighlightedIndexOnOpen<unknown>(
+        [10, value, 11],
+        undefined,
+        undefined,
+        isItemDisabled,
+        item => item,
+        value,
+        -1,
+        direction,
+      ),
+    ).toBe(1)
+  }
+})
+
+test.each([0, false, '', 7])('skips disabled selected item %p', item => {
+  const values = [10, item, 11]
+  for (const offset of [-1, 0, 1]) {
+    expect(
+      getHighlightedIndexOnOpen(
+        values,
+        undefined,
+        undefined,
+        (_, index) => index === 1,
+        value => value,
+        item,
+        -1,
+        offset,
+      ),
+    ).toBe(-1)
+  }
+})
