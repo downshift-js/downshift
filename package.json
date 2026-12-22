@@ -62,6 +62,12 @@
       "types": "./typings/index.d.ts",
       "default": "./dist/downshift.esm.mjs"
     },
+    "./preact": {
+      "import": "./preact/dist/downshift.esm.mjs",
+      "require": "./preact/dist/downshift.cjs.cjs",
+      "types": "./typings/index.d.ts",
+      "default": "./preact/dist/downshift.esm.mjs"
+    },
     "./react-native": {
       "require": "./dist/downshift.native.cjs.cjs",
       "types": "./typings/index.d.ts"
