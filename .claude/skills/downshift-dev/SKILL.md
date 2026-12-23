@@ -39,9 +39,8 @@ release, and bump the pin in the same change.
   getter, plus `props`, `returnProps`, `memo`, `utils`).
 - `src/hooks/useTagGroup`: TypeScript, same layout, except that its propTypes
   are in `utils/index.ts`. It has its own `getMergedProps` (defaults) and
-  `getInitialState` in `utils/`, and replaces useMultipleSelection in v10.
-- `src/hooks/useMultipleSelection`: JavaScript, deprecated, removed in v10. Bug
-  fixes only.
+  `getInitialState` in `utils/`. It replaced useMultipleSelection, removed in
+  v10, for multiple selection.
 - `src/downshift.js`: the legacy `Downshift` component. Ask before adding a
   feature here.
 - `src/hooks/utils`: shared hook machinery and the common reducer of useSelect
