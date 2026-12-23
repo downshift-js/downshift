@@ -70,7 +70,7 @@ movement between items, screen reader support etc.
 
 ```jsx
 import * as React from 'react'
-import {render} from 'react-dom'
+import {createRoot} from 'react-dom/client'
 import {useTagGroup} from 'downshift'
 
 const colors = [
@@ -173,7 +173,7 @@ function TagGroup() {
   )
 }
 
-render(<TagGroup />, document.getElementById('root'))
+createRoot(document.getElementById('root')).render(<TagGroup />)
 ```
 
 ## Basic Props

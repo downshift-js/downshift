@@ -84,7 +84,7 @@ starting with v7. They are documented here:
 
 ```jsx
 import * as React from 'react'
-import {render} from 'react-dom'
+import {createRoot} from 'react-dom/client'
 import {useSelect} from 'downshift'
 
 const colors = [
@@ -178,7 +178,7 @@ function DropdownSelect() {
   )
 }
 
-render(<DropdownSelect />, document.getElementById('root'))
+createRoot(document.getElementById('root')).render(<DropdownSelect />)
 ```
 
 ## Basic Props
@@ -706,7 +706,9 @@ const ui = (
     {!isOpen
       ? null
       : items.map((item, index) => (
-          <li {...getItemProps({item, index, key: item.id})}>{item.name}</li>
+          <li key={item.id} {...getItemProps({item, index})}>
+            {item.name}
+          </li>
         ))}
   </ul>
 )
@@ -818,8 +820,10 @@ unexpectedly fail.**
 ```jsx
 const {getToggleButtonProps} = useSelect({items})
 const myButton = (
-  <button {...getToggleButtonProps()}>Click me</button>
-  {/* menu and items */}
+  <>
+    <button {...getToggleButtonProps()}>Click me</button>
+    {/* menu and items */}
+  </>
 )
 ```
 
