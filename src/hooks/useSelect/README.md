@@ -146,7 +146,7 @@ function DropdownSelect() {
         {...getToggleButtonProps()}
       >
         {selectedItem ?? 'Elements'}
-        {isOpen ? <>&#8593;</> : <>&#8595;</>}
+        <span aria-hidden="true">{isOpen ? <>&#8593;</> : <>&#8595;</>}</span>
       </div>
       <ul
         {...getMenuProps()}
