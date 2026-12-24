@@ -193,7 +193,7 @@ function DropdownCombobox() {
           data-testid="combobox-toggle-button"
           {...getToggleButtonProps()}
         >
-          {isOpen ? <>&#8593;</> : <>&#8595;</>}
+          <span aria-hidden="true">{isOpen ? <>&#8593;</> : <>&#8595;</>}</span>
         </button>
         <button
           style={{padding: '4px 8px'}}
