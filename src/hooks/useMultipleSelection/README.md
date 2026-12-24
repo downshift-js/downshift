@@ -86,7 +86,7 @@ starting with v8. They are documented here:
 
 ```javascript
 import * as React from 'react'
-import {render} from 'react-dom'
+import {createRoot} from 'react-dom/client'
 import {useCombobox, useMultipleSelection} from 'downshift'
 
 const colors = [
@@ -311,7 +311,7 @@ function DropdownMultipleCombobox() {
   )
 }
 
-render(<DropdownMultipleCombobox />, document.getElementById('root'))
+createRoot(document.getElementById('root')).render(<DropdownMultipleCombobox />)
 ```
 
 The equivalent example with `useSelect` is [here][select-sandbox-example].
@@ -840,9 +840,11 @@ absolutely sure that the ref is correctly forwarded otherwise
 const {getDropdownProps} = useMultipleSelection()
 const {isOpen, ...rest} = useSelect({items})
 const myButton = (
-  {/* selected items */}
-  <button {...getDropdownProps({preventKeyAction: isOpen})}>Click me</button>
-  {/* menu and items */}
+  <>
+    {/* selected items */}
+    <button {...getDropdownProps({preventKeyAction: isOpen})}>Click me</button>
+    {/* menu and items */}
+  </>
 )
 ```
 
