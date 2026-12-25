@@ -146,42 +146,215 @@ export type UseComboboxReducerAction<Item> =
   | UseComboboxControlledPropUpdatedSelectedItemAction
 
 export interface UseComboboxProps<Item> {
+  /**
+   * The items to render. The hook needs to know them in advance so it can
+   * open the menu with the selected item highlighted in a single state
+   * change.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#items
+   */
   items: Item[]
+  /**
+   * Returns `true` for an item that should be disabled. Disabled items are
+   * skipped by keyboard navigation, cannot be selected and are marked as
+   * disabled for screen readers.
+   * @default `(_item, _index) => false`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#isitemdisabled
+   */
   isItemDisabled?(item: Item, index: number): boolean
+  /**
+   * Returns the string representation of an item. The input is filled with it
+   * when an item is selected, and on initialization when there is a selected
+   * item but no input value. It must handle `null`: it is called with `null`
+   * when the selected item is cleared, e.g. by `selectItem(null)`, or by
+   * Escape when `selectedItem` is controlled.
+   * @default `item => (item ? String(item) : '')`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#itemtostring
+   */
   itemToString?: (item: Item | null) => string
+  /**
+   * Returns a key that determines the uniqueness of an item when searching
+   * for it or comparing it with another. By default the item itself is used,
+   * so comparison is done by referential equality.
+   * @default `item => item`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#itemtokey
+   */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Breaking Change to move to unknown.
   itemToKey?: (item: Item | null) => any
+  /**
+   * Returns a message for the ARIA live region. It is called when
+   * `selectedItem`, `highlightedIndex`, `inputValue` or `isOpen` change. If
+   * not passed, no live-region message is created.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#geta11ystatusmessage
+   */
   getA11yStatusMessage?: (options: UseComboboxState<Item>) => string
+  /**
+   * Control prop: the index of the item that should be highlighted when the
+   * menu is open.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#highlightedindex
+   */
   highlightedIndex?: number
+  /**
+   * The index of the highlighted item when the hook is initialized. It is
+   * also used when the menu opens, as long as the highlighted index still
+   * equals it.
+   * @default `-1`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#initialhighlightedindex
+   */
   initialHighlightedIndex?: number
+  /**
+   * The index of the highlighted item when the menu opens (it takes
+   * precedence over the index of the selected item), when the user types,
+   * when an item is selected and when the hook is reset. Also the
+   * initial value if `initialHighlightedIndex` is not passed.
+   * @default `-1`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#defaulthighlightedindex
+   */
   defaultHighlightedIndex?: number
+  /**
+   * Control prop: the open state of the menu.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#isopen
+   */
   isOpen?: boolean
+  /**
+   * The open state of the menu when the hook is initialized.
+   * @default `false`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#initialisopen
+   */
   initialIsOpen?: boolean
+  /**
+   * The open state of the menu when the hook is reset or an item is selected.
+   * Also the initial value if `initialIsOpen` is not passed.
+   * @default `false`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#defaultisopen
+   */
   defaultIsOpen?: boolean
+  /**
+   * Control prop: the selected item.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#selecteditem
+   */
   selectedItem?: Item | null
+  /**
+   * The item that is selected when the hook is initialized.
+   * @default `null`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#initialselecteditem
+   */
   initialSelectedItem?: Item | null
+  /**
+   * The item that is selected when the hook is reset. Also the initial value
+   * if `initialSelectedItem` is not passed.
+   * @default `null`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#defaultselecteditem
+   */
   defaultSelectedItem?: Item | null
+  /**
+   * Control prop: the value displayed in the text input.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#inputvalue
+   */
   inputValue?: string
+  /**
+   * The content of the input when the hook is initialized.
+   * @default `''`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#initialinputvalue
+   */
   initialInputValue?: string
+  /**
+   * The content of the input when the hook is reset. Also the initial value
+   * if `initialInputValue` is not passed.
+   * @default `''`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#defaultinputvalue
+   */
   defaultInputValue?: string
+  /**
+   * Used to generate the first part of the ids of the rendered elements.
+   * Defaults to a generated id.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#id
+   */
   id?: string
+  /**
+   * Used for `aria` attributes and the `id` of the element `getLabelProps` is
+   * used with. Defaults to a generated id.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#labelid
+   */
   labelId?: string
+  /**
+   * Used for `aria` attributes and the `id` of the element `getMenuProps` is
+   * used with. Defaults to a generated id.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#menuid
+   */
   menuId?: string
+  /**
+   * Used for `aria` attributes and the `id` of the element
+   * `getToggleButtonProps` is used with. Defaults to a generated id.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#togglebuttonid
+   */
   toggleButtonId?: string
+  /**
+   * Used for `aria` attributes and the `id` of the element `getInputProps` is
+   * used with. Defaults to a generated id.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#inputid
+   */
   inputId?: string
+  /**
+   * Used for `aria` attributes and the `id` of the element `getItemProps` is
+   * used with. By default generates an id based on the item index.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#getitemid
+   */
   getItemId?: (index: number) => string
+  /**
+   * Scrolls the highlighted item node into view inside the menu node. It is
+   * called when the highlighted index changes, except by mouse hover. By
+   * default it uses `compute-scroll-into-view` and scrolls only if needed.
+   * @see https://github.com/downshift-js/downshift#scrollintoview
+   */
   scrollIntoView?: (node: HTMLElement, menuNode: HTMLElement) => void
+  /**
+   * Called each time the hook sets its internal state (or calls
+   * `onStateChange` for control props). Receives the current state and the
+   * action with the suggested changes, and returns the state changes to
+   * apply. It should be pure.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#statereducer
+   */
   stateReducer?: (
     state: UseComboboxState<Item>,
     actionAndChanges: UseComboboxStateChangeOptions<Item>,
   ) => Partial<UseComboboxState<Item>>
+  /**
+   * Called each time the selected item changes, e.g. by item click, Enter or
+   * Alt+ArrowUp on a highlighted item, or Tab / Shift+Tab out of the input
+   * while an item is highlighted. A click outside closes the menu without
+   * selecting.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#onselecteditemchange
+   */
   onSelectedItemChange?: (changes: UseComboboxSelectedItemChange<Item>) => void
+  /**
+   * Called each time the menu is opened or closed.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#onisopenchange
+   */
   onIsOpenChange?: (changes: UseComboboxIsOpenChange<Item>) => void
+  /**
+   * Called each time the highlighted item changes, e.g. by hovering an item
+   * or using the arrow, Home, End, Page Up and Page Down keys.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#onhighlightedindexchange
+   */
   onHighlightedIndexChange?: (
     changes: UseComboboxHighlightedIndexChange<Item>,
   ) => void
+  /**
+   * Called any time the internal state changes. Useful when some or all of
+   * the state is controlled.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#onstatechange
+   */
   onStateChange?: (changes: UseComboboxStateChange<Item>) => void
+  /**
+   * Called each time the value in the input changes.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#oninputvaluechange
+   */
   onInputValueChange?: (changes: UseComboboxInputValueChange<Item>) => void
+  /**
+   * The `window` context to use when rendering inside a different one, e.g.
+   * an iframe or a shadow root. Defaults to `window`.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#environment
+   */
   environment?: Environment
 }
 
