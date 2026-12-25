@@ -7,7 +7,8 @@ const isLastItemDisabled = (_item: string, index: number) =>
   index === items.length - 1
 const areAllItemsDisabled = () => true
 const areFirstTwoItemsDisabled = (_item: string, index: number) => index < 2
-const areLastTwoItemsDisabled = (_item: string, index: number) => index > 0
+const areLastTwoItemsDisabled = (_item: string, index: number) =>
+  index >= items.length - 2
 const itemToKey = (item: string | null) => item
 
 test('returns -1 when items is empty', () => {
@@ -73,7 +74,7 @@ test('skips initialHighlightedIndex when state highlightedIndex does not match',
   ).toBe(-1)
 })
 
-test('falls back to the next enabled item when initialHighlightedIndex is disabled', () => {
+test('falls back to the first enabled item in the open direction when initialHighlightedIndex is disabled', () => {
   const initialHighlightedIndex = 0
   const defaultHighlightedIndex = undefined
   const selectedItem = null
@@ -92,6 +93,27 @@ test('falls back to the next enabled item when initialHighlightedIndex is disabl
       offset,
     ),
   ).toBe(1)
+})
+
+test('falls back to the first enabled item, not the one after it, when a later initialHighlightedIndex is disabled', () => {
+  const initialHighlightedIndex = 2
+  const defaultHighlightedIndex = undefined
+  const selectedItem = null
+  const highlightedIndex = 2
+  const offset = 1
+
+  expect(
+    getHighlightedIndexOnOpen(
+      items,
+      initialHighlightedIndex,
+      defaultHighlightedIndex,
+      isLastItemDisabled,
+      itemToKey,
+      selectedItem,
+      highlightedIndex,
+      offset,
+    ),
+  ).toBe(0)
 })
 
 test('returns defaultHighlightedIndex when it is not disabled', () => {
@@ -115,7 +137,7 @@ test('returns defaultHighlightedIndex when it is not disabled', () => {
   ).toBe(2)
 })
 
-test('falls back to the next enabled item when defaultHighlightedIndex is disabled', () => {
+test('falls back to the first enabled item in the open direction when defaultHighlightedIndex is disabled', () => {
   const initialHighlightedIndex = undefined
   const defaultHighlightedIndex = 0
   const selectedItem = null

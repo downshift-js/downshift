@@ -1,4 +1,4 @@
-import {getNonDisabledIndex} from '../../utils/getNonDisabledIndex'
+import {getNonDisabledIndex} from '../../utils'
 
 /* eslint-disable max-params */
 /**
