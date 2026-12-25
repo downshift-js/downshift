@@ -385,6 +385,21 @@ describe('getToggleButtonProps', () => {
         )
       })
 
+      test('opens the closed menu with a selected zero highlighted', async () => {
+        const {user} = renderSelect({
+          items: [10, 0, 11],
+          initialSelectedItem: 0,
+          itemToString: String,
+        })
+
+        await clickOnToggleButton(user)
+
+        expect(getToggleButton()).toHaveAttribute(
+          'aria-activedescendant',
+          defaultIds.getItemId(1),
+        )
+      })
+
       test('opens the closed menu at initialHighlightedIndex, but on first click only', async () => {
         const initialHighlightedIndex = 3
         const {user} = renderSelect({
@@ -876,6 +891,35 @@ describe('getToggleButtonProps', () => {
           )
         })
 
+        test('it opens the closed menu with a selected zero highlighted', async () => {
+          const {user} = renderSelect({
+            items: [10, 0, 11],
+            initialSelectedItem: 0,
+            itemToString: String,
+          })
+
+          await keyDownOnToggleButton(user, '{ArrowUp}')
+
+          expect(getToggleButton()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(1),
+          )
+        })
+
+        test('it opens the closed menu with a last option of zero highlighted', async () => {
+          const {user} = renderSelect({
+            items: [2, 1, 0],
+            itemToString: String,
+          })
+
+          await keyDownOnToggleButton(user, '{ArrowUp}')
+
+          expect(getToggleButton()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(2),
+          )
+        })
+
         test('it opens the closed menu at initialHighlightedIndex, but on first arrow up only', async () => {
           const initialHighlightedIndex = 2
           const {user} = renderSelect({
@@ -1214,6 +1258,35 @@ describe('getToggleButtonProps', () => {
           expect(getToggleButton()).toHaveAttribute(
             'aria-activedescendant',
             defaultIds.getItemId(selectedIndex),
+          )
+        })
+
+        test('opens the closed menu with a selected zero highlighted', async () => {
+          const {user} = renderSelect({
+            items: [10, 0, 11],
+            initialSelectedItem: 0,
+            itemToString: String,
+          })
+
+          await keyDownOnToggleButton(user, '{ArrowDown}')
+
+          expect(getToggleButton()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(1),
+          )
+        })
+
+        test('opens the closed menu with a first option of zero highlighted', async () => {
+          const {user} = renderSelect({
+            items: [0, 1, 2],
+            itemToString: String,
+          })
+
+          await keyDownOnToggleButton(user, '{ArrowDown}')
+
+          expect(getToggleButton()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(0),
           )
         })
 

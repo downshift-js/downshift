@@ -54,19 +54,19 @@ export function getHighlightedIndexOnOpen<Item>(
     return defaultHighlightedIndex
   }
 
-  if (selectedItem) {
+  if (selectedItem != null) {
     return items.findIndex(item => itemToKey(selectedItem) === itemToKey(item))
   }
 
   if (
     offset < 0 &&
-    items[items.length - 1] &&
+    items[items.length - 1] !== undefined &&
     !isItemDisabled(items[items.length - 1] as Item, items.length - 1)
   ) {
     return items.length - 1
   }
 
-  if (offset > 0 && items[0] && !isItemDisabled(items[0], 0)) {
+  if (offset > 0 && items[0] !== undefined && !isItemDisabled(items[0], 0)) {
     return 0
   }
 
