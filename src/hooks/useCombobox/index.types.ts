@@ -163,9 +163,10 @@ export interface UseComboboxProps<Item> {
   isItemDisabled?(item: Item, index: number): boolean
   /**
    * Returns the string representation of an item. The input is filled with it
-   * when an item is selected, and it is used for accessibility aria-live
-   * messages. It must handle `null`, as it is called with `null` when the
-   * user abandons input via Escape.
+   * when an item is selected, and on initialization when there is a selected
+   * item but no input value. It must handle `null`: it is called with `null`
+   * when the selected item is cleared, e.g. by `selectItem(null)`, or by
+   * Escape when `selectedItem` is controlled.
    * @default `item => (item ? String(item) : '')`
    * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#itemtostring
    */
@@ -193,14 +194,18 @@ export interface UseComboboxProps<Item> {
    */
   highlightedIndex?: number
   /**
-   * The index of the highlighted item when the hook is initialized.
+   * The index of the highlighted item when the hook is initialized. It is
+   * also used when the menu opens, as long as the highlighted index still
+   * equals it.
    * @default `-1`
    * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#initialhighlightedindex
    */
   initialHighlightedIndex?: number
   /**
-   * The index of the highlighted item when the hook is reset or an item is
-   * selected.
+   * The index of the highlighted item when the menu opens (it takes
+   * precedence over the index of the selected item), when the user types,
+   * when an item is selected and when the hook is reset. Also the
+   * initial value if `initialHighlightedIndex` is not passed.
    * @default `-1`
    * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#defaulthighlightedindex
    */
@@ -218,6 +223,7 @@ export interface UseComboboxProps<Item> {
   initialIsOpen?: boolean
   /**
    * The open state of the menu when the hook is reset or an item is selected.
+   * Also the initial value if `initialIsOpen` is not passed.
    * @default `false`
    * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#defaultisopen
    */
@@ -234,7 +240,8 @@ export interface UseComboboxProps<Item> {
    */
   initialSelectedItem?: Item | null
   /**
-   * The item that is selected when the hook is reset.
+   * The item that is selected when the hook is reset. Also the initial value
+   * if `initialSelectedItem` is not passed.
    * @default `null`
    * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#defaultselecteditem
    */
@@ -251,7 +258,8 @@ export interface UseComboboxProps<Item> {
    */
   initialInputValue?: string
   /**
-   * The content of the input when the hook is reset.
+   * The content of the input when the hook is reset. Also the initial value
+   * if `initialInputValue` is not passed.
    * @default `''`
    * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#defaultinputvalue
    */
@@ -293,8 +301,10 @@ export interface UseComboboxProps<Item> {
    */
   getItemId?: (index: number) => string
   /**
-   * Scrolls the highlighted item node into view inside the menu node. By
-   * default it scrolls only if needed.
+   * Scrolls the highlighted item node into view inside the menu node. It is
+   * called when the highlighted index changes, except by mouse hover. By
+   * default it uses `compute-scroll-into-view` and scrolls only if needed.
+   * @see https://github.com/downshift-js/downshift#scrollintoview
    */
   scrollIntoView?: (node: HTMLElement, menuNode: HTMLElement) => void
   /**
@@ -309,8 +319,10 @@ export interface UseComboboxProps<Item> {
     actionAndChanges: UseComboboxStateChangeOptions<Item>,
   ) => Partial<UseComboboxState<Item>>
   /**
-   * Called each time the selected item changes, e.g. by item click, Enter on
-   * a highlighted item or blurring the menu while an item is highlighted.
+   * Called each time the selected item changes, e.g. by item click, Enter or
+   * Alt+ArrowUp on a highlighted item, or Tab / Shift+Tab out of the input
+   * while an item is highlighted. A click outside closes the menu without
+   * selecting.
    * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#onselecteditemchange
    */
   onSelectedItemChange?: (changes: UseComboboxSelectedItemChange<Item>) => void

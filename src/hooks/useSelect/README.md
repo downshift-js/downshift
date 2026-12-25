@@ -202,17 +202,18 @@ index, like in `Downshift`.
 > `function(item: any)` | defaults to: `item => (item ? String(item) : '')`
 
 If your items are stored as, say, objects instead of strings, downshift still
-needs a string representation for each one. This is required for accessibility
-aria-live messages (e.g., after making a selection) and for keyboard interaction
-features (e.g., highlighting an item by typing its first few characters).
+needs a string representation for each one. This is required for keyboard
+interaction features (e.g., highlighting an item by typing its first few
+characters).
 
 ### onSelectedItemChange
 
 > `function(changes: object)` | optional, no useful default
 
 Called each time the selected item was changed. Selection can be performed by
-item click, Enter or Space Key while item is highlighted or by using character
-keys while the toggle button is focused and menu is closed.
+item click, Enter, Space or Alt+Up Arrow keys while an item is highlighted, or
+by blurring the toggle button (Tab, Shift-Tab or clicking outside) while an item
+is highlighted.
 
 - `changes`: These are the properties that actually have changed since the last
   state change. This object is guaranteed to contain the `selectedItem` property
@@ -320,27 +321,33 @@ initialized.
 > `number` | defaults to `-1`
 
 Pass a number that sets the index of the highlighted item when downshift is
-initialized.
+initialized. It is also used when the menu opens, as long as the highlighted
+index still equals it.
 
 ### defaultSelectedItem
 
 > `any` | defaults to `null`
 
-Pass an item that should be selected when downshift is reset.
+Pass an item that should be selected when downshift is reset. It is also the
+initial value if `initialSelectedItem` is not passed.
 
 ### defaultIsOpen
 
 > `boolean` | defaults to `false`
 
 Pass a boolean that sets the open state of the menu when downshift is reset or
-when an item is selected.
+when an item is selected. It is also the initial value if `initialIsOpen` is not
+passed.
 
 ### defaultHighlightedIndex
 
 > `number` | defaults to `-1`
 
-Pass a number that sets the index of the highlighted item when downshift is
-reset or when an item is selected.
+Pass a number that sets the index of the highlighted item when the menu opens,
+when an item is selected and when downshift is reset. When the menu opens, it
+takes precedence over the index of the selected item, except when it is opened
+with Home, End or character keys, which highlight their own item. It is also the
+initial value if `initialHighlightedIndex` is not passed.
 
 ### itemToKey
 
@@ -417,8 +424,8 @@ function getA11yStatusMessage(state) {
 
 Called each time the highlighted item was changed. Items can be highlighted
 while hovering the mouse over them or by keyboard keys such as Up Arrow, Down
-Arrow, Home and End. Items can also be highlighted by hitting character keys
-that are part of their starting string equivalent.
+Arrow, Home, End, Page Up and Page Down. Items can also be highlighted by
+hitting character keys that are part of their starting string equivalent.
 
 - `changes`: These are the properties that actually have changed since the last
   state change. This object is guaranteed to contain the `highlightedIndex`
@@ -432,9 +439,9 @@ that are part of their starting string equivalent.
 > `function(changes: object)` | optional, no useful default
 
 Called each time the menu is open or closed. Menu can be open by toggle button
-click, Enter, Space, Up Arrow or Down Arrow keys. Can be closed by selecting an
-item, blur (Tab, Shift-Tab or clicking outside), clicking the toggle button
-again or hitting Escape key.
+click, Enter, Space, Up Arrow, Down Arrow, Home, End or character keys. Can be
+closed by selecting an item, blur (Tab, Shift-Tab or clicking outside), clicking
+the toggle button again or hitting Escape key.
 
 - `changes`: These are the properties that actually have changed since the last
   state change. This object is guaranteed to contain the `isOpen` property with

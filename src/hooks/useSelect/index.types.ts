@@ -140,37 +140,185 @@ export type UseSelectReducerAction<Item> =
   | UseSelectFunctionResetAction
 
 export interface UseSelectProps<Item> {
+  /**
+   * The items to render. The hook needs to know them in advance so it can
+   * open the menu with the selected item highlighted in a single state
+   * change.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#items
+   */
   items: Item[]
+  /**
+   * Returns `true` for an item that should be disabled. Disabled items are
+   * skipped by keyboard navigation, cannot be selected and are marked as
+   * disabled for screen readers.
+   * @default `(_item, _index) => false`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#isitemdisabled
+   */
   isItemDisabled?(item: Item, index: number): boolean
+  /**
+   * Returns the string representation of an item. It is used to highlight an
+   * item by typing its first characters while the toggle button is focused.
+   * @default `item => (item ? String(item) : '')`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#itemtostring
+   */
   itemToString?: (item: Item | null) => string
+  /**
+   * Returns a key that determines the uniqueness of an item when searching
+   * for it or comparing it with another. By default the item itself is used,
+   * so comparison is done by referential equality.
+   * @default `item => item`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#itemtokey
+   */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Breaking Change to move to unknown.
   itemToKey?: (item: Item | null) => any
+  /**
+   * Returns a message for the ARIA live region. It is called when
+   * `selectedItem`, `highlightedIndex`, `inputValue` (the characters typed to
+   * search for an item) or `isOpen` change. If not passed, no live-region
+   * message is created.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#geta11ystatusmessage
+   */
   getA11yStatusMessage?: (options: UseSelectState<Item>) => string
+  /**
+   * Control prop: the index of the item that should be highlighted when the
+   * menu is open.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#highlightedindex
+   */
   highlightedIndex?: number
+  /**
+   * The index of the highlighted item when the hook is initialized. It is
+   * also used when the menu opens, as long as the highlighted index still
+   * equals it.
+   * @default `-1`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#initialhighlightedindex
+   */
   initialHighlightedIndex?: number
+  /**
+   * The index of the highlighted item when the menu opens (it takes
+   * precedence over the index of the selected item), when an item is
+   * selected and when the hook is reset. Home, End and typing highlight their
+   * own item instead. Also the initial value if `initialHighlightedIndex` is
+   * not passed.
+   * @default `-1`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#defaulthighlightedindex
+   */
   defaultHighlightedIndex?: number
+  /**
+   * Control prop: the open state of the menu.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#isopen
+   */
   isOpen?: boolean
+  /**
+   * The open state of the menu when the hook is initialized.
+   * @default `false`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#initialisopen
+   */
   initialIsOpen?: boolean
+  /**
+   * The open state of the menu when the hook is reset or an item is selected.
+   * Also the initial value if `initialIsOpen` is not passed.
+   * @default `false`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#defaultisopen
+   */
   defaultIsOpen?: boolean
+  /**
+   * Control prop: the selected item.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#selecteditem
+   */
   selectedItem?: Item | null
+  /**
+   * The item that is selected when the hook is initialized.
+   * @default `null`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#initialselecteditem
+   */
   initialSelectedItem?: Item | null
+  /**
+   * The item that is selected when the hook is reset. Also the initial value
+   * if `initialSelectedItem` is not passed.
+   * @default `null`
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#defaultselecteditem
+   */
   defaultSelectedItem?: Item | null
+  /**
+   * Used to generate the first part of the ids of the rendered elements.
+   * Defaults to a generated id.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#id
+   */
   id?: string
+  /**
+   * Used for `aria` attributes and the `id` of the element `getLabelProps` is
+   * used with. Defaults to a generated id.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#labelid
+   */
   labelId?: string
+  /**
+   * Used for `aria` attributes and the `id` of the element `getMenuProps` is
+   * used with. Defaults to a generated id.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#menuid
+   */
   menuId?: string
+  /**
+   * Used for `aria` attributes and the `id` of the element
+   * `getToggleButtonProps` is used with. Defaults to a generated id.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#togglebuttonid
+   */
   toggleButtonId?: string
+  /**
+   * Used for `aria` attributes and the `id` of the element `getItemProps` is
+   * used with. By default generates an id based on the item index.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#getitemid
+   */
   getItemId?: (index: number) => string
+  /**
+   * Scrolls the highlighted item node into view inside the menu node. It is
+   * called when the highlighted index changes, except by mouse hover. By
+   * default it uses `compute-scroll-into-view` and scrolls only if needed.
+   * @see https://github.com/downshift-js/downshift#scrollintoview
+   */
   scrollIntoView?: (node: HTMLElement, menuNode: HTMLElement) => void
+  /**
+   * Called each time the hook sets its internal state (or calls
+   * `onStateChange` for control props). Receives the current state and the
+   * action with the suggested changes, and returns the state changes to
+   * apply. It should be pure.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#statereducer
+   */
   stateReducer?: (
     state: UseSelectState<Item>,
     actionAndChanges: UseSelectStateChangeOptions<Item>,
   ) => Partial<UseSelectState<Item>>
+  /**
+   * Called each time the selected item changes, e.g. by item click, Enter,
+   * Space or Alt+ArrowUp on a highlighted item, or by blurring the toggle
+   * button (Tab, Shift+Tab or a click outside) while an item is highlighted.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#onselecteditemchange
+   */
   onSelectedItemChange?: (changes: UseSelectSelectedItemChange<Item>) => void
+  /**
+   * Called each time the menu is opened or closed.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#onisopenchange
+   */
   onIsOpenChange?: (changes: UseSelectIsOpenChange<Item>) => void
+  /**
+   * Called each time the highlighted item changes, e.g. by hovering an item,
+   * using the arrow, Home, End, Page Up and Page Down keys, or typing the
+   * first characters of an item.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#onhighlightedindexchange
+   */
   onHighlightedIndexChange?: (
     changes: UseSelectHighlightedIndexChange<Item>,
   ) => void
+  /**
+   * Called any time the internal state changes. Useful when some or all of
+   * the state is controlled.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#onstatechange
+   */
   onStateChange?: (changes: UseSelectStateChange<Item>) => void
+  /**
+   * The `window` context to use when rendering inside a different one, e.g.
+   * an iframe or a shadow root. Defaults to `window`.
+   * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect#environment
+   */
   environment?: Environment
 }
 

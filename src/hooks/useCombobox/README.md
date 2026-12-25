@@ -258,19 +258,22 @@ index, like in `Downshift`.
 > `function(item: any)` | defaults to: `item => (item ? String(item) : '')`
 
 If your items are stored as, say, objects instead of strings, downshift still
-needs a string representation for each one. This is required for accessibility
-aria-live messages (e.g., after making a selection).
+needs a string representation for each one. It is used to fill the input when an
+item is selected, and on initialization when there is a selected item but no
+input value.
 
 **Note:** This callback _must_ include a null check: it is invoked with `null`
-whenever the user abandons input via `<Esc>`.
+when the selected item is cleared, for example by `selectItem(null)`, or by
+`<Esc>` when `selectedItem` is controlled.
 
 ### onSelectedItemChange
 
 > `function(changes: object)` | optional, no useful default
 
 Called each time the selected item was changed. Selection can be performed by
-item click, Enter Key while item is highlighted or by blurring the menu while an
-item is highlighted (Tab, Shift-Tab or clicking away).
+item click, Enter or Alt+Up Arrow keys while an item is highlighted, or by
+leaving the input with Tab or Shift-Tab while an item is highlighted. Clicking
+outside closes the menu without selecting the highlighted item.
 
 - `changes`: These are the properties that actually have changed since the last
   state change. This object is guaranteed to contain the `selectedItem` property
@@ -378,7 +381,8 @@ initialized.
 > `number` | defaults to `-1`
 
 Pass a number that sets the index of the highlighted item when downshift is
-initialized.
+initialized. It is also used when the menu opens, as long as the highlighted
+index still equals it.
 
 ### initialInputValue
 
@@ -390,28 +394,33 @@ Pass a string that sets the content of the input when downshift is initialized.
 
 > `any` | defaults to `null`
 
-Pass an item that should be selected when downshift is reset.
+Pass an item that should be selected when downshift is reset. It is also the
+initial value if `initialSelectedItem` is not passed.
 
 ### defaultIsOpen
 
 > `boolean` | defaults to `false`
 
 Pass a boolean that sets the open state of the menu when downshift is reset or
-when an item is selected.
+when an item is selected. It is also the initial value if `initialIsOpen` is not
+passed.
 
 ### defaultHighlightedIndex
 
 > `number` | defaults to `-1`
 
-Pass a number that sets the index of the highlighted item when downshift is
-reset or when an item is selected.
+Pass a number that sets the index of the highlighted item when the menu opens,
+when the user types, when an item is selected and when downshift is reset. When
+the menu opens, it takes precedence over the index of the selected item. It is
+also the initial value if `initialHighlightedIndex` is not passed.
 
 ### defaultInputValue
 
 > `string` | defaults to `''`
 
-Pass a string that sets the content of the input when downshift is reset or when
-an item is selected.
+Pass a string that sets the content of the input when downshift is reset. It is
+also the initial value if `initialInputValue` is not passed. When an item is
+selected, the input gets the result of `itemToString` instead.
 
 ### itemToKey
 
