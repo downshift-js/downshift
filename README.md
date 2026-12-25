@@ -178,7 +178,7 @@ npm install --save downshift
 
 ```jsx
 import * as React from 'react'
-import {render} from 'react-dom'
+import {createRoot} from 'react-dom/client'
 import Downshift from 'downshift'
 
 const items = [
@@ -189,7 +189,7 @@ const items = [
   {value: 'banana'},
 ]
 
-render(
+createRoot(document.getElementById('root')).render(
   <Downshift
     onChange={selection =>
       alert(selection ? `You selected ${selection.value}` : 'Selection Cleared')
@@ -221,8 +221,8 @@ render(
                 .filter(item => !inputValue || item.value.includes(inputValue))
                 .map((item, index) => (
                   <li
+                    key={item.value}
                     {...getItemProps({
-                      key: item.value,
                       index,
                       item,
                       style: {
@@ -240,7 +240,6 @@ render(
       </div>
     )}
   </Downshift>,
-  document.getElementById('root'),
 )
 ```
 
@@ -809,7 +808,9 @@ fail.**
   {!isOpen
     ? null
     : items.map((item, index) => (
-        <li {...getItemProps({item, index, key: item.id})}>{item.name}</li>
+        <li key={item.id} {...getItemProps({item, index})}>
+          {item.name}
+        </li>
       ))}
 </ul>
 ```
