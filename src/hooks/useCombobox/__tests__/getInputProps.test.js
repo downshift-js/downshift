@@ -1755,6 +1755,31 @@ describe('getInputProps', () => {
       })
     })
 
+    test.each([
+      ['enter', user => keyDownOnInput(user, '{Enter}')],
+      ['alt + arrow up', user => keyDownOnInput(user, '{Alt>}{ArrowUp}{/Alt}')],
+      ['tab', user => tab(user)],
+    ])(
+      '%s closes the menu and keeps the selection if the highlighted item is no longer in items',
+      async (_name, closeMenu) => {
+        const onSelectedItemChange = jest.fn()
+        const props = {
+          initialIsOpen: true,
+          initialSelectedItem: items[0],
+          onSelectedItemChange,
+        }
+        const {user, rerender} = renderCombobox(props)
+
+        await keyDownOnInput(user, '{End}')
+        rerender({...props, items: items.slice(0, 2)})
+        await closeMenu(user)
+
+        expect(getItems()).toHaveLength(0)
+        expect(getInput()).toHaveValue(items[0])
+        expect(onSelectedItemChange).not.toHaveBeenCalled()
+      },
+    )
+
     describe('on blur', () => {
       test('by tab the open menu will be closed and highlighted item will be selected', async () => {
         const initialHighlightedIndex = 2

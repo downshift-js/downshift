@@ -177,7 +177,7 @@ export default function downshiftUseComboboxReducer<Item>(
         isOpen: false,
         highlightedIndex: -1,
         ...(state.highlightedIndex >= 0 &&
-          props.items.length &&
+          state.highlightedIndex < props.items.length &&
           action.selectItem && {
             selectedItem: props.items[state.highlightedIndex],
             inputValue: props.itemToString(
