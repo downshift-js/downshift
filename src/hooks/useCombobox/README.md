@@ -511,9 +511,9 @@ function getA11yStatusMessage(state) {
 
 > `function(changes: object)` | optional, no useful default
 
-Called each time the highlighted item was changed. Items can be highlighted
-while hovering the mouse over them or by keyboard keys such as Up Arrow, Down
-Arrow, Home, End, Page Up and Page Down.
+Called each time the highlighted item changes, for example when the pointer
+moves over an item or the user presses `ArrowUp`, `ArrowDown`, `PageUp`, or
+`PageDown`.
 
 - `changes`: These are the properties that actually have changed since the last
   state change. This object is guaranteed to contain the `highlightedIndex`
@@ -1068,8 +1068,9 @@ described below.
   that was highlighted.
 - `CharacterKey`: Will change the `inputValue` according to the value visible in
   the `<input>`. `Backspace` or `Space` trigger the same event.
-- `End`: If the menu is open, it will highlight the last item in the list.
-- `Home`: If the menu is open, it will highlight the first item in the list.
+- `Home` and `End`: Editable inputs keep their native cursor movement and text
+  selection, including with `Shift`, even when the menu is open. In a read-only
+  input with the menu open, these keys highlight the first or last enabled item.
 - `PageUp`: If the menu is open, it will move the highlight 10 positions before
   the current selection.
 - `PageDown`: If the menu is open, it will move the highlight 10 positions after
@@ -1087,7 +1088,7 @@ described below.
 - `Blur(mouse click outside)`: It will close the menu without selecting any
   element, even if there is one highlighted.
 
-To let the browser handle `Home` and `End` in the input instead, see
+If `Home` and `End` move the highlight in your editable input, see
 [Keeping native Home and End](#keeping-native-home-and-end).
 
 #### Menu
@@ -1178,11 +1179,10 @@ const ui = (
 
 #### Keeping native Home and End
 
-While the menu is open, `Home` and `End` highlight the first and last item, so
-the browser's own behavior for these keys in the input doesn't happen. For
-example, `Shift+Home` and `Shift+End` don't select text, and on Windows and
-Linux `Home` and `End` don't move the caret. To let the browser handle these
-keys instead, skip downshift's handler for them:
+In versions that use `Home` and `End` for list navigation in editable inputs,
+`Shift+Home` and `Shift+End` move the highlight instead of selecting text while
+the menu is open. To let the browser handle these keys, skip downshift's handler
+for them:
 
 ```javascript
 const {getInputProps, setHighlightedIndex} = useCombobox({items})
@@ -1213,7 +1213,7 @@ if ((event.key === 'Home' || event.key === 'End') && event.shiftKey) {
 }
 ```
 
-A `stateReducer` can't do this. Downshift's handler calls
+In those versions, a `stateReducer` can't do this. Downshift's handler calls
 `event.preventDefault()` before the reducer runs, so a reducer can stop the
 highlight from moving but can't give the key back to the browser. If you clear
 the highlight with `setHighlightedIndex(-1)`, your `stateReducer` and
