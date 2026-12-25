@@ -891,12 +891,12 @@ described below.
   typing `CAL` will select `californium` if this option exists.
 - `ArrowDown`: If the menu is closed, it will open it. If there is already an
   item selected, it will open the menu with the selected item highlighted.
-  Otherwise, it will open the menu with the first option highlighted. If the
-  menu is already open, it will highlight the next item.
+  Otherwise, it will open the menu with the first enabled option highlighted. If
+  the menu is already open, it will highlight the next item.
 - `ArrowUp`: If the menu is closed, it will open it. If there is already an item
   selected, it will open the menu with the selected item highlighted. Otherwise,
-  it will open the menu with the last option highlighted. If the menu is already
-  open, it will highlight the previous item.
+  it will open the menu with the last enabled option highlighted. If the menu is
+  already open, it will highlight the previous item.
 - `Alt+ArrowDown`: If the menu is closed, it will open it, without highlighting
   any item.
 - `Alt+ArrowUp`: If the menu is open, it will close it and will select the item
