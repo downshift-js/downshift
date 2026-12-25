@@ -203,7 +203,7 @@ function useCombobox<Item>(
         if (
           latestState.isOpen ||
           latestState.inputValue ||
-          latestState.selectedItem ||
+          latestState.selectedItem != null ||
           latestState.highlightedIndex > -1
         ) {
           event.preventDefault()

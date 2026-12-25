@@ -499,3 +499,91 @@ test('initialHighlightedIndex takes priority over defaultHighlightedIndex when i
     ),
   ).toBe(0)
 })
+
+describe('falsy items', () => {
+  const numberItemToKey = (item: number | null) => item
+
+  test('returns index of selectedItem when selectedItem is 0', () => {
+    const initialHighlightedIndex = undefined
+    const defaultHighlightedIndex = undefined
+    const selectedItem = 0
+    const highlightedIndex = -1
+    const offset = 0
+
+    expect(
+      getHighlightedIndexOnOpen(
+        [10, 0, 11],
+        initialHighlightedIndex,
+        defaultHighlightedIndex,
+        isItemDisabled,
+        numberItemToKey,
+        selectedItem,
+        highlightedIndex,
+        offset,
+      ),
+    ).toBe(1)
+  })
+
+  test('returns index of selectedItem when selectedItem is an empty string', () => {
+    const initialHighlightedIndex = undefined
+    const defaultHighlightedIndex = undefined
+    const selectedItem = ''
+    const highlightedIndex = -1
+    const offset = 1
+
+    expect(
+      getHighlightedIndexOnOpen(
+        ['a', '', 'c'],
+        initialHighlightedIndex,
+        defaultHighlightedIndex,
+        isItemDisabled,
+        itemToKey,
+        selectedItem,
+        highlightedIndex,
+        offset,
+      ),
+    ).toBe(1)
+  })
+
+  test('returns 0 when offset is positive and the first item is 0', () => {
+    const initialHighlightedIndex = undefined
+    const defaultHighlightedIndex = undefined
+    const selectedItem = null
+    const highlightedIndex = -1
+    const offset = 1
+
+    expect(
+      getHighlightedIndexOnOpen(
+        [0, 1, 2],
+        initialHighlightedIndex,
+        defaultHighlightedIndex,
+        isItemDisabled,
+        numberItemToKey,
+        selectedItem,
+        highlightedIndex,
+        offset,
+      ),
+    ).toBe(0)
+  })
+
+  test('returns last index when offset is negative and the last item is 0', () => {
+    const initialHighlightedIndex = undefined
+    const defaultHighlightedIndex = undefined
+    const selectedItem = null
+    const highlightedIndex = -1
+    const offset = -1
+
+    expect(
+      getHighlightedIndexOnOpen(
+        [2, 1, 0],
+        initialHighlightedIndex,
+        defaultHighlightedIndex,
+        isItemDisabled,
+        numberItemToKey,
+        selectedItem,
+        highlightedIndex,
+        offset,
+      ),
+    ).toBe(2)
+  })
+})
