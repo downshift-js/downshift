@@ -964,6 +964,21 @@ describe('getInputProps', () => {
           )
         })
 
+        test('opens the closed menu with a selected zero highlighted', async () => {
+          const {user} = renderCombobox({
+            items: [10, 0, 11],
+            initialSelectedItem: 0,
+            itemToString: String,
+          })
+
+          await keyDownOnInput(user, '{ArrowDown}')
+
+          expect(getInput()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(1),
+          )
+        })
+
         test('it opens the menu and highlights initialHighlightedIndex only once', async () => {
           const initialHighlightedIndex = 2
           const {user} = renderCombobox({
@@ -1319,6 +1334,24 @@ describe('getInputProps', () => {
           expect(getItems()).toHaveLength(0)
           expect(input).toHaveValue('')
           expect(input).toHaveFocus()
+        })
+
+        test('with closed menu and empty input has a selected zero removed', async () => {
+          const onSelectedItemChange = jest.fn()
+          const {user} = renderCombobox({
+            items: [10, 0, 11],
+            initialSelectedItem: 0,
+            initialInputValue: '',
+            itemToString: String,
+            onSelectedItemChange,
+          })
+
+          await keyDownOnInput(user, '{Escape}')
+
+          expect(onSelectedItemChange).toHaveBeenCalledTimes(1)
+          expect(onSelectedItemChange).toHaveBeenCalledWith(
+            expect.objectContaining({selectedItem: null}),
+          )
         })
 
         test('prevents the rerender when menu is closed, no selectedItem and no inputValue', async () => {

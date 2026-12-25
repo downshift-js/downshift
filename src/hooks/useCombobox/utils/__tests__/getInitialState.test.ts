@@ -122,4 +122,43 @@ describe('getInitialState', () => {
 
     expect(state.inputValue).toBe('controlled input')
   })
+
+  test('should set inputValue to the string representation of selectedItem if selectedItem is 0', () => {
+    const props = {
+      itemToString(item: unknown) {
+        return String(item)
+      },
+      items: [10, 0, 11],
+      selectedItem: 0,
+      isItemDisabled() {
+        return false
+      },
+      itemToKey(item: unknown) {
+        return String(item)
+      },
+    }
+    const state = getInitialState(props)
+
+    expect(state.inputValue).toBe('0')
+  })
+
+  test('should highlight the selectedItem on an initially open menu if selectedItem is 0', () => {
+    const props = {
+      itemToString(item: unknown) {
+        return String(item)
+      },
+      items: [10, 0, 11],
+      selectedItem: 0,
+      isOpen: true,
+      isItemDisabled() {
+        return false
+      },
+      itemToKey(item: unknown) {
+        return String(item)
+      },
+    }
+    const state = getInitialState(props)
+
+    expect(state.highlightedIndex).toBe(1)
+  })
 })

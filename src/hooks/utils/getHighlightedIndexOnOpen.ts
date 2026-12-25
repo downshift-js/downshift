@@ -56,7 +56,7 @@ export function getHighlightedIndexOnOpen<Item>(
     return defaultHighlightedIndex
   }
 
-  if (selectedItem) {
+  if (selectedItem != null) {
     return items.findIndex(item => itemToKey(selectedItem) === itemToKey(item))
   }
 
