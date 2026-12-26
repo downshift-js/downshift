@@ -95,8 +95,7 @@
   "dependencies": {
     "@babel/runtime": "^7.29.20",
     "compute-scroll-into-view": "^3.2.2",
-    "prop-types": "^15.8.1",
-    "react-is": "^18.2.0"
+    "prop-types": "^15.8.1"
   },
   "devDependencies": {
     "@babel/helpers": "^7.29.20",

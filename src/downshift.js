@@ -2,7 +2,6 @@
 
 import PropTypes from 'prop-types'
 import {Component, cloneElement} from 'react'
-import {isForwardRef} from 'react-is'
 import {isPreact, isReactNative, isReactNativeWeb} from './is.macro'
 import * as stateChangeTypes from './stateChangeTypes'
 import {
@@ -10,6 +9,7 @@ import {
   getA11yStatusMessage,
   getElementProps,
   isDOMElement,
+  isForwardRef,
   isPlainObject,
   pickState,
   requiredProp,

@@ -56,6 +56,17 @@ function unwrapArray(arg, defaultValue) {
 }
 
 /**
+ * Checks the element's type instead of using react-is, because react-is only
+ * recognizes elements from its own React major: react-is 18 returns false for
+ * every React 19 element. Preact's forwardRef uses the same symbol.
+ * @param {Object} element (P)react element
+ * @return {Boolean} whether the element's type is a forwardRef component
+ */
+function isForwardRef(element) {
+  return element.type?.$$typeof === Symbol.for('react.forward_ref')
+}
+
+/**
  * @param {Object} element (P)react element
  * @return {Boolean} whether it's a DOM element
  */
@@ -132,6 +143,7 @@ export {
   cbToCb,
   getA11yStatusMessage,
   unwrapArray,
+  isForwardRef,
   isDOMElement,
   getElementProps,
   requiredProp,
