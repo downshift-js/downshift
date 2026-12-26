@@ -205,7 +205,7 @@ export default function downshiftSelectReducer<Item>(
         isOpen: false,
         highlightedIndex: -1,
         ...(state.highlightedIndex >= 0 &&
-          props.items.length && {
+          state.highlightedIndex < props.items.length && {
             selectedItem: props.items[state.highlightedIndex],
           }),
       }

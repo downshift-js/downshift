@@ -1905,6 +1905,35 @@ describe('getToggleButtonProps', () => {
         expect(getToggleButton()).toHaveTextContent(initialSelectedItem)
       })
 
+      test.each([
+        ['enter', user => keyDownOnToggleButton(user, '{Enter}')],
+        ['space', user => keyDownOnToggleButton(user, ' ')],
+        [
+          'alt + arrow up',
+          user => keyDownOnToggleButton(user, '{Alt>}{ArrowUp}{/Alt}'),
+        ],
+        ['tab', user => tab(user)],
+      ])(
+        '%s closes the menu and keeps the selection if the highlighted item is no longer in items',
+        async (_name, closeMenu) => {
+          const onSelectedItemChange = jest.fn()
+          const props = {
+            initialIsOpen: true,
+            initialSelectedItem: items[0],
+            onSelectedItemChange,
+          }
+          const {user, rerender} = renderSelect(props)
+
+          await keyDownOnToggleButton(user, '{End}')
+          rerender({...props, items: items.slice(0, 2)})
+          await closeMenu(user)
+
+          expect(getItems()).toHaveLength(0)
+          expect(getToggleButton()).toHaveTextContent(items[0])
+          expect(onSelectedItemChange).not.toHaveBeenCalled()
+        },
+      )
+
       test('tab closes the menu if there is no items', async () => {
         const defaultHighlightedIndex = 2
         const initialSelectedItem = items[0]
