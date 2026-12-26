@@ -21,7 +21,6 @@
     "test:update": "npm run test:cover -s -- --updateSnapshot",
     "test:ts": "tsc --noEmit -p ./tsconfig.json",
     "test:flow": "flow",
-    "test:flow:coverage": "flow-coverage-report",
     "test:build": "jest --config other/misc-tests/jest.config.js",
     "// FIXME: test:build": "jest --projects other/misc-tests other/react-native",
     "test:e2e:dev": "playwright test --ui",
@@ -126,7 +125,6 @@
     "eslint-plugin-react": "7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "flow-bin": "^0.299.0",
-    "flow-coverage-report": "^0.8.0",
     "kcd-scripts": "^17.0.0",
     "node-polyfill-webpack-plugin": "^4.1.0",
     "preact": "^10.28.2",
@@ -256,14 +254,5 @@
   "bugs": {
     "url": "https://github.com/downshift-js/downshift/issues"
   },
-  "homepage": "https://downshift-js.com",
-  "flow-coverage-report": {
-    "includeGlob": [
-      "test/**/*.js"
-    ],
-    "threshold": 90,
-    "type": [
-      "text"
-    ]
-  }
+  "homepage": "https://downshift-js.com"
 }
