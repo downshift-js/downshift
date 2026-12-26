@@ -1,6 +1,6 @@
 import * as React from 'react'
 import * as ReactDOMServer from 'react-dom/server'
-import Downshift, {resetIdCounter} from '../../../src'
+import Downshift, {resetIdCounter, useTagGroup} from '../../../src'
 
 test('does not throw an error when server rendering', () => {
   expect(() => {
@@ -39,5 +39,40 @@ if (!('useId' in React)) {
     expect(firstRun).toBe(secondRun)
   })
 }
+
+test('does not throw an error when server rendering useTagGroup', () => {
+  function TagGroup() {
+    const {
+      getTagGroupProps,
+      getTagProps,
+      getTagCellProps,
+      getTagRemoveProps,
+      items,
+    } = useTagGroup({initialItems: ['Black', 'Red']})
+
+    return (
+      <div {...getTagGroupProps({'aria-label': 'colors'})}>
+        {items.map((item, index) => (
+          <span key={item} {...getTagProps({index})}>
+            <span {...getTagCellProps()}>
+              {item}
+              <button {...getTagRemoveProps({index, 'aria-label': 'remove'})}>
+                x
+              </button>
+            </span>
+          </span>
+        ))}
+      </div>
+    )
+  }
+
+  let html = ''
+
+  expect(() => {
+    html = ReactDOMServer.renderToString(<TagGroup />)
+  }).not.toThrow()
+  // The active tag is in the tab order before the page hydrates.
+  expect(html).toContain('tabindex="0"')
+})
 
 /* eslint jsx-a11y/label-has-for:0 */

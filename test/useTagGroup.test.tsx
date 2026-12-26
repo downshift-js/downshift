@@ -24,8 +24,11 @@ const initialItems = colors.slice(0, 5)
 export default function TagGroup() {
   const {
     addItem,
+    removeItem,
+    setActiveIndex,
     getTagGroupProps,
     getTagProps,
+    getTagCellProps,
     getTagRemoveProps,
     items,
     activeIndex,
@@ -52,13 +55,21 @@ export default function TagGroup() {
               ref: index === 0 ? tagRef : undefined,
             })}
           >
-            {color}
-            <li {...getTagRemoveProps({index, 'aria-label': 'remove'})}>
-              &#10005;
-            </li>
+            <span {...getTagCellProps({className: 'tag-cell'})}>
+              {color}
+              <li {...getTagRemoveProps({index, 'aria-label': 'remove'})}>
+                &#10005;
+              </li>
+            </span>
           </span>
         ))}
       </div>
+      <button onClick={() => removeItem(items.length - 1)}>
+        Remove the last item
+      </button>
+      <button onClick={() => setActiveIndex(items.length - 1)}>
+        Make the last item active
+      </button>
       <div>Add more items:</div>
       <ul>
         {itemsToAdd.map(item => (

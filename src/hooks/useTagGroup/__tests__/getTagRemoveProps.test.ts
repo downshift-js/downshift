@@ -47,6 +47,23 @@ describe('getTagRemoveProps', () => {
       )
     })
 
+    test('assign aria-disabled and omit the click handler for a disabled item', () => {
+      const {result} = renderUseTagGroup({
+        isItemDisabled: (_item, index) => index === 1,
+      })
+
+      const enabledTagRemoveProps = result.current.getTagRemoveProps({index: 0})
+      const disabledTagRemoveProps = result.current.getTagRemoveProps({
+        index: 1,
+        onClick: jest.fn(),
+      })
+
+      expect(enabledTagRemoveProps['aria-disabled']).toBe(false)
+      expect(enabledTagRemoveProps.onClick).toBeInstanceOf(Function)
+      expect(disabledTagRemoveProps['aria-disabled']).toBe(true)
+      expect(disabledTagRemoveProps.onClick).toBeUndefined()
+    })
+
     test('calling it without index results in error', () => {
       const {result} = renderUseTagGroup()
 
@@ -65,6 +82,15 @@ describe('getTagRemoveProps', () => {
       expect(
         result.current.getTagRemoveProps({foo: 'bar', index: 0}),
       ).toHaveProperty('foo', 'bar')
+    })
+
+    test('custom ref passed by the user is passed down unchanged', () => {
+      const refFn = jest.fn()
+      const {result} = renderUseTagGroup()
+
+      expect(
+        result.current.getTagRemoveProps({ref: refFn, index: 0}),
+      ).toHaveProperty('ref', refFn)
     })
 
     test('event handler onClick is called along with downshift handler', () => {
@@ -115,7 +141,7 @@ describe('getTagRemoveProps', () => {
       await clickOnRemoveTag(2)
 
       expect(
-        screen.getByRole('option', {name: defaultProps.initialItems[1]}),
+        screen.getByRole('row', {name: defaultProps.initialItems[1]}),
       ).toBeInTheDocument()
     })
 
@@ -129,15 +155,16 @@ describe('getTagRemoveProps', () => {
       expect(getTags()[tagsCount - 2]).toHaveAttribute('tabindex', '0')
     })
 
-    test('click removes the only active item', async () => {
-      const {clickOnRemoveTag, queryByRole} = renderTagGroup({
+    test('click removes the only active item and focuses the tag group', async () => {
+      const {clickOnRemoveTag, queryByRole, getTagGroup} = renderTagGroup({
         initialItems: [defaultProps.initialItems[0] as string],
       })
 
       await clickOnRemoveTag(0)
 
       // eslint-disable-next-line testing-library/prefer-screen-queries
-      expect(queryByRole('tag')).not.toBeInTheDocument()
+      expect(queryByRole('row')).not.toBeInTheDocument()
+      expect(getTagGroup()).toHaveFocus()
     })
   })
 })

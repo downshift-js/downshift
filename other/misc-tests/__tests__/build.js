@@ -14,32 +14,31 @@ import assert from 'assert'
 import esImport, {
   useCombobox as useComboboxEsImport,
   useSelect as useSelectEsImport,
-  useMultipleSelection as useMultipleSelectionEsImport,
   useTagGroup as useTagGroupEsImport,
 } from '../../../dist/downshift.esm.mjs'
 
 import cjsImport, {
   useCombobox as useComboboxCjsImport,
   useSelect as useSelectCjsImport,
-  useMultipleSelection as useMultipleSelectionCjsImport,
+  useTagGroup as useTagGroupCjsImport,
 } from '../../../' // picks up the main from package.json
 
 import umdImport, {
   useCombobox as useComboboxUmdImport,
   useSelect as useSelectUmdImport,
-  useMultipleSelection as useMultipleSelectionUmdImport,
+  useTagGroup as useTagGroupUmdImport,
 } from '../../../dist/downshift.umd'
 
 import rnImport, {
   useCombobox as useComboboxRnImport,
   useSelect as useSelectRnImport,
-  useMultipleSelection as useMultipleSelectionRnImport,
+  useTagGroup as useTagGroupRnImport,
 } from '../../../dist/downshift.native.cjs.cjs'
 
 import rnWebImport, {
   useCombobox as useComboboxRnWebImport,
   useSelect as useSelectRnWebImport,
-  useMultipleSelection as useMultipleSelectionRnWebImport,
+  useTagGroup as useTagGroupRnWebImport,
 } from '../../../dist/downshift.nativeweb.cjs.cjs'
 
 // intentionally left out because you shouldn't ever
@@ -53,11 +52,6 @@ const rnWebCjsRequire = require('../../../dist/downshift.nativeweb.cjs.cjs')
 test.each([
   ['useSelect', useSelectEsImport, 'ToggleButtonKeyDownCharacter'],
   ['useCombobox', useComboboxEsImport, 'ControlledPropUpdatedSelectedItem'],
-  [
-    'useMultipleSelection',
-    useMultipleSelectionEsImport,
-    'FunctionRemoveSelectedItem',
-  ],
   ['useTagGroup', useTagGroupEsImport, 'TagGroupKeyDownArrowLeft'],
 ])(
   '%s exposes its stateChangeTypes in the ESM and CJS builds',
@@ -210,49 +204,49 @@ test('useCombobox hook is imported', () => {
   )
 })
 
-test('useMultipleSelection hook is imported', () => {
+test('useTagGroup hook is imported', () => {
   assert(
-    isDownshiftComponent(useMultipleSelectionEsImport),
+    isDownshiftComponent(useTagGroupEsImport),
     'ES build has a problem with ES Modules',
   )
 
   assert(
-    isDownshiftComponent(useMultipleSelectionCjsImport),
+    isDownshiftComponent(useTagGroupCjsImport),
     'CJS build has a problem with ES Modules',
   )
 
   assert(
-    isDownshiftComponent(cjsRequire.useMultipleSelection),
+    isDownshiftComponent(cjsRequire.useTagGroup),
     'CJS build has a problem with CJS',
   )
 
   assert(
-    isDownshiftComponent(useMultipleSelectionUmdImport),
+    isDownshiftComponent(useTagGroupUmdImport),
     'UMD build has a problem with ES Modules',
   )
 
   assert(
-    isDownshiftComponent(umdRequire.useMultipleSelection),
+    isDownshiftComponent(umdRequire.useTagGroup),
     'UMD build has a problem with CJS',
   )
 
   assert(
-    isDownshiftComponent(useMultipleSelectionRnImport),
+    isDownshiftComponent(useTagGroupRnImport),
     'React Native build has a problem with ES Modules',
   )
 
   assert(
-    isDownshiftComponent(rnCjsRequire.useMultipleSelection),
+    isDownshiftComponent(rnCjsRequire.useTagGroup),
     'React Native build has a problem with CJS',
   )
 
   assert(
-    isDownshiftComponent(useMultipleSelectionRnWebImport),
+    isDownshiftComponent(useTagGroupRnWebImport),
     'React Native Web build has a problem with ES Modules',
   )
 
   assert(
-    isDownshiftComponent(rnWebCjsRequire.useMultipleSelection),
+    isDownshiftComponent(rnWebCjsRequire.useTagGroup),
     'React Native Web build has a problem with CJS',
   )
 })

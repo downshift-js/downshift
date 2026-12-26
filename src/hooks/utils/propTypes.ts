@@ -18,6 +18,5 @@ export const propTypes: PropTypesMap =
           }).isRequired,
           Node: PropTypes.func.isRequired,
         }),
-        itemToKey: PropTypes.func,
         stateReducer: PropTypes.func,
       }

@@ -4,195 +4,163 @@ description:
   How to make changes in the downshift repo and its sibling downshift-docs and
   downshift-examples repos. Covers the hook architecture (reducers,
   stateChangeTypes, control props, prop getters), the gotchas that break builds
-  or users, and the checklists for shipping a new feature, a bug fix, or a docs
-  improvement with the right tests, types and docs. Use for any change to src/,
-  the hook READMEs, e2e/ or docusaurus/ pages, or the docs and examples repos.
+  or users, how to test at the right level, and how breaking changes and
+  releases work. Use for any change to src/, the hook READMEs, e2e/ or
+  docusaurus/ pages, or the docs and examples repos.
 ---
 
 # Developing downshift
 
 Priorities, in order: new features, bug fixes, docs improvements. Every change
 ships with tests (100% coverage is enforced), types and docs in the same PR.
+Prefer the smallest change that fixes the cause, and keep public behaviour
+stable unless a breaking change is intended.
 
-## The three repos
+## Repos
 
-| Repo               | Path (siblings)         | What lives there                                                                                                                                                                                                                                                                                                                                                       |
-| ------------------ | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| downshift          | `./`                    | Library source, **API reference** (`README.md` for the `Downshift` component, `src/hooks/<hook>/README.md` per hook), migration guides, e2e demo pages (`docusaurus/pages`)                                                                                                                                                                                            |
-| downshift-docs     | `../downshift-docs`     | downshift-js.com. Docusaurus 2 site, one MDX page per hook in `docs/hooks/*.mdx` with ` ```jsx live ` blocks. Live-block identifiers come from `src/theme/ReactLiveScope/index.js`. Run with `npm start`.                                                                                                                                                              |
-| downshift-examples | `../downshift-examples` | Runnable CRA catalog. Each example is `src/hooks/<hook>/<kebab-name>.js` (or a folder with `index.js`) that calls `render(...)` into `#root` when imported. It is listed as `[slug, title]` in the `guides` array in `src/index.js` and routed by `?example=<hook>/<slug>`. The README "Recipes" table links them. CodeSandbox links in the docs point at these files. |
+- `downshift` (this repo): source, the API reference (`README.md` for the
+  `Downshift` component, `src/hooks/<hook>/README.md` per hook), migration
+  guides, demo pages in `docusaurus/pages` and their Playwright specs in `e2e/`.
+- `../downshift-docs`: downshift-js.com, one MDX page per hook in
+  `docs/hooks/*.mdx`. Live blocks may use only identifiers exported from
+  `src/theme/ReactLiveScope/index.js`.
+- `../downshift-examples`: runnable examples in `src/hooks/<hook>/`, listed in
+  the `guides` array in `src/index.js` (render-prop examples need a loader as a
+  third element) and in the README "Recipes" table.
 
-Docs and examples depend on the **published** npm version (`downshift` is pinned
-in both `package.json` files). Document or demo a new feature there only after
-it is released, and bump the pin in the same change.
+Both sibling repos pin the **published** `downshift`. Change them only after a
+release, and bump the pin in the same change.
 
 ## Source map
 
-- `src/hooks/useCombobox`, `src/hooks/useSelect`: TypeScript. Each hook has
-  `index.ts` (hook and prop getters), `reducer.ts`, `stateChangeTypes.ts`,
-  `index.types.ts` (public types), `utils/propTypes.ts`, `README.md`, and
-  `__tests__/` (one file per getter, plus `props`, `returnProps`, `memo`,
-  `utils`).
-- `src/hooks/useTagGroup`: TypeScript, newer, with its own `getMergedProps`,
-  `getInitialState`, `isStateEqual` and `useElementIds` in `utils/`.
-- `src/hooks/useMultipleSelection`: JavaScript and **deprecated** in favour of
-  useTagGroup. Bug fixes only. Put new multi-select features in useTagGroup.
-- `src/downshift.js`: the legacy render-prop `Downshift` component (JS, types in
-  `src/downshift.types.ts`, Flow types in `flow-typed/`). Prefer the hooks for
-  new features and ask before adding one here.
-- `src/hooks/utils`: shared hook machinery (see state flow below), plus
-  `reducer.ts`, the **common reducer** that handles item mouse move, menu mouse
-  leave, toggle and the `Function*` actions for useSelect and useCombobox.
+- `src/hooks/useSelect`, `useCombobox`: TypeScript. `index.ts` (hook and
+  getters), `reducer.ts`, `stateChangeTypes.ts`, `index.types.ts` (public
+  types), `utils/propTypes.ts`, `README.md`, and `__tests__/` (one file per
+  getter, plus `props`, `returnProps`, `memo`, `utils`).
+- `src/hooks/useTagGroup`: TypeScript, same layout, except that its propTypes
+  are in `utils/index.ts`. It has its own `getMergedProps` (defaults) and
+  `getInitialState` in `utils/`. It replaced useMultipleSelection, removed in
+  v10, for multiple selection.
+- `src/downshift.js`: the legacy `Downshift` component. Ask before adding a
+  feature here.
+- `src/hooks/utils`: shared hook machinery and the common reducer of useSelect
+  and useCombobox.
 - `src/utils`: generic helpers (`callAllEventHandlers`, `handleRefs`,
-  `getHighlightedIndex`, `getNonDisabledIndex`, `getState`, `debounce`,
-  `useLatestRef`, ...).
-- `typings/index.d.ts` only re-exports the `.d.ts` files that `tsc` generates
-  into `dist/` from `src/**/index.types.ts`. Change public types in
-  `index.types.ts`, never in `typings/`.
+  `getHighlightedIndex`, `getNonDisabledIndex`, ...). Reuse them before writing
+  new ones.
+- `typings/index.d.ts` re-exports the types generated into `dist/`. Change
+  public types in `index.types.ts` only.
 
-## State flow (useSelect, useCombobox, useTagGroup)
+## State flow
 
-1. A prop getter's handler or an action function calls
-   `dispatch({type: stateChangeTypes.X, ...payload})`.
-2. `useEnhancedReducer` (`src/hooks/utils/useEnhancedReducer.ts`) merges the
-   controlled props into state (`getState`), runs the hook reducer (unknown
-   types fall through to the common reducer), then runs the user's
-   `stateReducer(state, {...action, changes})`.
-3. An effect compares the previous and next state (`isStateEqual`) and calls the
-   `on<Key>Change` handlers and `onStateChange` (`callOnChangeProps.ts`). The
-   handler name is derived from the state key, so a new state key gets its
-   `on<Key>Change` prop automatically.
-4. `useControlledReducer` returns state with the controlled props applied again.
-   useCombobox has its own version, which dispatches
-   `ControlledPropUpdatedSelectedItem` to sync `inputValue` when a controlled
-   `selectedItem` changes.
+1. A getter's handler or an action calls `dispatch({type, ...payload})`.
+2. `useEnhancedReducer` merges controlled props into state, runs the hook
+   reducer, then the user's `stateReducer(state, {...action, changes})`. The
+   useSelect and useCombobox reducers pass types they don't handle to the common
+   reducer. The useTagGroup reducer throws on them.
+3. An effect compares states and calls `on<Key>Change` and `onStateChange`. A
+   new state key gets its `on<Key>Change` prop automatically.
+4. `useControlledReducer` applies the controlled props again to the returned
+   state.
 
-Initial state precedence is: controlled prop, then `initial*`, then `default*`,
-then `dropdownDefaultStateValues`. `default*` is also what `reset` and
-post-selection states use.
+Initial state precedence: controlled prop, `initial*`, `default*`, then the
+hook's defaults. `reset` and post-selection states use `default*`. useTagGroup
+has no `default*` props and no `reset`.
 
 ## Rules that are easy to break
 
-- **A new state change type touches four places**: the
-  `productionEnum('__name__')` export in `stateChangeTypes.ts`, the enum in
-  `index.types.ts`, a new `...Action` type added to the `...ReducerAction` union
-  (and any new payload field on the `...DispatchAction` interface), and the
-  `stateChangeTypes` list in the hook README. **Append it at the end of
-  `stateChangeTypes.ts`**: in production builds the macro replaces each value
-  with its declaration index, so inserting in the middle renumbers the rest.
-  Tests and docs must compare against `useX.stateChangeTypes.Name`, never the
-  string literal.
-- **A new prop** goes in `Use<Hook>Props` (and in `Use<Hook>MergedProps` if it
-  gets a default), `utils/propTypes.ts`, the defaults (`dropdownDefaultProps` or
-  the hook's `getMergedProps`), and a `### propName` section in the hook README,
-  under Basic or Advanced Props and in the table of contents.
-- **React Compiler compatibility** (see #1690): `stateRef = useLatestRef(state)`
-  may be read only in event handlers and effects, **never while rendering or in
-  the body of a getter**. Getters read state values captured at render time.
-  Getters and actions are wrapped in `useCallback` or `useMemo` with complete
-  dependency lists. The `react-hooks/refs` lint rule is an error, so do not
-  silence it. `docusaurus/pages/useCombobox_compiled.jsx` and
-  `e2e/useCombobox.spec.ts` cover the compiled build.
-- **Handler composition**: always use
-  `callAllEventHandlers(userHandler, downshiftHandler)`, user handler first. A
-  user can set `event.preventDownshiftDefault = true` (or set it on
-  `nativeEvent`) to skip downshift's handler. When `rest.disabled` is set,
-  getters omit their handlers. Disabled items come only from `isItemDisabled`.
-  Passing `disabled` to `getItemProps` only produces a warning.
-- **Platform branches** use `isReactNative`, `isReactNativeWeb` and `isPreact`
-  from `src/is.macro`. Mark untested platform branches with
-  `/* istanbul ignore next (react-native) */` (or `(preact)`, `(ssr)`) so
-  coverage stays at 100%.
-- **Getter return shape**: tests assert the order of returned keys
-  (`Object.keys(getInputProps())`). If you add a returned prop, update those
-  assertions and snapshots on purpose.
-- **Outside clicks**: `useMouseAndTouchTracker` dispatches `InputBlur` or
-  `ToggleButtonBlur` with `source: 'outside'`. A blur from `onBlur` has no
-  `source`. Keep `source` typed on both the action type and the `DispatchAction`
-  interface.
-- **Breaking changes** need a section in `src/hooks/MIGRATION_V<next>.md` and a
-  link from the hook README's "Migration through breaking changes" section.
+- **A new state change type** goes in four places: `stateChangeTypes.ts`
+  (**appended at the end**: production builds number them by position), the enum
+  in `index.types.ts`, an action type in the `...ReducerAction` union, and the
+  README list. Tests and docs compare against `useX.stateChangeTypes.Name`.
+- **A new prop** goes in `Use<Hook>Props` (and `Use<Hook>MergedProps` if it has
+  a default), the propTypes, the defaults, and a README section listed in the
+  table of contents.
+- **React Compiler** (#1690): read `stateRef` only in handlers and effects,
+  never while rendering or in a getter's body. The `react-hooks/refs` lint rule
+  is an error. Do not silence it.
+- **Stable identity**: getters and actions are wrapped in `useCallback` or
+  `useMemo` with complete dependencies. A default function prop must be defined
+  once at module level: one created in `getMergedProps` on every render changes
+  every getter that depends on it. `memo.test` catches this.
+- **Invalid values**: do not trust an index from props or state. Normalize it
+  with one helper, and apply it in the initial state, the reducer and the value
+  the hook returns.
+- **Handlers**: compose with `callAllEventHandlers(userHandler, ownHandler)`,
+  user first, so `event.preventDownshiftDefault` works. A getter for an item or
+  tag that `isItemDisabled` disables returns no handlers. In useSelect and
+  useCombobox, so does a toggle button or input getter called with
+  `disabled: true`. Disabled items come only from `isItemDisabled`.
+- **Platforms**: on React Native and React Native Web, getters return `onPress`
+  instead of `onClick`. Mark untested branches with
+  `/* istanbul ignore next (react-native) */` (or `(preact)`, `(ssr)`). Guard
+  any browser global used while rendering with `typeof window`.
+- **Getter return shape**: some tests assert the order of returned keys, so
+  update them on purpose when you add a prop.
+- **Reducers** use `/* eslint-disable complexity */` rather than one-use helper
+  functions.
+
+## Designing a change
+
+- **Match the sibling hooks.** Before deciding how something works (invalid
+  props, disabled items, React Native, prop validation), check how useSelect and
+  useCombobox do it, and do the same.
+- **Accessibility**: base roles and keys on the WAI-ARIA spec and the ARIA
+  Authoring Practices, and compare with React Aria. Write down the reason in a
+  comment or the README, because history alone does not keep it.
+- **Breaking changes** wait for the next major (see Releases).
+
+## Tests
+
+- Reproduce a bug with a failing test first, and check that every new test fails
+  without the fix.
+- Test at the level of the cause: reducer logic in `reducer.test`, initial state
+  in the `getInitialState` test, returned props in the getter's test, and
+  `stateReducer`, `on*Change` and controlled props in `props.test`. Do not test
+  value handling through keyboard or click flows.
+- Cover each variant (`Delete` and `Backspace`, below `0` and past the end) in
+  one `test.each` with inputs and expected outputs.
+- Copy the mocks (`React.useId`, and `useGetterPropsCalledChecker` in useSelect
+  and useCombobox) from a sibling test file, and reuse `__tests__/utils`.
+- Use e2e only for hook behaviour jsdom cannot show, such as real focus after a
+  click. Do not test the demo page or another hook through it. Playwright does
+  not click `aria-disabled` elements without `{force: true}`, and drops keys
+  with `pressSequentially` on controlled inputs, so use `fill`.
 
 ## Commands
 
-Tests are fast, so run them often.
-
 ```sh
-npx kcd-scripts test --watchAll=false src/hooks/useCombobox   # one hook, ~2s
-npx kcd-scripts test --watchAll=false --coverage              # whole suite plus the 100% coverage gate
-npm run test:ts      # tsc on src/, ~1s
-npm run lint         # eslint (kcd-scripts config plus react-hooks/refs)
-npm run test:ssr     # renders without a DOM
-npm run build && npm run test:build   # dist bundles and exports (needed after changing exports or entry points)
-npm run test:e2e     # builds the docusaurus pages and runs Playwright (chromium)
+npx kcd-scripts test --watchAll=false src/hooks/useTagGroup   # one hook, ~2s
+npx kcd-scripts test --watchAll=false --coverage              # 100% coverage gate
+npm run test:ts      # tsc on src/
+npm run lint
+npm run test:ssr     # renders in Node, without a DOM
+npm run test:e2e     # builds the docusaurus pages and runs Playwright
+npm run build && npx tsc --noEmit -p test/tsconfig.json  # type-usage samples in test/*.tsx
 npm run validate     # everything CI runs
 ```
 
-`test/*.tsx` are type-usage samples of the public typings. Neither Jest (roots:
-`src`) nor `npm run test:ts` checks them today, so type-check them by hand when
-you change public types. They import from the built `dist/`, so run
-`npm run build` first.
+## Docs
 
-## Workflow: new feature
+- Check every claim about behaviour against the reducer and the getters. The
+  hook README is the API reference, and the MDX and examples must not contradict
+  it. When one changes, `grep` the other two repos for the same content.
+- Every example must run as written: pass required options such as `index`, and
+  put `key` on the element, not through a getter.
+- Recipes in the examples README need a "Try it" step that you have checked.
 
-1. Find the right hook. If behaviour is shared by useSelect and useCombobox, it
-   probably belongs in `src/hooks/utils` or the common reducer. Change both
-   hooks together, as #1705 did.
-2. Types first (`index.types.ts`), then propTypes and defaults, then the
-   reducer, then the hook and getters.
-3. Tests: add cases to the matching `__tests__/<getter>.test.js` (user
-   interactions through `renderCombobox` or `renderSelect`) and `props.test.js`
-   (prop behaviour, `stateReducer` and `on*Change` calls). Reuse the helpers in
-   `src/hooks/testUtils` and `__tests__/utils`. Hook tests mock
-   `useGetterPropsCalledChecker` and `React.useId`. Copy that setup from a
-   sibling test file.
-4. Real focus, blur, touch or scroll behaviour: also add a scenario to the
-   docusaurus page in `docusaurus/pages/` and a Playwright spec in `e2e/`.
-5. Docs: a hook README section with a short example (the `stateReducer` snippet
-   added in #1705 is a good model). Update the TS types for every payload field.
-6. Commit as `feat(<hook or area>): ...`. After release, add a page section in
-   downshift-docs and, where useful, a recipe in downshift-examples, and bump
-   their `downshift` pins.
+## Releases, commits and PRs
 
-## Workflow: bug fix
-
-1. Reproduce it with a failing test first, in the test file for the getter or
-   prop involved. For timing, focus or pointer bugs, try an e2e spec, because
-   jsdom hides many of them.
-2. Check the sibling hooks. useSelect and useCombobox mirror each other, and
-   useMultipleSelection and the `Downshift` component often have the same logic.
-   Fix every copy or say why not.
-3. Keep public behaviour stable. If the fix changes `stateReducer` changes,
-   `on*Change` calls or returned props, call it out in the PR and the README.
-4. Commit as `fix(<hook or util>): ...`.
-
-## Workflow: docs improvement
-
-- Before you change any claim about behaviour (defaults, key handling,
-  `stateReducer` payloads, ARIA attributes), check it against the reducer and
-  getters. The hook README is the API reference, and the docs-site MDX and the
-  examples must not contradict it.
-- When docs or examples change, check the other two places that cover the same
-  thing. For example, a default documented in a README, in `docs/hooks/*.mdx`
-  and in an example.
-- In downshift-docs, a live block may use only identifiers exported from
-  `src/theme/ReactLiveScope/index.js`. Add new ones there.
-- In downshift-examples, add a new example to its hook's `examples` list in the
-  `guides` array in `src/index.js`. Render-prop examples need an explicit loader
-  as a third element. Reuse `src/hooks/books.js` and `src/shared.js`. If the
-  example shows a pattern, add it to the README "Recipes" table with a "Try it"
-  step that you have actually checked. Several examples define their own data,
-  so check the file itself rather than `books.js`.
-- Docs-site pages show the same book list in many live blocks. When you fix one,
-  `grep` for the rest across `docs/` and `downshift-examples/src`.
-- Commit as `docs(<hook>): ...`. A `docs:` commit makes no release.
-
-## Commits and PRs
-
-- semantic-release publishes from `master` based on commit messages. Use
-  conventional commits (`feat`, `fix`, `docs`, `chore`, `test`, `refactor`)
-  scoped by hook or area. Never write "BREAKING CHANGE" in a message unless a
-  major release is intended.
-- PRs are squash-merged. Fill in the template sections (What, Why, How, Changes)
-  and the checklist (Documentation, Tests, TypeScript Types).
+- semantic-release publishes from `master`, based on the squash commit. Use
+  conventional commits scoped by hook: `feat(useTagGroup): ...`, `fix`, `docs`
+  (no release), `test`, `refactor`, `chore`.
+- The squash commit body is the PR description. A line starting with
+  `BREAKING CHANGE:` triggers a major release, so it belongs only on the PR that
+  releases the major. v9 merged its PRs into a release branch, and one release
+  PR carried the line.
+- `src/hooks/MIGRATION_V<next>.md` covers only the changes that need users to
+  change their code, and the hook README links to it from "Migration through
+  breaking changes". Behaviour fixes go in the PR description, which becomes the
+  release notes.
+- Fill in the PR template: What, Why, How, Changes and the checklist.
 - Node: CI tests 20, 22 and 24 (`.nvmrc` is 24).
