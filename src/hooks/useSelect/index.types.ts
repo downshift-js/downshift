@@ -76,6 +76,7 @@ export type UseSelectToggleButtonKeyDownPageDownAction = {
 }
 export type UseSelectToggleButtonBlurAction = {
   type: UseSelectStateChangeTypes.ToggleButtonBlur
+  selectItem?: boolean
   source?: 'outside'
 }
 export type UseSelectMenuMouseLeaveAction = {
@@ -356,6 +357,7 @@ export interface UseSelectDispatchAction<Item> {
   highlightedIndex?: number
   selectedItem?: Item | null
   inputValue?: string
+  selectItem?: boolean
   source?: 'outside'
 }
 

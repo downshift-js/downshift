@@ -2199,6 +2199,80 @@ describe('getToggleButtonProps', () => {
         expect(stateReducer.mock.calls[0][1]).not.toHaveProperty('source')
       })
 
+      test('by tab change the open menu will be closed and highlighted item will not be selected', async () => {
+        const initialSelectedItem = items[0]
+        const onSelectedItemChange = jest.fn()
+        const {user} = renderSelect({initialSelectedItem, onSelectedItemChange})
+
+        await keyDownOnToggleButton(user, '{ArrowDown}{ArrowDown}')
+
+        expect(getToggleButton()).toHaveAttribute(
+          'aria-activedescendant',
+          defaultIds.getItemId(1),
+        )
+
+        // to simulate blur by tab change, the toggle button is still the active element.
+        fireEvent.blur(getToggleButton(), {relatedTarget: null})
+
+        expect(getItems()).toHaveLength(0)
+        expect(getToggleButton()).toHaveFocus()
+        expect(getToggleButton()).toHaveTextContent(initialSelectedItem)
+        expect(onSelectedItemChange).not.toHaveBeenCalled()
+      })
+
+      test.each([
+        ['Tab', false],
+        ['Shift+Tab', true],
+      ])(
+        'by %s that moves focus to the body the highlighted item will be selected',
+        async (_key, shiftKey) => {
+          const initialHighlightedIndex = 2
+          const {user} = renderSelect({
+            initialIsOpen: true,
+            initialHighlightedIndex,
+          })
+
+          await tab(user, shiftKey)
+
+          expect(document.body).toHaveFocus()
+          expect(getItems()).toHaveLength(0)
+          expect(getToggleButton()).toHaveTextContent(
+            items[initialHighlightedIndex],
+          )
+        },
+      )
+
+      test('the highlighted item will be selected if environment is not defined', () => {
+        const initialHighlightedIndex = 2
+        renderSelect({
+          initialIsOpen: true,
+          initialHighlightedIndex,
+          environment: undefined,
+        })
+
+        fireEvent.blur(getToggleButton(), {relatedTarget: null})
+
+        expect(getItems()).toHaveLength(0)
+        expect(getToggleButton()).toHaveTextContent(
+          items[initialHighlightedIndex],
+        )
+      })
+
+      test('by mouse outside downshift the highlighted item will be selected', async () => {
+        const initialHighlightedIndex = 2
+        const {user} = renderSelect({
+          initialIsOpen: true,
+          initialHighlightedIndex,
+        })
+
+        await user.click(document.body)
+
+        expect(getItems()).toHaveLength(0)
+        expect(getToggleButton()).toHaveTextContent(
+          items[initialHighlightedIndex],
+        )
+      })
+
       test('by mouse is not triggered if target is within downshift', async () => {
         const stateReducer = jest.fn().mockImplementation(s => s)
         const {container} = renderSelect({

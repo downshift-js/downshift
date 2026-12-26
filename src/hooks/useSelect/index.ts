@@ -145,6 +145,7 @@ function useSelect<Item>(
       if (stateRef.current.isOpen) {
         dispatch({
           type: stateChangeTypes.ToggleButtonBlur,
+          selectItem: true,
           source: 'outside',
         })
       }
@@ -331,13 +332,18 @@ function useSelect<Item>(
           type: stateChangeTypes.ToggleButtonClick,
         })
       }
-      const toggleButtonHandleBlur = () => {
+      const toggleButtonHandleBlur = (event: React.FocusEvent<HTMLElement>) => {
         if (
           stateRef.current.isOpen &&
           !mouseAndTouchTrackers.current.isMouseDown
         ) {
+          const isBlurByTabChange =
+            event.relatedTarget === null &&
+            environment?.document.activeElement !== environment?.document.body
+
           dispatch({
             type: stateChangeTypes.ToggleButtonBlur,
+            selectItem: !isBlurByTabChange,
           })
         }
       }
@@ -408,6 +414,7 @@ function useSelect<Item>(
     [
       dispatch,
       elementIds,
+      environment,
       isOpen,
       highlightedIndex,
       mouseAndTouchTrackers,

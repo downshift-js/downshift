@@ -914,6 +914,8 @@ described below.
 - `Blur(Tab, Shift+Tab, MouseClick outside)`: It will close the menu and will
   select the highlighted item if any. Focus is handled naturally (next /
   previous element in the tab order, body element if click outside.).
+- `Blur(window or browser tab change)`: It will close the menu without selecting
+  any element, even if there is one highlighted.
 
 #### Menu
 
