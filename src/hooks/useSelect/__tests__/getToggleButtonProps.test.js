@@ -1722,6 +1722,21 @@ describe('getToggleButtonProps', () => {
           )
         })
 
+        test('enter does not reset to defaultHighlightedIndex if disabled', async () => {
+          const {user} = renderSelect({
+            defaultIsOpen: true,
+            defaultHighlightedIndex: 2,
+            isItemDisabled(_item, index) {
+              return index === 2
+            },
+          })
+
+          await keyDownOnToggleButton(user, '{ArrowDown}')
+          await keyDownOnToggleButton(user, '{Enter}')
+
+          expect(getToggleButton()).toHaveAttribute('aria-activedescendant', '')
+        })
+
         test('enter closes the menu without resetting to user defaults if no item is highlighted', async () => {
           const defaultHighlightedIndex = 2
           const initialSelectedItem = items[0]
