@@ -1,76 +1,59 @@
 import {Text, TextInput, View} from 'react-native'
 import * as React from 'react'
+import {fireEvent, render, screen} from '@testing-library/react-native'
 
-// Note: test renderer must be required after react-native.
-import TestRenderer from 'react-test-renderer'
-
-import Downshift from '../../../dist/downshift.native.cjs'
+import Downshift from '../../../dist/downshift.native.cjs.cjs'
 
 const RootView = ({innerRef, ...rest}) => <View ref={innerRef} {...rest} />
 
-test('calls onChange when TextInput changes values', () => {
-  const onChange = jest.fn()
-  const Input = jest.fn(props => <TextInput {...props} />)
-
-  const element = (
+function renderDownshift(inputProps) {
+  return render(
     <Downshift>
       {({getRootProps, getInputProps, getItemProps}) => (
         <RootView {...getRootProps({refKey: 'innerRef'})}>
-          <Input {...getInputProps({onChange})} />
+          <TextInput
+            {...getInputProps({placeholder: 'Choose a fruit', ...inputProps})}
+          />
           <View>
             <Text {...getItemProps({item: 'foo', index: 0})}>foo</Text>
             <Text {...getItemProps({item: 'bar', index: 1})}>bar</Text>
           </View>
         </RootView>
       )}
-    </Downshift>
+    </Downshift>,
   )
-  TestRenderer.create(element)
+}
 
-  const [[firstArg]] = Input.mock.calls
-  expect(firstArg).toMatchObject({
-    onChange: expect.any(Function),
-  })
+test('calls onChange when TextInput changes values', async () => {
+  const onChange = jest.fn()
+  await renderDownshift({onChange})
+  const input = screen.getByPlaceholderText('Choose a fruit')
+
   const fakeEvent = {nativeEvent: {text: 'foobar'}}
-  firstArg.onChange(fakeEvent)
+  await fireEvent(input, 'change', fakeEvent)
 
   expect(onChange).toHaveBeenCalledTimes(1)
   expect(onChange).toHaveBeenCalledWith(fakeEvent)
+  expect(input).toHaveDisplayValue('foobar')
 })
 
-test('calls onChangeText when TextInput changes values', () => {
+test('calls onChangeText when TextInput changes values', async () => {
   const onChangeText = jest.fn()
-  const Input = jest.fn(props => <TextInput {...props} />)
+  await renderDownshift({onChangeText})
+  const input = screen.getByPlaceholderText('Choose a fruit')
 
-  const element = (
-    <Downshift>
-      {({getRootProps, getInputProps, getItemProps}) => (
-        <RootView {...getRootProps({refKey: 'innerRef'})}>
-          <Input {...getInputProps({onChangeText})} />
-          <View>
-            <Text {...getItemProps({item: 'foo', index: 0})}>foo</Text>
-            <Text {...getItemProps({item: 'bar', index: 1})}>bar</Text>
-          </View>
-        </RootView>
-      )}
-    </Downshift>
-  )
-  TestRenderer.create(element)
-
-  const [[firstArg]] = Input.mock.calls
-  expect(firstArg).toMatchObject({
-    onChangeText: expect.any(Function),
-  })
-  const fakeEvent = 'foobar'
-  firstArg.onChangeText(fakeEvent)
+  await fireEvent.changeText(input, 'foobar')
 
   expect(onChangeText).toHaveBeenCalledTimes(1)
-  expect(onChangeText).toHaveBeenCalledWith(fakeEvent)
+  expect(onChangeText).toHaveBeenCalledWith('foobar')
+  expect(input).toHaveDisplayValue('foobar')
 })
 
+// no-await-sync-events predates RNTL 14, where fireEvent is async.
 /*
  eslint
   react/prop-types: 0,
   import/extensions: 0,
-  import/no-unresolved: 0
+  import/no-unresolved: 0,
+  testing-library/no-await-sync-events: 0
  */

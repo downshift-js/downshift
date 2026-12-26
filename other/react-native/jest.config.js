@@ -1,11 +1,16 @@
-// const jestConfig = require('kcd-scripts/config').jest
-
 module.exports = {
-  preset: 'react-native',
-  rootDir: '../../',
-  roots: ['.'],
+  preset: '@react-native/jest-preset',
+  rootDir: __dirname,
   transform: {
-    '^.+\\.js$': '<rootDir>/node_modules/react-native/jest/preprocessor.js',
+    // Use only the React Native preset. The root babel.config.js is for the
+    // library build and would otherwise be merged in.
+    '^.+\\.(js|ts|tsx)$': [
+      require.resolve('babel-jest'),
+      {
+        configFile: false,
+        babelrc: false,
+        presets: [require.resolve('@react-native/babel-preset')],
+      },
+    ],
   },
-  testMatch: ['<rootDir>/other/react-native/__tests__/**/*.js?(x)'],
 }

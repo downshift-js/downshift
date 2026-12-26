@@ -85,7 +85,13 @@ jobs:
           "
 
       - name: ▶️ Run tests on React 18
-        run: npx kcd-scripts validate build-and-test,test:cover,test:ssr
+        run: npx kcd-scripts validate test:cover,test:ssr
+        env:
+          FORCE_COLOR: true
+
+      - name: 📦 Run build tests on React 18
+        # Not build-and-test: its React Native tests (test:native) need React 19.
+        run: npm run build -s && npm run test:build -s
         env:
           FORCE_COLOR: true
 
