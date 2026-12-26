@@ -54,8 +54,43 @@ jobs:
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
+  # Development uses React 19, but the peer range starts at 16.12, so also run
+  # the tests and the build tests on React 18.
+  react-18:
+    # ignore all-contributors PRs
+    if: ${{ !contains(github.head_ref, 'all-contributors') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: ⬇️ Checkout repo
+        uses: actions/checkout@v5
+
+      - name: ⎔ Setup node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 26
+
+      - name: 📥 Download deps
+        uses: bahmutov/npm-install@v1
+        with:
+          useLockFile: false
+
+      - name: ⚛️ Install React 18
+        # Some dev dependencies, such as react-native, require React 19.
+        run: |
+          npm install --no-save --legacy-peer-deps react@18 react-dom@18
+          node -e "
+            const versions = ['react', 'react-dom'].map(name => require(name + '/package.json').version)
+            console.log('Testing on react', versions.join(', react-dom '))
+            if (!versions.every(version => version.startsWith('18.'))) process.exit(1)
+          "
+
+      - name: ▶️ Run tests on React 18
+        run: npx kcd-scripts validate build-and-test,test:cover,test:ssr
+        env:
+          FORCE_COLOR: true
+
   release:
-    needs: main
+    needs: [main, react-18]
     runs-on: ubuntu-latest
     if:
       ${{ github.repository == 'downshift-js/downshift' &&
