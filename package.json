@@ -149,7 +149,12 @@
     "typescript": "^5.9.3"
   },
   "overrides": {
-    "eslint-plugin-react-hooks": "^7.1.1"
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-config-kentcdodds": {
+      "typescript": "$typescript",
+      "@typescript-eslint/parser": "$@typescript-eslint/parser",
+      "@typescript-eslint/eslint-plugin": "$@typescript-eslint/eslint-plugin"
+    }
   },
   "eslintConfig": {
     "parserOptions": {
@@ -197,6 +202,35 @@
       "testing-library/render-result-naming-convention": "off"
     },
     "overrides": [
+      {
+        "files": [
+          "**/*.ts?(x)"
+        ],
+        "rules": {
+          "@typescript-eslint/no-throw-literal": "off",
+          "@typescript-eslint/only-throw-error": "error",
+          "@typescript-eslint/no-parameter-properties": "off",
+          "@typescript-eslint/parameter-properties": "error",
+          "@typescript-eslint/no-duplicate-imports": "off",
+          "no-duplicate-imports": "error",
+          "@typescript-eslint/no-implicit-any-catch": "off",
+          "@typescript-eslint/switch-exhaustiveness-check": [
+            "error",
+            {
+              "considerDefaultExhaustiveForUnions": true
+            }
+          ],
+          "@typescript-eslint/prefer-nullish-coalescing": [
+            "error",
+            {
+              "ignorePrimitives": {
+                "string": true,
+                "boolean": true
+              }
+            }
+          ]
+        }
+      },
       {
         "files": [
           "e2e/**/*.ts"

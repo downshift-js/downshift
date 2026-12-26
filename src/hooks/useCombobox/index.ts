@@ -526,9 +526,7 @@ function useCombobox<Item>(
             onChangeText,
             onInput,
             (text: string) => {
-              inputHandleChange({nativeEvent: {text}} as {
-                nativeEvent: {text: string}
-              })
+              inputHandleChange({nativeEvent: {text}})
             },
           )
         }

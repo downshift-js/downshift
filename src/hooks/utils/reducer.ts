@@ -46,7 +46,7 @@ export default function downshiftCommonReducer<Item>(
   switch (type) {
     case stateChangeTypes.ItemMouseMove:
       changes = {
-        highlightedIndex: action.disabled ? -1 : (action.index as number),
+        highlightedIndex: action.disabled ? -1 : action.index,
       }
 
       break
@@ -113,7 +113,7 @@ export default function downshiftCommonReducer<Item>(
       break
     case stateChangeTypes.FunctionSetInputValue:
       changes = {
-        inputValue: action.inputValue as string,
+        inputValue: action.inputValue,
       }
 
       break
