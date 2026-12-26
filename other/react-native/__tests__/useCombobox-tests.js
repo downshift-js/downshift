@@ -15,7 +15,7 @@ const books = [
   {title: 'Dune', author: 'Frank Herbert'},
 ]
 
-function Combobox({onInputValueChange, ...props}) {
+function Combobox({onInputValueChange, inputProps, ...props}) {
   const [items, setItems] = React.useState(books)
   const {
     isOpen,
@@ -41,7 +41,9 @@ function Combobox({onInputValueChange, ...props}) {
   return (
     <View>
       <Text {...getLabelProps()}>Favorite book</Text>
-      <TextInput {...getInputProps({placeholder: 'Choose a book'})} />
+      <TextInput
+        {...getInputProps({placeholder: 'Choose a book', ...inputProps})}
+      />
       <Pressable {...getToggleButtonProps({'aria-label': 'toggle menu'})}>
         <Text aria-hidden>{isOpen ? '↑' : '↓'}</Text>
       </Pressable>
@@ -127,6 +129,22 @@ test('reads the value from onChangeText', async () => {
 
   expect(getInput()).toHaveDisplayValue('du')
   expect(screen.getByRole('option')).toHaveTextContent('DuneFrank Herbert')
+})
+
+test('ignores changes to a disabled input', async () => {
+  const onInputValueChange = jest.fn()
+  await render(
+    <Combobox
+      inputProps={{disabled: true}}
+      onInputValueChange={onInputValueChange}
+    />,
+  )
+
+  await fireEvent(getInput(), 'change', {nativeEvent: {text: 'du'}})
+  await fireEvent.changeText(getInput(), 'du')
+
+  expect(onInputValueChange).not.toHaveBeenCalled()
+  expect(getInput()).toHaveDisplayValue('')
 })
 
 test('selects an item when pressing it', async () => {
