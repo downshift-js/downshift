@@ -5,7 +5,9 @@ import Downshift from '../'
 beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => {}))
 afterEach(() => console.error.mockRestore())
 
-const Menu = ({innerRef, ...rest}) => <div ref={innerRef} {...rest} />
+// Applies only innerRef. React 19 passes `ref` to function components as a
+// prop, so leave it out of `rest` to keep it from reaching the div.
+const Menu = ({innerRef, ref, ...rest}) => <div ref={innerRef} {...rest} />
 const RefMenu = React.forwardRef((props, ref) => <div ref={ref} {...props} />)
 
 test('using a composite component and calling getMenuProps without a refKey results in an error', () => {
@@ -19,7 +21,12 @@ test('using a composite component and calling getMenuProps without a refKey resu
     />
   )
   render(<MyComponent />)
-  expect(console.error.mock.calls[1][0]).toMatchSnapshot()
+  // React 18 also logs its own warning about refs on function components.
+  const downshiftErrors = console.error.mock.calls.filter(([message]) =>
+    String(message).startsWith('downshift:'),
+  )
+  expect(downshiftErrors).toHaveLength(1)
+  expect(downshiftErrors[0][0]).toMatchSnapshot()
 })
 
 test('not applying the ref prop results in an error', () => {

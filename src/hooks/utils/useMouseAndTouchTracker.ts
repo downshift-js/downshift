@@ -14,7 +14,7 @@ import {noop, targetWithinDownshift} from '../../utils'
 export function useMouseAndTouchTracker(
   environment: Environment | undefined,
   handleBlur: () => void,
-  downshiftRefs: React.RefObject<HTMLElement>[],
+  downshiftRefs: React.RefObject<HTMLElement | null>[],
 ) {
   const mouseAndTouchTrackersRef = React.useRef({
     isMouseDown: false,
