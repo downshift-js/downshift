@@ -41,6 +41,8 @@ jest.mock('react', () => {
 beforeEach(jest.resetAllMocks)
 afterAll(jest.restoreAllMocks)
 
+const objectItemToString = item => item?.label ?? ''
+
 describe('getItemProps', () => {
   test('throws error if no index or item has been passed', () => {
     const {result} = renderUseSelect()
@@ -82,6 +84,60 @@ describe('getItemProps', () => {
 
       expect(item2Props['aria-selected']).toEqual(false)
       expect(item3Props['aria-selected']).toEqual(true)
+    })
+
+    test('assigns aria-selected by itemToKey when item references change', () => {
+      const originalItems = [
+        {id: 1, label: 'Apple'},
+        {id: 2, label: 'Orange'},
+      ]
+      const props = {
+        items: originalItems,
+        selectedItem: originalItems[1],
+        itemToKey: item => item.id,
+        itemToString: objectItemToString,
+        isOpen: true,
+      }
+      const {rerender} = renderSelect(props)
+
+      expect(getItemAtIndex(0)).toHaveAttribute('aria-selected', 'false')
+      expect(getItemAtIndex(1)).toHaveAttribute('aria-selected', 'true')
+
+      const refreshedItems = originalItems.map(item => ({...item}))
+      rerender({...props, items: refreshedItems})
+
+      expect(getItemAtIndex(0)).toHaveAttribute('aria-selected', 'false')
+      expect(getItemAtIndex(1)).toHaveAttribute('aria-selected', 'true')
+
+      rerender({...props, items: refreshedItems, selectedItem: null})
+
+      expect(getItemAtIndex(0)).toHaveAttribute('aria-selected', 'false')
+      expect(getItemAtIndex(1)).toHaveAttribute('aria-selected', 'false')
+    })
+
+    test('uses reference equality by default for object items', () => {
+      const originalItems = [
+        {id: 1, label: 'Apple'},
+        {id: 2, label: 'Orange'},
+      ]
+      const props = {
+        items: originalItems,
+        selectedItem: originalItems[1],
+        itemToString: objectItemToString,
+        isOpen: true,
+      }
+      const {rerender} = renderSelect(props)
+
+      expect(getItemAtIndex(1)).toHaveAttribute('aria-selected', 'true')
+
+      const refreshedItems = originalItems.map(item => ({...item}))
+      rerender({...props, items: refreshedItems})
+
+      expect(getItemAtIndex(1)).toHaveAttribute('aria-selected', 'false')
+
+      rerender({...props, items: refreshedItems, itemToKey: item => item.id})
+
+      expect(getItemAtIndex(1)).toHaveAttribute('aria-selected', 'true')
     })
 
     test("assign 'false' to aria-selected if item is not highlighted", () => {

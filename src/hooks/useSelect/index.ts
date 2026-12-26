@@ -52,6 +52,7 @@ function useSelect<Item>(
   const {
     items,
     isItemDisabled,
+    itemToKey,
     scrollIntoView,
     environment,
     getA11yStatusMessage,
@@ -485,7 +486,8 @@ function useSelect<Item>(
           },
         ),
         'aria-disabled': disabled,
-        'aria-selected': item === selectedItem,
+        'aria-selected':
+          selectedItem != null && itemToKey(item) === itemToKey(selectedItem),
         id: elementIds.getItemId(index),
         role: 'option',
         onMouseMove: callAllEventHandlers(onMouseMove, itemHandleMouseMove),
@@ -511,6 +513,7 @@ function useSelect<Item>(
     [
       items,
       isItemDisabled,
+      itemToKey,
       selectedItem,
       elementIds,
       mouseAndTouchTrackers,
