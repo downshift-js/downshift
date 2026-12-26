@@ -323,9 +323,10 @@ function useCombobox<Item>(
         isReactNative || isReactNativeWeb
           ? /* istanbul ignore next (react-native) */ 'onPress'
           : 'onClick'
-      const customClickHandler = isReactNative
-        ? /* istanbul ignore next (react-native) */ onPress
-        : onClick
+      const customClickHandler =
+        isReactNative || isReactNativeWeb
+          ? /* istanbul ignore next (react-native) */ onPress
+          : onClick
 
       const itemHandleMouseMove = () => {
         if (
@@ -513,24 +514,24 @@ function useCombobox<Item>(
           onBlur: callAllEventHandlers(onBlur, inputHandleBlur),
           onClick: callAllEventHandlers(onClick, inputHandleClick),
         }
-      }
 
-      /* istanbul ignore if (react-native) */
-      if (isReactNative) {
-        eventHandlers.onChange = callAllEventHandlers(
-          onChange,
-          onInput,
-          inputHandleChange,
-        )
-        eventHandlers.onChangeText = callAllEventHandlers(
-          onChangeText,
-          onInput,
-          (text: string) => {
-            inputHandleChange({nativeEvent: {text}} as {
-              nativeEvent: {text: string}
-            })
-          },
-        )
+        /* istanbul ignore if (react-native) */
+        if (isReactNative) {
+          eventHandlers.onChange = callAllEventHandlers(
+            onChange,
+            onInput,
+            inputHandleChange,
+          )
+          eventHandlers.onChangeText = callAllEventHandlers(
+            onChangeText,
+            onInput,
+            (text: string) => {
+              inputHandleChange({nativeEvent: {text}} as {
+                nativeEvent: {text: string}
+              })
+            },
+          )
+        }
       }
 
       return {
