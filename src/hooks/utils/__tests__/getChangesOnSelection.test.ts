@@ -3,6 +3,7 @@ import {getChangesOnSelection} from '../getChangesOnSelection'
 describe('getChangesOnSelection', () => {
   const items = ['a', 'b', 'c']
   const itemToString = (item: string | null) => (item ? item : '')
+  const isItemDisabled = () => false
   const defaultIsOpen = undefined
   const defaultHighlightedIndex = undefined
 
@@ -13,6 +14,7 @@ describe('getChangesOnSelection', () => {
       getChangesOnSelection(
         items,
         itemToString,
+        isItemDisabled,
         defaultIsOpen,
         defaultHighlightedIndex,
         highlightedIndex,
@@ -31,6 +33,7 @@ describe('getChangesOnSelection', () => {
       getChangesOnSelection(
         items,
         itemToString,
+        isItemDisabled,
         defaultIsOpen,
         defaultHighlightedIndex,
         highlightedIndex,
@@ -48,6 +51,7 @@ describe('getChangesOnSelection', () => {
       getChangesOnSelection(
         [],
         itemToString,
+        isItemDisabled,
         defaultIsOpen,
         defaultHighlightedIndex,
         highlightedIndex,
@@ -66,6 +70,7 @@ describe('getChangesOnSelection', () => {
       getChangesOnSelection(
         items,
         itemToString,
+        isItemDisabled,
         defaultIsOpen,
         defaultHighlightedIndex,
         highlightedIndex,
@@ -88,6 +93,7 @@ describe('getChangesOnSelection', () => {
       getChangesOnSelection(
         items,
         itemToString,
+        isItemDisabled,
         customDefaultIsOpen,
         customDefaultHighlightedIndex,
         highlightedIndex,

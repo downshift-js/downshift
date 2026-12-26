@@ -77,6 +77,7 @@ export default function downshiftUseComboboxReducer<Item>(
           changes = getChangesOnSelection(
             props.items,
             props.itemToString,
+            props.isItemDisabled,
             props.defaultIsOpen,
             props.defaultHighlightedIndex,
             state.highlightedIndex,
@@ -113,6 +114,7 @@ export default function downshiftUseComboboxReducer<Item>(
       changes = getChangesOnSelection(
         props.items,
         props.itemToString,
+        props.isItemDisabled,
         props.defaultIsOpen,
         props.defaultHighlightedIndex,
         state.highlightedIndex,
