@@ -10,6 +10,7 @@ import {
   getItemAtIndex,
   getInput,
   getItems,
+  getMenu,
   clickOnItemAtIndex,
   keyDownOnInput,
 } from './utils'
@@ -406,6 +407,29 @@ describe('getItemProps', () => {
       await keyDownOnInput(user, '{End}')
 
       expect(scrollIntoView).toHaveBeenCalledTimes(1)
+    })
+
+    test('is performed on keyboard highlight after the mouse moves over a disabled item', async () => {
+      const scrollIntoView = jest.fn()
+      const disabledIndex = 1
+      const {user} = renderCombobox({
+        initialIsOpen: true,
+        isItemDisabled(_item, index) {
+          return index === disabledIndex
+        },
+        scrollIntoView,
+      })
+
+      await mouseMoveItemAtIndex(user, disabledIndex)
+      expect(scrollIntoView).not.toHaveBeenCalled()
+
+      await keyDownOnInput(user, '{End}')
+
+      expect(scrollIntoView).toHaveBeenCalledTimes(1)
+      expect(scrollIntoView).toHaveBeenCalledWith(
+        getItemAtIndex(items.length - 1),
+        getMenu(),
+      )
     })
   })
 
