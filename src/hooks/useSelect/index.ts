@@ -353,7 +353,13 @@ function useSelect<Item>(
           toggleButtonKeyDownHandlers[
             key as keyof typeof toggleButtonKeyDownHandlers
           ](event)
-        } else if (/^\S{1}$/.test(key)) {
+        } else if (
+          /^\S{1}$/.test(key) &&
+          // Leave shortcuts such as Ctrl+C or Cmd+R to the browser. AltGr is
+          // reported as Ctrl+Alt, and it types regular characters.
+          !event.metaKey &&
+          !(event.ctrlKey && !event.altKey)
+        ) {
           dispatch({
             type: stateChangeTypes.ToggleButtonKeyDownCharacter,
             key,

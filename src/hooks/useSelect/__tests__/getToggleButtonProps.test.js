@@ -575,6 +575,35 @@ describe('getToggleButtonProps', () => {
         })
         afterAll(jest.useRealTimers)
 
+        test.each([
+          ['Cmd+C', {key: 'c', metaKey: true}],
+          ['Ctrl+C', {key: 'c', ctrlKey: true}],
+          ['Ctrl+Shift+R', {key: 'R', ctrlKey: true, shiftKey: true}],
+        ])('should leave the %s shortcut to the browser', (_name, init) => {
+          renderSelect()
+          const event = createEvent.keyDown(getToggleButton(), init)
+
+          fireEvent(getToggleButton(), event)
+
+          expect(getItems()).toHaveLength(0)
+          expect(event.defaultPrevented).toBe(false)
+        })
+
+        test('should still search for a character typed with AltGr', () => {
+          renderSelect({items: ['apple', '@home']})
+
+          fireEvent.keyDown(getToggleButton(), {
+            key: '@',
+            ctrlKey: true,
+            altKey: true,
+          })
+
+          expect(getToggleButton()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(1),
+          )
+        })
+
         test('should highlight the first item that starts with that key', async () => {
           const char = 'c'
           const expectedItemId = defaultIds.getItemId(
