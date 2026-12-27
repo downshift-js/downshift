@@ -130,9 +130,9 @@ npm run test:e2e     # builds the docusaurus pages and runs Playwright (chromium
 npm run validate     # everything CI runs
 ```
 
-`test/*.tsx` are type-usage samples of the public typings. Neither Jest (roots:
-`src`) nor `npm run test:ts` checks them today, so type-check them by hand when
-you change public types. They import from the built `dist/`, so run
+`test/types/*.tsx` are type-usage samples of the public typings. Neither Jest
+(roots: `src`) nor `npm run test:ts` checks them today, so type-check them by
+hand when you change public types. They import from the built `dist/`, so run
 `npm run build` first.
 
 ## Workflow: new feature

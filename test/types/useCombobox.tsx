@@ -1,5 +1,5 @@
 import * as React from 'react'
-import {useCombobox, type DownshiftEvent} from '..'
+import {useCombobox, type DownshiftEvent} from '../..'
 
 export const colors = [
   'Black',

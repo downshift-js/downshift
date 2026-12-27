@@ -153,7 +153,7 @@
       "project": [
         "./tsconfig.json",
         "./docusaurus/tsconfig.json",
-        "./test/tsconfig.json",
+        "./test/types/tsconfig.json",
         "./e2e/tsconfig.json"
       ],
       "sourceType": "module"
@@ -244,9 +244,9 @@
     "dist",
     ".docusaurus",
     "/build",
-    "test/*.ts",
-    "test/*.tsx",
-    "test/*.js",
+    "test/setup.ts",
+    "test/types",
+    "test/flow",
     "typings",
     "playwright-report",
     "test-results"

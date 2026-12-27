@@ -1,6 +1,6 @@
 import * as React from 'react'
 
-import {useTagGroup} from '..'
+import {useTagGroup} from '../..'
 
 export const colors = [
   'Black',

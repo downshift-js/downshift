@@ -1,6 +1,6 @@
 import * as React from 'react'
 
-import {useMultipleSelection, useSelect} from '..'
+import {useMultipleSelection, useSelect} from '../..'
 
 export const colors = [
   'Black',

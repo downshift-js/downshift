@@ -1,5 +1,5 @@
 import * as React from 'react'
-import Downshift from '..'
+import Downshift from '../..'
 
 export const colors = [
   'Black',
