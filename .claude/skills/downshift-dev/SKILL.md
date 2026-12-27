@@ -122,8 +122,10 @@ npx kcd-scripts test --watchAll=false src/hooks/useCombobox   # one hook, ~2s
 npx kcd-scripts test --watchAll=false --coverage              # whole suite plus the 100% coverage gate
 npm run test:ts      # tsc on src/, ~1s
 npm run lint         # eslint (kcd-scripts config plus react-hooks/refs)
-npm run test:ssr     # renders without a DOM
-npm run build && npm run test:build   # dist bundles and exports (needed after changing exports or entry points)
+npm run test:ssr     # renders src without a DOM (test/ssr)
+npm run build-and-test   # builds dist/, then the suites that need it:
+                         #   test:build (exports, tree-shaking), test:preact,
+                         #   test:native (React Native), test:native-web
 npm run test:e2e     # builds the docusaurus pages and runs Playwright (chromium)
 npm run validate     # everything CI runs
 ```
@@ -195,4 +197,5 @@ you change public types. They import from the built `dist/`, so run
   major release is intended.
 - PRs are squash-merged. Fill in the template sections (What, Why, How, Changes)
   and the checklist (Documentation, Tests, TypeScript Types).
-- Node: CI tests 20, 22 and 24 (`.nvmrc` is 24).
+- Node: CI tests 22, 24 and 26 (`.nvmrc` is 26). A second CI job runs the tests
+  on React 18, without `test:native`, which needs React 19.

@@ -90,8 +90,10 @@ jobs:
           FORCE_COLOR: true
 
       - name: 📦 Run build tests on React 18
-        # Not build-and-test: its React Native tests (test:native) need React 19.
-        run: npm run build -s && npm run test:build -s
+        # build-and-test without test:native: React Native needs React 19.
+        run: |
+          npm run build -s
+          npx kcd-scripts validate test:build,test:preact,test:native-web
         env:
           FORCE_COLOR: true
 

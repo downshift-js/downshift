@@ -13,8 +13,8 @@ import/no-unresolved
 Testing the preact version is a tiny bit complicated because
 we need the preact build (the one that imports 'preact' rather
 than 'react') otherwise things don't work very well.
-So there's a script `test.build` which will run the cjs build
-for preact before running this test.
+So `npm run build-and-test` builds dist/preact before running
+this test.
  */
 
 import '@testing-library/jest-dom'

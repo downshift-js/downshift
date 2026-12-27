@@ -7,9 +7,8 @@ module.exports = Object.assign(jestConfig, {
   transform: {
     '^.+\\.(js|jsx|mjs)$': ['babel-jest', {rootMode: 'upward'}],
   },
-  transformIgnorePatterns: [
-    'node_modules/(?!(dedent|@testing-library/preact)/)',
-  ],
+  transformIgnorePatterns: ['node_modules/(?!@testing-library/preact/)'],
+  // The ESM bundle imports the ESM helpers, which Jest cannot load.
   moduleNameMapper: babelHelpersList.reduce(
     (aliasMap, helper) => {
       aliasMap[`@babel/runtime/helpers/esm/${helper}`] =
