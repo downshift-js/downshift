@@ -64,3 +64,12 @@ export default class App extends React.Component<Props, State> {
     )
   }
 }
+
+// Usage the public types must reject. Never rendered: `tsc` checks it, and
+// fails with "Unused '@ts-expect-error' directive" if a line here compiles.
+export function RejectedUsage(helpers: ControllerStateAndHelpers<Item>) {
+  // @ts-expect-error highlightedIndex is null when nothing is highlighted.
+  helpers.highlightedIndex.toFixed()
+  // @ts-expect-error getItemProps needs the item.
+  helpers.getItemProps({index: 0})
+}

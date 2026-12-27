@@ -46,6 +46,8 @@ this project:
   - test:native - downshift works with React Native (`test/react-native`).
   - test:native-web - downshift works with React Native Web
     (`test/react-native-web`).
+  - test:types - The published types accept the usage in `test/types` and reject
+    the misuse marked there with `@ts-expect-error`.
 - test:cover - This is primarily unit tests on the source code and accounts for
   most of the coverage. We enforce 100% code coverage on this library. These
   tests live in `__tests__` folders under `src/` (for example

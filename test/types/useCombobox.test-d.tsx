@@ -94,3 +94,27 @@ export default function DropdownCombobox() {
     </div>
   )
 }
+
+// Usage the public types must reject. Never rendered: `tsc` checks it, and
+// fails with "Unused '@ts-expect-error' directive" if a line here compiles.
+export function RejectedUsage() {
+  const {getInputProps, setInputValue} = useCombobox({
+    items: colors,
+    onInputValueChange: ({inputValue}) => {
+      // @ts-expect-error inputValue is a string.
+      inputValue.toFixed()
+    },
+  })
+  // @ts-expect-error setInputValue takes a string.
+  setInputValue(42)
+  getInputProps({
+    onKeyDown: (
+      event: DownshiftEvent<React.KeyboardEvent<HTMLInputElement>>,
+    ) => {
+      // @ts-expect-error preventDownshiftDefault is a boolean.
+      event.nativeEvent.preventDownshiftDefault = 'yes'
+    },
+  })
+  // @ts-expect-error useCombobox's toggle button has no key handling.
+  return useCombobox.stateChangeTypes.ToggleButtonKeyDownCharacter
+}

@@ -77,3 +77,22 @@ export default function ComboBox() {
     </Downshift>
   )
 }
+
+// Usage the public types must reject. Never rendered: `tsc` checks it, and
+// fails with "Unused '@ts-expect-error' directive" if a line here compiles.
+export function RejectedUsage() {
+  return (
+    <Downshift<string>
+      // @ts-expect-error the selected item is null when the selection is cleared.
+      onChange={(selectedItem: string) => selectedItem.toUpperCase()}
+    >
+      {({selectItem, setHighlightedIndex}) => {
+        // @ts-expect-error selectItem takes an item of the items' type.
+        selectItem(42)
+        // @ts-expect-error setHighlightedIndex takes an index.
+        setHighlightedIndex('Black')
+        return null
+      }}
+    </Downshift>
+  )
+}

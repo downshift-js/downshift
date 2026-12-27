@@ -80,3 +80,12 @@ export default class App extends React.Component<Props, State> {
     )
   }
 }
+
+// Usage the public types must reject. Never rendered: `tsc` checks it, and
+// fails with "Unused '@ts-expect-error' directive" if a line here compiles.
+export function RejectedUsage(changes: StateChangeOptions<Item>) {
+  // @ts-expect-error a change only carries the state that changed.
+  changes.selectedItem.toUpperCase()
+  // @ts-expect-error type is one of Downshift's stateChangeTypes.
+  changes.type = 'clickItem'
+}

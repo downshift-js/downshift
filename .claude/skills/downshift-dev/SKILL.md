@@ -125,15 +125,19 @@ npm run lint         # eslint (kcd-scripts config plus react-hooks/refs)
 npm run test:ssr     # renders src without a DOM (test/ssr)
 npm run build-and-test   # builds dist/, then the suites that need it:
                          #   test:build (exports, tree-shaking), test:preact,
-                         #   test:native (React Native), test:native-web
+                         #   test:native (React Native), test:native-web,
+                         #   test:types (the samples in test/types)
 npm run test:e2e     # builds the docusaurus pages and runs Playwright (chromium)
 npm run validate     # everything CI runs
 ```
 
-`test/types/*.tsx` are type-usage samples of the public typings. Neither Jest
-(roots: `src`) nor `npm run test:ts` checks them today, so type-check them by
-hand when you change public types. They import from the built `dist/`, so run
-`npm run build` first.
+`test/types/*.test-d.tsx` are type tests of the public typings: sample usage
+that must compile, and a `RejectedUsage` block of `@ts-expect-error` lines that
+must not. `npm run test:types` checks them against the built `dist/`, so run
+`npm run build` first (`build-and-test` does both). When you change public
+types, add a sample for new usage and a `@ts-expect-error` line for misuse the
+types should catch. Keep each one to a single error, because the directive hides
+any error on its line.
 
 ## Workflow: new feature
 

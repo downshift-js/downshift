@@ -1,6 +1,6 @@
 import * as React from 'react'
 
-import {useSelect} from '../..'
+import {useCombobox, useSelect} from '../..'
 
 export const colors = [
   'Black',
@@ -56,4 +56,35 @@ export default function DropdownSelect() {
       </ul>
     </div>
   )
+}
+
+// Usage the public types must reject. Never rendered: `tsc` checks it, and
+// fails with "Unused '@ts-expect-error' directive" if a line here compiles.
+export function RejectedUsage() {
+  // @ts-expect-error items is required.
+  useSelect({})
+
+  const {selectItem} = useSelect({
+    items: colors,
+    onSelectedItemChange: ({selectedItem}) => {
+      // @ts-expect-error selectedItem is null when the selection is cleared.
+      selectedItem.toUpperCase()
+    },
+    stateReducer: (_state, {type, changes}) => {
+      // @ts-expect-error useCombobox's change types are not useSelect's.
+      if (type === useCombobox.stateChangeTypes.InputChange) {
+        return {...changes, isOpen: false}
+      }
+      return changes
+    },
+  })
+  useSelect({
+    items: colors,
+    // @ts-expect-error the returned changes must match the state: isOpen is a boolean.
+    stateReducer: () => ({isOpen: 'yes'}),
+  })
+  // @ts-expect-error selectItem takes an item of the items' type.
+  selectItem(42)
+  // @ts-expect-error useSelect has no input, so no InputChange type.
+  return useSelect.stateChangeTypes.InputChange
 }

@@ -80,3 +80,19 @@ export default function TagGroup() {
     </div>
   )
 }
+
+// Usage the public types must reject. Never rendered: `tsc` checks it, and
+// fails with "Unused '@ts-expect-error' directive" if a line here compiles.
+export function RejectedUsage() {
+  const {addItem, getTagProps, getTagRemoveProps} = useTagGroup({
+    initialItems: colors,
+  })
+  // @ts-expect-error getTagProps needs the tag's index.
+  getTagProps({})
+  // @ts-expect-error getTagRemoveProps needs the tag's index.
+  getTagRemoveProps({})
+  // @ts-expect-error addItem takes an item of the items' type.
+  addItem(42)
+  // @ts-expect-error tags are removed with getTagRemoveProps, not an action.
+  return useTagGroup.stateChangeTypes.FunctionRemoveItem
+}

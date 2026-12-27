@@ -1,7 +1,8 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
+    "rootDir": "../..",
     "noEmit": true
   },
-  "include": ["../../typings/index.d.ts"]
+  "include": ["../../typings/index.d.ts", "./*.tsx"]
 }
