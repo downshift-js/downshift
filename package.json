@@ -27,7 +27,6 @@
     "pretest:e2e": "npm run docs:build --silent",
     "test:e2e": "playwright test",
     "pw:run": "playwright test",
-    "pw:open": "playwright test --ui",
     "build-and-test": "npm run build -s && npm run test:build -s && npm run test:native -s",
     "docs:build": "docusaurus build",
     "docs:dev": "docusaurus start",
