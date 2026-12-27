@@ -79,5 +79,21 @@ describe('getHighlightedIndex', () => {
     test('moves backward by 10 and clamps to first index when non-circular', () => {
       expect(getHighlightedIndex(4, -10, items, isItemDisabled)).toBe(0)
     })
+
+    test('moves forward to the last enabled index when the last item is disabled', () => {
+      const isLastItemDisabled = (_item: unknown, index: number) => index === 4
+      expect(getHighlightedIndex(0, 10, items, isLastItemDisabled)).toBe(3)
+    })
+
+    test('moves backward to the first enabled index when the first item is disabled', () => {
+      const isFirstItemDisabled = (_item: unknown, index: number) => index === 0
+      expect(getHighlightedIndex(4, -10, items, isFirstItemDisabled)).toBe(1)
+    })
+
+    test('stays on start when every item in the jump direction is disabled', () => {
+      const isOnlyMiddleEnabled = (_item: unknown, index: number) => index !== 2
+      expect(getHighlightedIndex(2, 10, items, isOnlyMiddleEnabled)).toBe(2)
+      expect(getHighlightedIndex(2, -10, items, isOnlyMiddleEnabled)).toBe(2)
+    })
   })
 })
