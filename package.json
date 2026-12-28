@@ -54,7 +54,9 @@
     "dist",
     "typings",
     "preact",
-    "flow-typed"
+    "flow-typed",
+    "!dist/**/__tests__",
+    "!dist/hooks/testUtils"
   ],
   "exports": {
     ".": {
