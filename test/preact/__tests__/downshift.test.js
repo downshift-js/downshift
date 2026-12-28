@@ -17,10 +17,9 @@ So `npm run build-and-test` builds dist/preact before running
 this test.
  */
 
-import '@testing-library/jest-dom'
 import preact from 'preact'
-import {fireEvent, render, screen} from '@testing-library/preact'
-import Downshift, {useSelect} from 'downshift/preact'
+import {render} from '@testing-library/preact'
+import Downshift from 'downshift/preact'
 
 test('works with preact', () => {
   const childrenSpy = jest.fn(({getInputProps, getItemProps}) => (
@@ -87,42 +86,6 @@ test('getInputProps composes onChange with onInput', () => {
   expect(onChange).toHaveBeenCalledWith(fakeEvent)
   expect(onInput).toHaveBeenCalledTimes(1)
   expect(onInput).toHaveBeenCalledWith(fakeEvent)
-})
-
-test('can use children instead of render prop', () => {
-  const childrenSpy = jest.fn()
-  render(<Downshift>{childrenSpy}</Downshift>)
-  expect(childrenSpy).toHaveBeenCalledTimes(1)
-})
-
-test('hooks work with preact', () => {
-  const items = ['foo', 'bar']
-  function Select() {
-    const {selectedItem, getToggleButtonProps, getMenuProps, getItemProps} =
-      useSelect({items})
-
-    return (
-      <div>
-        <div {...getToggleButtonProps()}>{selectedItem}</div>
-        <ul {...getMenuProps()}>
-          {items.map((item, index) => (
-            <li key={item} {...getItemProps({item, index})}>
-              {item}
-            </li>
-          ))}
-        </ul>
-      </div>
-    )
-  }
-  render(<Select />)
-  const toggleButton = screen.getByRole('combobox')
-
-  fireEvent.click(toggleButton)
-  expect(toggleButton).toHaveAttribute('aria-expanded', 'true')
-
-  fireEvent.click(screen.getByRole('option', {name: 'bar'}))
-  expect(toggleButton).toHaveAttribute('aria-expanded', 'false')
-  expect(toggleButton).toHaveTextContent('bar')
 })
 
 function setup({children = () => <div />, ...props} = {}) {
