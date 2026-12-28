@@ -139,7 +139,7 @@
     "rollup": "^4.71.1",
     "serve": "^14.2.8",
     "test-renderer": "^1.3.4",
-    "typescript": "^5.9.3"
+    "typescript": "^6.0.3"
   },
   "overrides": {
     "eslint-plugin-react-hooks": "^7.1.1",
