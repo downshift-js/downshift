@@ -17,7 +17,7 @@ So `npm run build-and-test` builds dist/preact before running
 this test.
  */
 
-import preact from 'preact'
+import * as preact from 'preact'
 import {render} from '@testing-library/preact'
 import Downshift from 'downshift/preact'
 

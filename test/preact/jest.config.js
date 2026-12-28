@@ -7,7 +7,10 @@ module.exports = Object.assign(jestConfig, {
   transform: {
     '^.+\\.(js|jsx|mjs)$': ['babel-jest', {rootMode: 'upward'}],
   },
-  transformIgnorePatterns: ['node_modules/(?!@testing-library/preact/)'],
+  // Preact 11 only ships ES modules.
+  transformIgnorePatterns: [
+    'node_modules/(?!(@testing-library/preact|preact)/)',
+  ],
   // The ESM bundle imports the ESM helpers, which Jest cannot load.
   moduleNameMapper: babelHelpersList.reduce(
     (aliasMap, helper) => {

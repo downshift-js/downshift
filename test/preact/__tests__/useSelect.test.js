@@ -8,7 +8,7 @@ import/no-unresolved
 
 // Runs against the Preact build, for the reason given in downshift.test.js.
 import '@testing-library/jest-dom'
-import preact from 'preact'
+import * as preact from 'preact'
 import {fireEvent, render, screen} from '@testing-library/preact'
 import {useSelect} from 'downshift/preact'
 
