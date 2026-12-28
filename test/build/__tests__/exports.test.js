@@ -7,7 +7,8 @@
  * (rather than an object that has the downshift as a
  * `default` property).
  *
- * The global export is validated in production.test.js.
+ * The global export is validated by the hook tests, through
+ * utils/productionBuilds.js.
  */
 import assert from 'assert'
 
