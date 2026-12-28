@@ -147,9 +147,9 @@
   "overrides": {
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-config-kentcdodds": {
-      "typescript": "$typescript",
-      "@typescript-eslint/parser": "$@typescript-eslint/parser",
-      "@typescript-eslint/eslint-plugin": "$@typescript-eslint/eslint-plugin"
+      "typescript": "^6.0.3",
+      "@typescript-eslint/parser": "^8.77.0",
+      "@typescript-eslint/eslint-plugin": "^8.77.0"
     }
   },
   "eslintConfig": {
