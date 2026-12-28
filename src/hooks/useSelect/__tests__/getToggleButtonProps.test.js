@@ -1677,6 +1677,27 @@ describe('getToggleButtonProps', () => {
         expect(getToggleButton()).toHaveFocus()
       })
 
+      test.each([true, false])(
+        'escape prevents the default action only when the menu is open (isOpen: %s)',
+        initialIsOpen => {
+          renderSelect({
+            initialIsOpen,
+            initialSelectedItem: items[0],
+            initialHighlightedIndex: 1,
+          })
+          const toggleButton = getToggleButton()
+          const keyDownEvent = createEvent.keyDown(toggleButton, {
+            key: 'Escape',
+          })
+
+          fireEvent(toggleButton, keyDownEvent)
+
+          expect(toggleButton).toHaveAttribute('aria-expanded', 'false')
+          expect(toggleButton).toHaveTextContent(items[0])
+          expect(keyDownEvent.defaultPrevented).toBe(initialIsOpen)
+        },
+      )
+
       describe('enter', () => {
         test('opens the menu without any item selected', async () => {
           const {user} = renderSelect()
