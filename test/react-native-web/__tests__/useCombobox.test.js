@@ -7,16 +7,28 @@ import {act, renderHook} from '@testing-library/react'
 
 import {useCombobox} from '../../../dist/downshift.nativeweb.cjs.cjs'
 
-test('useCombobox calls onPress from getItemProps and selects the item', () => {
-  jest.spyOn(console, 'error')
-  const onPress = jest.fn()
-  const {result} = renderHook(() => {
+function renderCombobox() {
+  return renderHook(() => {
     const combobox = useCombobox({items: ['Dune', 'Emma']})
     // There are no elements to apply the refs to.
     combobox.getInputProps({}, {suppressRefError: true})
     combobox.getMenuProps({}, {suppressRefError: true})
     return combobox
   })
+}
+
+beforeEach(() => {
+  jest.spyOn(console, 'error')
+})
+
+afterEach(() => {
+  expect(console.error).not.toHaveBeenCalled()
+  console.error.mockRestore()
+})
+
+test('calls onPress from getItemProps and selects the item', () => {
+  const onPress = jest.fn()
+  const {result} = renderCombobox()
 
   const itemProps = result.current.getItemProps({index: 1, onPress})
   act(() => {
@@ -25,8 +37,35 @@ test('useCombobox calls onPress from getItemProps and selects the item', () => {
 
   expect(onPress).toHaveBeenCalledTimes(1)
   expect(result.current.selectedItem).toBe('Emma')
-  expect(console.error).not.toHaveBeenCalled()
-  console.error.mockRestore()
+})
+
+test('calls onPress from getToggleButtonProps and opens the menu', () => {
+  const onPress = jest.fn()
+  const {result} = renderCombobox()
+
+  const toggleButtonProps = result.current.getToggleButtonProps({onPress})
+  act(() => {
+    toggleButtonProps.onPress({})
+  })
+
+  expect(onPress).toHaveBeenCalledTimes(1)
+  expect(result.current.isOpen).toBe(true)
+})
+
+test('calls onChange from getInputProps and reads nativeEvent.text', () => {
+  const onChange = jest.fn()
+  const {result} = renderCombobox()
+
+  const inputProps = result.current.getInputProps(
+    {onChange},
+    {suppressRefError: true},
+  )
+  act(() => {
+    inputProps.onChange({nativeEvent: {text: 'du'}})
+  })
+
+  expect(onChange).toHaveBeenCalledTimes(1)
+  expect(result.current.inputValue).toBe('du')
 })
 
 /*
