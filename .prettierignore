@@ -4,3 +4,5 @@ dist/
 /preact/
 package-lock.json
 package.json
+# Rewritten by the all-contributors bot.
+.all-contributorsrc

@@ -38,6 +38,8 @@ There are quite a few test scripts that run as part of a `validate` script in
 this project:
 
 - lint - ESLint stuff, pretty basic. Please fix any errors/warnings :)
+- format:check - Prettier. If it fails, run `npx prettier --write .` to fix the
+  formatting.
 - build-and-test - This builds `dist/` and runs the tests that need the built
   bundles, each in its own folder under `test/`:
   - test:build - The bundles export what we expect and stay tree-shakable

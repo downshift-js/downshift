@@ -15,6 +15,7 @@
     "build:native": "cross-env BUILD_REACT_NATIVE=true BUILD_FILENAME_SUFFIX=.native kcd-scripts build --bundle cjs --no-clean",
     "build:nativeWeb": "cross-env BUILD_REACT_NATIVE_WEB=true BUILD_FILENAME_SUFFIX=.nativeweb kcd-scripts build --bundle cjs --no-clean",
     "lint": "kcd-scripts lint",
+    "format:check": "prettier --check .",
     "test": "kcd-scripts test",
     "test:cover": "kcd-scripts test --coverage",
     "test:ssr": "kcd-scripts test --config test/ssr/jest.config.js --no-watch",
@@ -36,7 +37,7 @@
     "docs:serve": "docusaurus serve --port 6006",
     "docs:clear": "docusaurus clear",
     "setup": "npm install && npm run validate",
-    "validate": "kcd-scripts validate lint,build-and-test,test:cover,test:ts,test:ssr,test:e2e"
+    "validate": "kcd-scripts validate lint,format:check,build-and-test,test:cover,test:ts,test:ssr,test:e2e"
   },
   "husky": {
     "hooks": {
@@ -133,6 +134,7 @@
     "jsdom": "^20.0.3",
     "kcd-scripts": "^17.0.0",
     "preact": "^11.3.0",
+    "prettier": "3.10.3",
     "react": "^19.3.1",
     "react-compiler-runtime": "^1.0.0",
     "react-dom": "^19.3.1",
