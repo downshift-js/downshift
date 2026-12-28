@@ -454,8 +454,7 @@ function useCombobox<Item>(
       }
       const inputHandleChange = (
         event:
-          | React.ChangeEvent<HTMLInputElement>
-          | {nativeEvent: {text: string}},
+          React.ChangeEvent<HTMLInputElement> | {nativeEvent: {text: string}},
       ) => {
         dispatch({
           type: stateChangeTypes.InputChange,

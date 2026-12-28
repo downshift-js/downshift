@@ -3,7 +3,6 @@ import * as React from 'react'
 import {useTagGroup, useCombobox} from '../../src'
 import {colors} from '../utils'
 
-
 export default function TagGroup() {
   const initialItems = colors.slice(0, 5)
   const [inputValue, setInputValue] = React.useState('')
