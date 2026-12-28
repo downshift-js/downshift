@@ -42,7 +42,7 @@ export function getInitialState<T>(props: GetInitialStateProps<T>) {
 
   return {
     highlightedIndex:
-      highlightedIndex < 0 && selectedItem && isOpen
+      highlightedIndex < 0 && selectedItem != null && isOpen
         ? props.items.findIndex(
             item => props.itemToKey(item) === props.itemToKey(selectedItem),
           )

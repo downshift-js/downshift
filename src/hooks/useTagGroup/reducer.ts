@@ -50,10 +50,7 @@ export function useTagGroupReducer<Item>(
             ? state.activeIndex - 1
             : state.activeIndex
       changes = {
-        items: [
-          ...state.items.slice(0, state.activeIndex),
-          ...state.items.slice(state.activeIndex + 1),
-        ],
+        items: newItems,
         activeIndex: newActiveIndex,
       }
       break

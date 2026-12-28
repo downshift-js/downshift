@@ -58,6 +58,23 @@ describe('getChangesOnSelection', () => {
     })
   })
 
+  test('should return the correct changes when the highlighted index is past the end of items', () => {
+    const highlightedIndex = items.length
+
+    expect(
+      getChangesOnSelection(
+        items,
+        itemToString,
+        defaultIsOpen,
+        defaultHighlightedIndex,
+        highlightedIndex,
+      ),
+    ).toStrictEqual({
+      isOpen: false,
+      highlightedIndex: -1,
+    })
+  })
+
   test('should return the correct changes when inputValue is true', () => {
     const highlightedIndex = 1
     const inputValue = true

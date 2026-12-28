@@ -47,7 +47,7 @@ export default function downshiftSelectReducer<Item>(
         const lowercasedKey = action.key
         const inputValue = `${state.inputValue}${lowercasedKey}`
         const prevHighlightedIndex =
-          !state.isOpen && state.selectedItem
+          !state.isOpen && state.selectedItem != null
             ? props.items.findIndex(
                 item =>
                   props.itemToKey(item) === props.itemToKey(state.selectedItem),
@@ -205,7 +205,8 @@ export default function downshiftSelectReducer<Item>(
         isOpen: false,
         highlightedIndex: -1,
         ...(state.highlightedIndex >= 0 &&
-          props.items.length && {
+          state.highlightedIndex < props.items.length &&
+          action.selectItem && {
             selectedItem: props.items[state.highlightedIndex],
           }),
       }

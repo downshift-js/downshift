@@ -82,22 +82,26 @@ function isStateEqual(prevState, newState) {
   )
 }
 
-const propTypes = {
-  stateReducer: dropdownPropTypes.stateReducer,
-  itemToKey: dropdownPropTypes.itemToKey,
-  environment: dropdownPropTypes.environment,
-  selectedItems: PropTypes.array,
-  initialSelectedItems: PropTypes.array,
-  defaultSelectedItems: PropTypes.array,
-  getA11yStatusMessage: PropTypes.func,
-  activeIndex: PropTypes.number,
-  initialActiveIndex: PropTypes.number,
-  defaultActiveIndex: PropTypes.number,
-  onActiveIndexChange: PropTypes.func,
-  onSelectedItemsChange: PropTypes.func,
-  keyNavigationNext: PropTypes.string,
-  keyNavigationPrevious: PropTypes.string,
-}
+// Only used in development: the NODE_ENV check lets production builds drop it.
+const propTypes =
+  process.env.NODE_ENV === 'production'
+    ? /* istanbul ignore next (production only) */ {}
+    : {
+        stateReducer: dropdownPropTypes.stateReducer,
+        itemToKey: dropdownPropTypes.itemToKey,
+        environment: dropdownPropTypes.environment,
+        selectedItems: PropTypes.array,
+        initialSelectedItems: PropTypes.array,
+        defaultSelectedItems: PropTypes.array,
+        getA11yStatusMessage: PropTypes.func,
+        activeIndex: PropTypes.number,
+        initialActiveIndex: PropTypes.number,
+        defaultActiveIndex: PropTypes.number,
+        onActiveIndexChange: PropTypes.func,
+        onSelectedItemsChange: PropTypes.func,
+        keyNavigationNext: PropTypes.string,
+        keyNavigationPrevious: PropTypes.string,
+      }
 
 export const defaultProps = {
   itemToKey: dropdownDefaultProps.itemToKey,

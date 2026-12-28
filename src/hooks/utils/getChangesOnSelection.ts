@@ -25,7 +25,7 @@ export function getChangesOnSelection<Item>(
   highlightedIndex: number,
   inputValue?: boolean,
 ): Changes<Item> {
-  const shouldSelect = items.length && highlightedIndex >= 0
+  const shouldSelect = highlightedIndex >= 0 && highlightedIndex < items.length
 
   return {
     isOpen: false,

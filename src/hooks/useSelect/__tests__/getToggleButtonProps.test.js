@@ -385,6 +385,21 @@ describe('getToggleButtonProps', () => {
         )
       })
 
+      test('opens the closed menu with a selected zero highlighted', async () => {
+        const {user} = renderSelect({
+          items: [10, 0, 11],
+          initialSelectedItem: 0,
+          itemToString: String,
+        })
+
+        await clickOnToggleButton(user)
+
+        expect(getToggleButton()).toHaveAttribute(
+          'aria-activedescendant',
+          defaultIds.getItemId(1),
+        )
+      })
+
       test('opens the closed menu at initialHighlightedIndex, but on first click only', async () => {
         const initialHighlightedIndex = 3
         const {user} = renderSelect({
@@ -574,6 +589,21 @@ describe('getToggleButtonProps', () => {
             expectedItemId,
           )
           expect(getItems()).toHaveLength(items.length)
+        })
+
+        test('should search after a selected zero when the menu is closed', async () => {
+          const {user} = renderSelect({
+            items: [10, 0, 11],
+            initialSelectedItem: 0,
+            itemToString: String,
+          })
+
+          await keyDownOnToggleButton(user, '1')
+
+          expect(getToggleButton()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(2),
+          )
         })
 
         test('should highlight the second item that starts with that key after typing it twice', async () => {
@@ -847,6 +877,21 @@ describe('getToggleButtonProps', () => {
           expect(getItems()).toHaveLength(items.length)
         })
 
+        test('it skips disabled trailing options when opening the menu', async () => {
+          const {user} = renderSelect({
+            isItemDisabled(_item, index) {
+              return index >= items.length - 2
+            },
+          })
+
+          await keyDownOnToggleButton(user, '{ArrowUp}')
+
+          expect(getToggleButton()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(items.length - 3),
+          )
+        })
+
         test('it opens the closed menu with selected option highlighted', async () => {
           const selectedIndex = 4
           const {user} = renderSelect({
@@ -858,6 +903,35 @@ describe('getToggleButtonProps', () => {
           expect(getToggleButton()).toHaveAttribute(
             'aria-activedescendant',
             defaultIds.getItemId(selectedIndex),
+          )
+        })
+
+        test('it opens the closed menu with a selected zero highlighted', async () => {
+          const {user} = renderSelect({
+            items: [10, 0, 11],
+            initialSelectedItem: 0,
+            itemToString: String,
+          })
+
+          await keyDownOnToggleButton(user, '{ArrowUp}')
+
+          expect(getToggleButton()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(1),
+          )
+        })
+
+        test('it opens the closed menu with a last option of zero highlighted', async () => {
+          const {user} = renderSelect({
+            items: [2, 1, 0],
+            itemToString: String,
+          })
+
+          await keyDownOnToggleButton(user, '{ArrowUp}')
+
+          expect(getToggleButton()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(2),
           )
         })
 
@@ -1188,6 +1262,21 @@ describe('getToggleButtonProps', () => {
           expect(getItems()).toHaveLength(items.length)
         })
 
+        test('skips disabled leading options when opening the menu', async () => {
+          const {user} = renderSelect({
+            isItemDisabled(_item, index) {
+              return index < 2
+            },
+          })
+
+          await keyDownOnToggleButton(user, '{ArrowDown}')
+
+          expect(getToggleButton()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(2),
+          )
+        })
+
         test('opens the closed menu with selected option highlighted', async () => {
           const selectedIndex = 4
           const {user} = renderSelect({
@@ -1199,6 +1288,35 @@ describe('getToggleButtonProps', () => {
           expect(getToggleButton()).toHaveAttribute(
             'aria-activedescendant',
             defaultIds.getItemId(selectedIndex),
+          )
+        })
+
+        test('opens the closed menu with a selected zero highlighted', async () => {
+          const {user} = renderSelect({
+            items: [10, 0, 11],
+            initialSelectedItem: 0,
+            itemToString: String,
+          })
+
+          await keyDownOnToggleButton(user, '{ArrowDown}')
+
+          expect(getToggleButton()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(1),
+          )
+        })
+
+        test('opens the closed menu with a first option of zero highlighted', async () => {
+          const {user} = renderSelect({
+            items: [0, 1, 2],
+            itemToString: String,
+          })
+
+          await keyDownOnToggleButton(user, '{ArrowDown}')
+
+          expect(getToggleButton()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(0),
           )
         })
 
@@ -1787,6 +1905,35 @@ describe('getToggleButtonProps', () => {
         expect(getToggleButton()).toHaveTextContent(initialSelectedItem)
       })
 
+      test.each([
+        ['enter', user => keyDownOnToggleButton(user, '{Enter}')],
+        ['space', user => keyDownOnToggleButton(user, ' ')],
+        [
+          'alt + arrow up',
+          user => keyDownOnToggleButton(user, '{Alt>}{ArrowUp}{/Alt}'),
+        ],
+        ['tab', user => tab(user)],
+      ])(
+        '%s closes the menu and keeps the selection if the highlighted item is no longer in items',
+        async (_name, closeMenu) => {
+          const onSelectedItemChange = jest.fn()
+          const props = {
+            initialIsOpen: true,
+            initialSelectedItem: items[0],
+            onSelectedItemChange,
+          }
+          const {user, rerender} = renderSelect(props)
+
+          await keyDownOnToggleButton(user, '{End}')
+          rerender({...props, items: items.slice(0, 2)})
+          await closeMenu(user)
+
+          expect(getItems()).toHaveLength(0)
+          expect(getToggleButton()).toHaveTextContent(items[0])
+          expect(onSelectedItemChange).not.toHaveBeenCalled()
+        },
+      )
+
       test('tab closes the menu if there is no items', async () => {
         const defaultHighlightedIndex = 2
         const initialSelectedItem = items[0]
@@ -2028,8 +2175,9 @@ describe('getToggleButtonProps', () => {
 
       test('by focusing another element should behave as a normal blur', async () => {
         const initialHighlightedIndex = 2
+        const stateReducer = jest.fn((_state, {changes}) => changes)
         const {user} = renderSelect(
-          {initialIsOpen: true, initialHighlightedIndex},
+          {initialIsOpen: true, initialHighlightedIndex, stateReducer},
           ui => {
             return (
               <>
@@ -2042,6 +2190,82 @@ describe('getToggleButtonProps', () => {
 
         await tab(user) // focus the button
         screen.getByText(/Second element/).focus()
+
+        expect(getItems()).toHaveLength(0)
+        expect(getToggleButton()).toHaveTextContent(
+          items[initialHighlightedIndex],
+        )
+        expect(stateReducer).toHaveBeenCalledTimes(1)
+        expect(stateReducer.mock.calls[0][1]).not.toHaveProperty('source')
+      })
+
+      test('by tab change the open menu will be closed and highlighted item will not be selected', async () => {
+        const initialSelectedItem = items[0]
+        const onSelectedItemChange = jest.fn()
+        const {user} = renderSelect({initialSelectedItem, onSelectedItemChange})
+
+        await keyDownOnToggleButton(user, '{ArrowDown}{ArrowDown}')
+
+        expect(getToggleButton()).toHaveAttribute(
+          'aria-activedescendant',
+          defaultIds.getItemId(1),
+        )
+
+        // to simulate blur by tab change, the toggle button is still the active element.
+        fireEvent.blur(getToggleButton(), {relatedTarget: null})
+
+        expect(getItems()).toHaveLength(0)
+        expect(getToggleButton()).toHaveFocus()
+        expect(getToggleButton()).toHaveTextContent(initialSelectedItem)
+        expect(onSelectedItemChange).not.toHaveBeenCalled()
+      })
+
+      test.each([
+        ['Tab', false],
+        ['Shift+Tab', true],
+      ])(
+        'by %s that moves focus to the body the highlighted item will be selected',
+        async (_key, shiftKey) => {
+          const initialHighlightedIndex = 2
+          const {user} = renderSelect({
+            initialIsOpen: true,
+            initialHighlightedIndex,
+          })
+
+          await tab(user, shiftKey)
+
+          expect(document.body).toHaveFocus()
+          expect(getItems()).toHaveLength(0)
+          expect(getToggleButton()).toHaveTextContent(
+            items[initialHighlightedIndex],
+          )
+        },
+      )
+
+      test('the highlighted item will be selected if environment is not defined', () => {
+        const initialHighlightedIndex = 2
+        renderSelect({
+          initialIsOpen: true,
+          initialHighlightedIndex,
+          environment: undefined,
+        })
+
+        fireEvent.blur(getToggleButton(), {relatedTarget: null})
+
+        expect(getItems()).toHaveLength(0)
+        expect(getToggleButton()).toHaveTextContent(
+          items[initialHighlightedIndex],
+        )
+      })
+
+      test('by mouse outside downshift the highlighted item will be selected', async () => {
+        const initialHighlightedIndex = 2
+        const {user} = renderSelect({
+          initialIsOpen: true,
+          initialHighlightedIndex,
+        })
+
+        await user.click(document.body)
 
         expect(getItems()).toHaveLength(0)
         expect(getToggleButton()).toHaveTextContent(
@@ -2069,7 +2293,10 @@ describe('getToggleButtonProps', () => {
         expect(stateReducer).toHaveBeenCalledTimes(1)
         expect(stateReducer).toHaveBeenCalledWith(
           expect.objectContaining({}),
-          expect.objectContaining({type: stateChangeTypes.ToggleButtonBlur}),
+          expect.objectContaining({
+            type: stateChangeTypes.ToggleButtonBlur,
+            source: 'outside',
+          }),
         )
       })
 
@@ -2094,7 +2321,10 @@ describe('getToggleButtonProps', () => {
         expect(stateReducer).toHaveBeenCalledTimes(1)
         expect(stateReducer).toHaveBeenCalledWith(
           expect.objectContaining({}),
-          expect.objectContaining({type: stateChangeTypes.ToggleButtonBlur}),
+          expect.objectContaining({
+            type: stateChangeTypes.ToggleButtonBlur,
+            source: 'outside',
+          }),
         )
       })
     })

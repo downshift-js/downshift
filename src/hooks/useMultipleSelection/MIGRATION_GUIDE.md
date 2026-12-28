@@ -72,7 +72,7 @@ function DropdownMultipleCombobox() {
     highlightedIndex,
     getItemProps,
     selectedItem,
-    clearSelection,
+    reset,
   } = useCombobox({
     items,
     inputValue,
@@ -162,7 +162,7 @@ function DropdownMultipleCombobox() {
                   style={{padding: '4px', cursor: 'pointer'}}
                   onClick={e => {
                     e.stopPropagation()
-                    removeSelectedItem(null)
+                    removeSelectedItem(selectedItemForRender)
                   }}
                 >
                   &#10005;
@@ -189,7 +189,12 @@ function DropdownMultipleCombobox() {
             style={{padding: '4px 8px'}}
             aria-label="clear selection"
             data-testid="clear-button"
-            onClick={clearSelection}
+            onClick={() => {
+              // selectedItems and inputValue are controlled, so clear them here.
+              setSelectedItems([])
+              setInputValue('')
+              reset()
+            }}
           >
             &#10007;
           </button>
@@ -374,8 +379,8 @@ For starters:
 - both hooks accept controlled props
 - both hooks return an imperative function to add items to selection
 
-The difference is that one could easly rely on the default internal state of
-`useTagGroup` in order to build the multiple seleciton combobox. Consequently,
+The difference is that one could easily rely on the default internal state of
+`useTagGroup` in order to build the multiple selection combobox. Consequently,
 there's no need for:
 
 ```js
@@ -383,7 +388,7 @@ const [selectedItems, setSelectedItems] = React.useState(initialSelectedItems)
 ```
 
 Also, since we rely on `useTagGroup` to manage state on its own, there's no need
-to hook an `onStageChange` prop in order to capture the removal state changes
+to hook an `onStateChange` prop in order to capture the removal state changes
 and update `selectedItems` as a result. Consequently, just remove these props:
 
 ```js
@@ -481,7 +486,7 @@ will turn from this:
     style={{padding: '4px', cursor: 'pointer'}}
     onClick={e => {
       e.stopPropagation()
-      removeSelectedItem(null)
+      removeSelectedItem(selectedItemForRender)
     }}
   >
 ```
@@ -505,5 +510,5 @@ Delete/Backspace when a selected item is focused.
 We hope that `useTagGroup` provides a way better experience for your users,
 since we aimed to make it more accessible, either when using it by itself or
 building tag based multiple selection for selects and comboboxes. Feel free to
-provide more tips for usage or migrations by opeing a PR / issue in Github in
+provide more tips for usage or migrations by opening a PR / issue in Github in
 order to help other users. Thank you!

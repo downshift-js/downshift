@@ -7,9 +7,12 @@ import {useIsInitialMount} from './useIsInitialMount'
 /**
  * Debounced call for updating the a11y message.
  */
-const updateA11yStatus = debounce((status: string, document: Document) => {
-  setStatus(status, document)
-}, 200)
+const updateA11yStatus = /*#__PURE__*/ debounce(
+  (status: string, document: Document) => {
+    setStatus(status, document)
+  },
+  200,
+)
 
 /**
  * Adds an a11y aria live status message if getA11yStatusMessage is passed.

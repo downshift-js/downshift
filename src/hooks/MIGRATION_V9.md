@@ -1,6 +1,6 @@
 # Migration from v8 to v9
 
-Downshift v8 receives a list of breaking changes, which are necessary to improve
+Downshift v9 receives a list of breaking changes, which are necessary to improve
 both the user and the developer experience. The changes are only affecting the
 hooks and are detailed below.
 
@@ -31,7 +31,6 @@ get called with their corresponding state prop:
   - onSelectedItemChange: selectedItem is non optional
   - onIsOpenChange: isOpen is non optional
   - onHighlightedIndexChange: highlightedIndex is non optional
-  - onInputValueChange: inputValue is non optional
 
 - useMultipleSelection
   - onActiveIndexChange: activeIndex is non optional
@@ -47,9 +46,10 @@ implementation inside a `onStateChange` callback.
 
 ## getA11yRemovalMessage
 
-The prop has been removed from useMultipleSelection. If you still need an a11y
-removal message, use either `getA11yStatusMessage` or your own aria-live
-implementation inside a `onStateChange` callback.
+The prop has been removed from `useMultipleSelection`. To announce removed
+items, follow the
+[working `getA11yStatusMessage` example](./useMultipleSelection/README.md#geta11ystatusmessage)
+or use your own aria-live implementation inside an `onStateChange` callback.
 
 ## getA11yStatusMessage
 
@@ -60,7 +60,7 @@ reflected in each of the hook's readme.
   message anymore if you don't provide the prop directly to the hooks.
 - the function is called only with the hook's state, and you should already have
   access to the props, such as items or itemToString. Values such as
-  highlightedItem or resultsCount have been removed, so you need to compute them
+  highlightedItem or resultCount have been removed, so you need to compute them
   yourself if needed.
 - `Downshift` is not affected, it has the same `getA11yStatusMessage` as before,
   no changes there at all.

@@ -593,6 +593,21 @@ describe('getInputProps', () => {
           expect(getItems()).toHaveLength(items.length)
         })
 
+        test('it skips disabled trailing options when opening the menu', async () => {
+          const {user} = renderCombobox({
+            isItemDisabled(_item, index) {
+              return index >= items.length - 2
+            },
+          })
+
+          await keyDownOnInput(user, '{ArrowUp}')
+
+          expect(getInput()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(items.length - 3),
+          )
+        })
+
         test('it opens the closed menu with selected option highlighted', async () => {
           const selectedIndex = 4
           const {user} = renderCombobox({
@@ -920,6 +935,21 @@ describe('getInputProps', () => {
           expect(getItems()).toHaveLength(items.length)
         })
 
+        test('it skips disabled leading options when opening the menu', async () => {
+          const {user} = renderCombobox({
+            isItemDisabled(_item, index) {
+              return index < 2
+            },
+          })
+
+          await keyDownOnInput(user, '{ArrowDown}')
+
+          expect(getInput()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(2),
+          )
+        })
+
         test('opens the closed menu with selected option highlighted', async () => {
           const selectedIndex = 4
           const {user} = renderCombobox({
@@ -931,6 +961,21 @@ describe('getInputProps', () => {
           expect(getInput()).toHaveAttribute(
             'aria-activedescendant',
             defaultIds.getItemId(selectedIndex),
+          )
+        })
+
+        test('opens the closed menu with a selected zero highlighted', async () => {
+          const {user} = renderCombobox({
+            items: [10, 0, 11],
+            initialSelectedItem: 0,
+            itemToString: String,
+          })
+
+          await keyDownOnInput(user, '{ArrowDown}')
+
+          expect(getInput()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(1),
           )
         })
 
@@ -1289,6 +1334,24 @@ describe('getInputProps', () => {
           expect(getItems()).toHaveLength(0)
           expect(input).toHaveValue('')
           expect(input).toHaveFocus()
+        })
+
+        test('with closed menu and empty input has a selected zero removed', async () => {
+          const onSelectedItemChange = jest.fn()
+          const {user} = renderCombobox({
+            items: [10, 0, 11],
+            initialSelectedItem: 0,
+            initialInputValue: '',
+            itemToString: String,
+            onSelectedItemChange,
+          })
+
+          await keyDownOnInput(user, '{Escape}')
+
+          expect(onSelectedItemChange).toHaveBeenCalledTimes(1)
+          expect(onSelectedItemChange).toHaveBeenCalledWith(
+            expect.objectContaining({selectedItem: null}),
+          )
         })
 
         test('prevents the rerender when menu is closed, no selectedItem and no inputValue', async () => {
@@ -1755,18 +1818,47 @@ describe('getInputProps', () => {
       })
     })
 
+    test.each([
+      ['enter', user => keyDownOnInput(user, '{Enter}')],
+      ['alt + arrow up', user => keyDownOnInput(user, '{Alt>}{ArrowUp}{/Alt}')],
+      ['tab', user => tab(user)],
+    ])(
+      '%s closes the menu and keeps the selection if the highlighted item is no longer in items',
+      async (_name, closeMenu) => {
+        const onSelectedItemChange = jest.fn()
+        const props = {
+          initialIsOpen: true,
+          initialSelectedItem: items[0],
+          onSelectedItemChange,
+        }
+        const {user, rerender} = renderCombobox(props)
+
+        await keyDownOnInput(user, '{End}')
+        rerender({...props, items: items.slice(0, 2)})
+        await closeMenu(user)
+
+        expect(getItems()).toHaveLength(0)
+        expect(getInput()).toHaveValue(items[0])
+        expect(onSelectedItemChange).not.toHaveBeenCalled()
+      },
+    )
+
     describe('on blur', () => {
       test('by tab the open menu will be closed and highlighted item will be selected', async () => {
         const initialHighlightedIndex = 2
+        const stateReducer = jest.fn((_state, {changes}) => changes)
         const {user} = renderCombobox({
           initialIsOpen: true,
           initialHighlightedIndex,
+          stateReducer,
         })
 
         await tab(user)
 
         expect(getItems()).toHaveLength(0)
         expect(getInput()).toHaveValue(items[initialHighlightedIndex])
+        expect(stateReducer).toHaveBeenCalledTimes(1)
+        expect(stateReducer.mock.calls[0][1]).not.toHaveProperty('source')
       })
 
       test('by tab the open menu will be closed and highlighted item will not be selected if the highlight by mouse leaves the menu', async () => {
@@ -1824,6 +1916,7 @@ describe('getInputProps', () => {
           },
           expect.objectContaining({
             type: stateChangeTypes.InputBlur,
+            source: 'outside',
             changes: {
               highlightedIndex: -1,
               inputValue: '',
@@ -1863,6 +1956,7 @@ describe('getInputProps', () => {
           },
           expect.objectContaining({
             type: stateChangeTypes.InputBlur,
+            source: 'outside',
             changes: {
               highlightedIndex: -1,
               inputValue: '',

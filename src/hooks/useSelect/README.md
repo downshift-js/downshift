@@ -84,7 +84,7 @@ starting with v7. They are documented here:
 
 ```jsx
 import * as React from 'react'
-import {render} from 'react-dom'
+import {createRoot} from 'react-dom/client'
 import {useSelect} from 'downshift'
 
 const colors = [
@@ -146,7 +146,7 @@ function DropdownSelect() {
         {...getToggleButtonProps()}
       >
         {selectedItem ?? 'Elements'}
-        {isOpen ? <>&#8593;</> : <>&#8595;</>}
+        <span aria-hidden="true">{isOpen ? <>&#8593;</> : <>&#8595;</>}</span>
       </div>
       <ul
         {...getMenuProps()}
@@ -178,7 +178,7 @@ function DropdownSelect() {
   )
 }
 
-render(<DropdownSelect />, document.getElementById('root'))
+createRoot(document.getElementById('root')).render(<DropdownSelect />)
 ```
 
 ## Basic Props
@@ -202,17 +202,18 @@ index, like in `Downshift`.
 > `function(item: any)` | defaults to: `item => (item ? String(item) : '')`
 
 If your items are stored as, say, objects instead of strings, downshift still
-needs a string representation for each one. This is required for accessibility
-aria-live messages (e.g., after making a selection) and for keyboard interaction
-features (e.g., highlighting an item by typing its first few characters).
+needs a string representation for each one. This is required for keyboard
+interaction features (e.g., highlighting an item by typing its first few
+characters).
 
 ### onSelectedItemChange
 
 > `function(changes: object)` | optional, no useful default
 
 Called each time the selected item was changed. Selection can be performed by
-item click, Enter or Space Key while item is highlighted or by using character
-keys while the toggle button is focused and menu is closed.
+item click, Enter, Space or Alt+Up Arrow keys while an item is highlighted, or
+by blurring the toggle button (Tab, Shift-Tab or clicking outside) while an item
+is highlighted.
 
 - `changes`: These are the properties that actually have changed since the last
   state change. This object is guaranteed to contain the `selectedItem` property
@@ -267,12 +268,30 @@ function stateReducer(state, actionAndChanges) {
 ```
 
 > NOTE: This is only called when state actually changes. You should not attempt
-> use this to handle events. If you wish to handle events, put your event
+> to use this to handle events. If you wish to handle events, put your event
 > handlers directly on the elements (make sure to use the prop getters though!
 > For example `<button onBlur={handleBlur} />` should be
 > `<button {...getToggleButtonProps({onBlur: handleBlur})} />`). Also, your
 > reducer function should be "pure." This means it should do nothing other than
 > return the state changes you want to have happen.
+
+When an outside mouse or touch interaction triggers `ToggleButtonBlur`,
+`actionAndChanges.source` is `'outside'`. This field is omitted for blur actions
+from the toggle button's `onBlur` handler. If another library manages outside
+dismissal, you can ignore Downshift's outside blur actions while preserving
+normal blur behavior:
+
+```javascript
+useSelect({
+  items,
+  stateReducer(state, {type, source, changes}) {
+    return type === useSelect.stateChangeTypes.ToggleButtonBlur &&
+      source === 'outside'
+      ? state
+      : changes
+  },
+})
+```
 
 ## Advanced Props
 
@@ -302,27 +321,33 @@ initialized.
 > `number` | defaults to `-1`
 
 Pass a number that sets the index of the highlighted item when downshift is
-initialized.
+initialized. It is also used when the menu opens, as long as the highlighted
+index still equals it.
 
 ### defaultSelectedItem
 
 > `any` | defaults to `null`
 
-Pass an item that should be selected when downshift is reset.
+Pass an item that should be selected when downshift is reset. It is also the
+initial value if `initialSelectedItem` is not passed.
 
 ### defaultIsOpen
 
 > `boolean` | defaults to `false`
 
 Pass a boolean that sets the open state of the menu when downshift is reset or
-when an item is selected.
+when an item is selected. It is also the initial value if `initialIsOpen` is not
+passed.
 
 ### defaultHighlightedIndex
 
 > `number` | defaults to `-1`
 
-Pass a number that sets the index of the highlighted item when downshift is
-reset or when an item is selected.
+Pass a number that sets the index of the highlighted item when the menu opens,
+when an item is selected and when downshift is reset. When the menu opens, it
+takes precedence over the index of the selected item, except when it is opened
+with Home, End or character keys, which highlight their own item. It is also the
+initial value if `initialHighlightedIndex` is not passed.
 
 ### itemToKey
 
@@ -399,8 +424,8 @@ function getA11yStatusMessage(state) {
 
 Called each time the highlighted item was changed. Items can be highlighted
 while hovering the mouse over them or by keyboard keys such as Up Arrow, Down
-Arrow, Home and End. Items can also be highlighted by hitting character keys
-that are part of their starting string equivalent.
+Arrow, Home, End, Page Up and Page Down. Items can also be highlighted by
+hitting character keys that are part of their starting string equivalent.
 
 - `changes`: These are the properties that actually have changed since the last
   state change. This object is guaranteed to contain the `highlightedIndex`
@@ -414,9 +439,9 @@ that are part of their starting string equivalent.
 > `function(changes: object)` | optional, no useful default
 
 Called each time the menu is open or closed. Menu can be open by toggle button
-click, Enter, Space, Up Arrow or Down Arrow keys. Can be closed by selecting an
-item, blur (Tab, Shift-Tab or clicking outside), clicking the toggle button
-again or hitting Escape key.
+click, Enter, Space, Up Arrow, Down Arrow, Home, End or character keys. Can be
+closed by selecting an item, blur (Tab, Shift-Tab or clicking outside), clicking
+the toggle button again or hitting Escape key.
 
 - `changes`: These are the properties that actually have changed since the last
   state change. This object is guaranteed to contain the `isOpen` property with
@@ -444,7 +469,7 @@ pass it as props, rather than letting downshift control all its state itself.
 > described above.
 
 > NOTE: This is only called when state actually changes. You should not attempt
-> to use this to handle events. If you wish handle events, put your event
+> to use this to handle events. If you wish to handle events, put your event
 > handlers directly on the elements (make sure to use the prop getters though!
 > For example: `<button onBlur={handleBlur} />` should be
 > `<button {...getToggleButtonProps({onBlur: handleBlur})} />`).
@@ -559,11 +584,11 @@ See [`stateReducer`](#statereducer) for a concrete example on how to use the
 ## Control Props
 
 Downshift manages its own state internally and calls your
-`onSelectedItemChange`, `onIsOpenChange`, `onHighlightedIndexChange`,
-`onInputChange` and `onStateChange` handlers with any relevant changes. The
-state that downshift manages includes: `isOpen`, `selectedItem`, `inputValue`
-and `highlightedIndex`. Returned action function (read more below) can be used
-to manipulate this state and can likely support many of your use cases.
+`onSelectedItemChange`, `onIsOpenChange`, `onHighlightedIndexChange` and
+`onStateChange` handlers with any relevant changes. The state that downshift
+manages includes: `isOpen`, `selectedItem`, `inputValue` and `highlightedIndex`.
+Returned action function (read more below) can be used to manipulate this state
+and can likely support many of your use cases.
 
 However, if more control is needed, you can pass any of these pieces of state as
 a prop (as indicated above) and that state becomes controlled. As soon as
@@ -665,7 +690,7 @@ Optional properties:
   However, if you are just rendering a primitive component like `<div>`, there
   is no need to specify this property. It defaults to `ref`.
 
-  Please keep in mind that menus, for accessiblity purposes, should always be
+  Please keep in mind that menus, for accessibility purposes, should always be
   rendered, regardless of whether you hide it or not. Otherwise, `getMenuProps`
   may throw error if you unmount and remount the menu.
 
@@ -688,7 +713,9 @@ const ui = (
     {!isOpen
       ? null
       : items.map((item, index) => (
-          <li {...getItemProps({item, index, key: item.id})}>{item.name}</li>
+          <li key={item.id} {...getItemProps({item, index})}>
+            {item.name}
+          </li>
         ))}
   </ul>
 )
@@ -762,7 +789,7 @@ Optional properties:
 #### `getToggleButtonProps`
 
 Call this and apply the returned props to a `div` element that will act as a
-triggering button. Since ARIA 1.2, the trigger element will reiceve a `combobox`
+triggering button. Since ARIA 1.2, the trigger element will receive a `combobox`
 role, so a `<button>` is not considered correct markup anymore. It allows you to
 toggle the `Menu` component.
 
@@ -779,11 +806,11 @@ Optional properties:
 
 - `refKey`: if you're rendering a composite component, that component will need
   to accept a prop which it forwards to the root DOM element. Commonly, folks
-  call this `innerRef`. So you'd call: `getToggleButton({refKey: 'innerRef'})`
-  and your composite component would forward like:
-  `<button ref={props.innerRef} />`. However, if you are just rendering a
-  primitive component like `<div>`, there is no need to specify this property.
-  It defaults to `ref`.
+  call this `innerRef`. So you'd call:
+  `getToggleButtonProps({refKey: 'innerRef'})` and your composite component
+  would forward like: `<button ref={props.innerRef} />`. However, if you are
+  just rendering a primitive component like `<div>`, there is no need to specify
+  this property. It defaults to `ref`.
 
 - `aria-label`: By default the toggle element will add an `aria-labelledby` that
   refers to the `<label>` rendered with `getLabelProps`. However, if you provide
@@ -800,8 +827,10 @@ unexpectedly fail.**
 ```jsx
 const {getToggleButtonProps} = useSelect({items})
 const myButton = (
-  <button {...getToggleButtonProps()}>Click me</button>
-  {/* menu and items */}
+  <>
+    <button {...getToggleButtonProps()}>Click me</button>
+    {/* menu and items */}
+  </>
 )
 ```
 
@@ -818,6 +847,7 @@ These are functions you can call to change the state of the downshift
 | `openMenu`            | `function()`              | opens the menu                                        |
 | `selectItem`          | `function(item: any)`     | selects the given item                                |
 | `setHighlightedIndex` | `function(index: number)` | call to set a new highlighted index                   |
+| `setInputValue`       | `function(value: string)` | call to set a new value for the typed characters      |
 | `toggleMenu`          | `function()`              | toggle the menu open state                            |
 | `reset`               | `function()`              | this resets downshift's state to a reasonable default |
 
@@ -832,7 +862,7 @@ These are values that represent the current state of the downshift component.
 | `highlightedIndex` | `number`  | the currently highlighted item    |
 | `isOpen`           | `boolean` | the menu open state               |
 | `selectedItem`     | `any`     | the currently selected item input |
-| `keysSoFar`        | `string`  | the character keys typed so far   |
+| `inputValue`       | `string`  | the character keys typed so far   |
 
 ## Event Handlers
 
@@ -861,12 +891,12 @@ described below.
   typing `CAL` will select `californium` if this option exists.
 - `ArrowDown`: If the menu is closed, it will open it. If there is already an
   item selected, it will open the menu with the selected item highlighted.
-  Otherwise, it will open the menu with the first option highlighted. If the
-  menu is already open, it will highlight the next item.
+  Otherwise, it will open the menu with the first enabled option highlighted. If
+  the menu is already open, it will highlight the next item.
 - `ArrowUp`: If the menu is closed, it will open it. If there is already an item
   selected, it will open the menu with the selected item highlighted. Otherwise,
-  it will open the menu with the last option highlighted. If the menu is already
-  open, it will highlight the previous item.
+  it will open the menu with the last enabled option highlighted. If the menu is
+  already open, it will highlight the previous item.
 - `Alt+ArrowDown`: If the menu is closed, it will open it, without highlighting
   any item.
 - `Alt+ArrowUp`: If the menu is open, it will close it and will select the item
@@ -875,15 +905,17 @@ described below.
   item in the list.
 - `Home`: If the menu is closed, it will open it. It will also highlight the
   first item in the list.
-- `PageUp`: If the menu is open, it will move the highlight the item 10
-  positions before the current selection.
-- `PageDown`: If the menu is open, it will move the highlight the item 10
-  positions after the current selection.
+- `PageUp`: If the menu is open, it will move the highlight 10 positions before
+  the current selection.
+- `PageDown`: If the menu is open, it will move the highlight 10 positions after
+  the current selection.
 - `Escape`: It will close the menu without selecting anything and keeps focus to
   the toggle button.
-- `Blur(Tab, Shift+Tab, MouseClick outside)`: It will close the menu will select
-  the highlighted item if any. Focus is handled naturally (next / previous
-  elemenent in the tab order, body element if click outside.).
+- `Blur(Tab, Shift+Tab, MouseClick outside)`: It will close the menu and will
+  select the highlighted item if any. Focus is handled naturally (next /
+  previous element in the tab order, body element if click outside.).
+- `Blur(window or browser tab change)`: It will close the menu without selecting
+  any element, even if there is one highlighted.
 
 #### Menu
 
@@ -905,11 +937,11 @@ before the default handlers:
 
 ```javascript
 const items = [...] // items here.
-const {getMenuProps} = useSelect({items})
+const {getToggleButtonProps} = useSelect({items})
 const ui = (
-  /* button, label, ... */
-  <ul
-    {...getMenuProps({
+  /* label, menu, ... */
+  <div
+    {...getToggleButtonProps({
       onKeyDown: event => {
         // your custom keyDown handler here.
       },
@@ -922,11 +954,11 @@ If you would like to prevent the default handler behavior in some cases, you can
 set the event's `preventDownshiftDefault` property to `true`:
 
 ```javascript
-const {getMenuProps} = useSelect({items})
+const {getToggleButtonProps} = useSelect({items})
 const ui = (
-  /* button, label, ... */
-  <ul
-    {...getMenuProps({
+  /* label, menu, ... */
+  <div
+    {...getToggleButtonProps({
       onKeyDown: event => {
         // your custom keyDown handler here.
         if (event.key === 'Enter') {
@@ -941,16 +973,32 @@ const ui = (
 )
 ```
 
+In TypeScript, type the event with `DownshiftEvent`, which downshift exports.
+Without it, TypeScript reports that `preventDownshiftDefault` does not exist on
+the event:
+
+```tsx
+import type {DownshiftEvent} from 'downshift'
+
+getToggleButtonProps({
+  onKeyDown: (event: DownshiftEvent<React.KeyboardEvent<HTMLDivElement>>) => {
+    if (event.key === 'Enter') {
+      event.nativeEvent.preventDownshiftDefault = true
+    }
+  },
+})
+```
+
 If you would like to completely override Downshift's behavior for a handler, in
 favor of your own, you can bypass prop getters:
 
 ```javascript
 const items = [...] // items here.
-const {getMenuProps} = useSelect({items})
+const {getToggleButtonProps} = useSelect({items})
 const ui = (
-  /* button, label, ... */
-  <ul
-    {...getMenuProps()}
+  /* label, menu, ... */
+  <div
+    {...getToggleButtonProps()}
     onKeyDown={event => {
       // your custom keyDown handler here.
     }}
@@ -973,7 +1021,7 @@ suggestion and the Codesandbox for it, and we will take it from there.
 [sandbox-example]:
   https://codesandbox.io/p/sandbox/github/kentcdodds/downshift-examples?file=%2Fsrc%2Fhooks%2FuseSelect%2Fbasic-usage.js&moduleview=1
 [state-change-file]:
-  https://github.com/downshift-js/downshift/blob/master/src/hooks/useSelect/stateChangeTypes.js
+  https://github.com/downshift-js/downshift/blob/master/src/hooks/useSelect/stateChangeTypes.ts
 [blog-post-prop-getters]:
   https://blog.kentcdodds.com/how-to-give-rendering-control-to-users-with-prop-getters-549eaef76acf
 [docsite]: https://downshift-js.com/

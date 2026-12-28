@@ -14,7 +14,7 @@ export function getInitialState<T>(props: GetInitialStateProps<T>) {
 
   if (
     inputValue === '' &&
-    selectedItem &&
+    selectedItem != null &&
     props.defaultInputValue === undefined &&
     props.initialInputValue === undefined &&
     props.inputValue === undefined

@@ -339,6 +339,20 @@ describe('props', () => {
 
       expect(toggleButton).toHaveTextContent(items[expectedHighlightedIndex])
     })
+
+    test('highlightedIndex computed based on a selectedItem prop value of zero in initial state', () => {
+      renderSelect({
+        items: [10, 0, 11],
+        selectedItem: 0,
+        initialIsOpen: true,
+        itemToString: String,
+      })
+
+      expect(getToggleButton()).toHaveAttribute(
+        'aria-activedescendant',
+        defaultIds.getItemId(1),
+      )
+    })
   })
 
   describe('stateReducer', () => {

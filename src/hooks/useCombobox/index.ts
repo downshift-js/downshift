@@ -39,8 +39,6 @@ import {
   UseComboboxReturnValue,
 } from './index.types'
 
-useCombobox.stateChangeTypes = stateChangeTypes
-
 function useCombobox<Item>(
   userProps: UseComboboxProps<Item> = {} as UseComboboxProps<Item>,
 ): UseComboboxReturnValue<Item> {
@@ -130,6 +128,7 @@ function useCombobox<Item>(
       if (stateRef.current.isOpen) {
         dispatch({
           type: stateChangeTypes.InputBlur,
+          source: 'outside',
         })
       }
     },
@@ -151,7 +150,7 @@ function useCombobox<Item>(
       itemsRef.current = {}
     }
   }, [isOpen])
-  // Reset itemRefs on close.
+  // Focus the input when the menu opens, if it is not focused already.
   useEffect(() => {
     if (!isOpen || !environment?.document || !inputRef.current?.focus) {
       return
@@ -204,7 +203,7 @@ function useCombobox<Item>(
         if (
           latestState.isOpen ||
           latestState.inputValue ||
-          latestState.selectedItem ||
+          latestState.selectedItem != null ||
           latestState.highlightedIndex > -1
         ) {
           event.preventDefault()
@@ -324,9 +323,10 @@ function useCombobox<Item>(
         isReactNative || isReactNativeWeb
           ? /* istanbul ignore next (react-native) */ 'onPress'
           : 'onClick'
-      const customClickHandler = isReactNative
-        ? /* istanbul ignore next (react-native) */ onPress
-        : onClick
+      const customClickHandler =
+        isReactNative || isReactNativeWeb
+          ? /* istanbul ignore next (react-native) */ onPress
+          : onClick
 
       const itemHandleMouseMove = () => {
         if (
@@ -514,24 +514,24 @@ function useCombobox<Item>(
           onBlur: callAllEventHandlers(onBlur, inputHandleBlur),
           onClick: callAllEventHandlers(onClick, inputHandleClick),
         }
-      }
 
-      /* istanbul ignore if (react-native) */
-      if (isReactNative) {
-        eventHandlers.onChange = callAllEventHandlers(
-          onChange,
-          onInput,
-          inputHandleChange,
-        )
-        eventHandlers.onChangeText = callAllEventHandlers(
-          onChangeText,
-          onInput,
-          (text: string) => {
-            inputHandleChange({nativeEvent: {text}} as {
-              nativeEvent: {text: string}
-            })
-          },
-        )
+        /* istanbul ignore if (react-native) */
+        if (isReactNative) {
+          eventHandlers.onChange = callAllEventHandlers(
+            onChange,
+            onInput,
+            inputHandleChange,
+          )
+          eventHandlers.onChangeText = callAllEventHandlers(
+            onChangeText,
+            onInput,
+            (text: string) => {
+              inputHandleChange({nativeEvent: {text}} as {
+                nativeEvent: {text: string}
+              })
+            },
+          )
+        }
       }
 
       return {
@@ -643,4 +643,5 @@ function useCombobox<Item>(
   }
 }
 
-export default useCombobox
+// Pure annotation lets bundlers drop the hook when it is not imported.
+export default /*#__PURE__*/ Object.assign(useCombobox, {stateChangeTypes})
