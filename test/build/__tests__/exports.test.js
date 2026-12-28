@@ -7,7 +7,7 @@
  * (rather than an object that has the downshift as a
  * `default` property).
  *
- * This file is unable to validate the global export.
+ * The global export is validated in production.test.js.
  */
 import assert from 'assert'
 
@@ -112,8 +112,6 @@ test('downshift component is imported', () => {
     isDownshiftComponent(rnWebCjsRequire.default),
     'React Native Web build has a problem with CJS',
   )
-
-  // TODO: how could we validate the global export?
 })
 
 test('useSelect hook is imported', () => {
