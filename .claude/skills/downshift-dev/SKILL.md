@@ -122,7 +122,7 @@ npx kcd-scripts test --watchAll=false src/hooks/useCombobox   # one hook, ~2s
 npx kcd-scripts test --watchAll=false --coverage              # whole suite plus the 100% coverage gate
 npm run test:ts      # tsc on src/, ~1s
 npm run lint         # eslint (kcd-scripts config plus react-hooks/refs)
-npm run test:ssr     # renders src without a DOM (test/ssr)
+npm run test:ssr     # renders src without a DOM, then hydrates the hooks (test/ssr)
 npm run build-and-test   # builds dist/, then the suites that need it:
                          #   test:build (exports, tree-shaking), test:preact,
                          #   test:native (React Native), test:native-web,

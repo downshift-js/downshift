@@ -128,6 +128,7 @@
     "eslint-plugin-react": "7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "flow-bin": "^0.299.0",
+    "jsdom": "^20.0.3",
     "kcd-scripts": "^17.0.0",
     "node-polyfill-webpack-plugin": "^4.1.0",
     "preact": "^10.29.8",
