@@ -1,6 +1,7 @@
 import {Pressable, Text, TextInput, View} from 'react-native'
 import * as React from 'react'
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -15,7 +16,13 @@ const books = [
   {title: 'Dune', author: 'Frank Herbert'},
 ]
 
-function Combobox({onInputValueChange, inputProps, ...props}) {
+function Combobox({
+  onInputValueChange,
+  inputProps,
+  toggleButtonProps,
+  itemProps,
+  ...props
+}) {
   const [items, setItems] = React.useState(books)
   const {
     isOpen,
@@ -44,13 +51,21 @@ function Combobox({onInputValueChange, inputProps, ...props}) {
       <TextInput
         {...getInputProps({placeholder: 'Choose a book', ...inputProps})}
       />
-      <Pressable {...getToggleButtonProps({'aria-label': 'toggle menu'})}>
+      <Pressable
+        {...getToggleButtonProps({
+          'aria-label': 'toggle menu',
+          ...toggleButtonProps,
+        })}
+      >
         <Text aria-hidden>{isOpen ? '↑' : '↓'}</Text>
       </Pressable>
       <View {...getMenuProps()}>
         {isOpen
           ? items.map((item, index) => (
-              <Pressable key={item.title} {...getItemProps({item, index})}>
+              <Pressable
+                key={item.title}
+                {...getItemProps({item, index, ...itemProps})}
+              >
                 <Text>{item.title}</Text>
                 <Text>{item.author}</Text>
               </Pressable>
@@ -161,6 +176,108 @@ test('selects an item when pressing it', async () => {
   )
   expect(getInput()).toHaveDisplayValue('The Hobbit')
   expect(screen.queryByRole('option')).not.toBeOnTheScreen()
+})
+
+test('calls the onPress handlers from the user before its own', async () => {
+  const user = userEvent.setup()
+  const calls = []
+  await render(
+    <Combobox
+      toggleButtonProps={{onPress: () => calls.push('toggle onPress')}}
+      itemProps={{onPress: () => calls.push('item onPress')}}
+      onStateChange={({type}) => calls.push(type)}
+    />,
+  )
+
+  await user.press(screen.getByLabelText('toggle menu'))
+  await user.press(screen.getByText('Dune'))
+
+  expect(calls).toEqual([
+    'toggle onPress',
+    useCombobox.stateChangeTypes.ToggleButtonClick,
+    'item onPress',
+    useCombobox.stateChangeTypes.ItemClick,
+  ])
+})
+
+test('skips its own onPress when nativeEvent.preventDownshiftDefault is set', async () => {
+  const user = userEvent.setup()
+  const onStateChange = jest.fn()
+  const onPress = jest.fn(event => {
+    event.nativeEvent.preventDownshiftDefault = true
+  })
+  await render(
+    <Combobox
+      initialIsOpen
+      toggleButtonProps={{onPress}}
+      itemProps={{onPress}}
+      onStateChange={onStateChange}
+    />,
+  )
+
+  await user.press(screen.getByLabelText('toggle menu'))
+  await user.press(screen.getByText('Dune'))
+
+  expect(onPress).toHaveBeenCalledTimes(2)
+  expect(onStateChange).not.toHaveBeenCalled()
+  expect(screen.getAllByRole('option')).toHaveLength(books.length)
+})
+
+test('ignores presses on a disabled item', async () => {
+  const user = userEvent.setup()
+  const onPress = jest.fn()
+  const onStateChange = jest.fn()
+  await render(
+    <Combobox
+      initialIsOpen
+      isItemDisabled={item => item.title === 'Dune'}
+      itemProps={{onPress}}
+      onStateChange={onStateChange}
+    />,
+  )
+  const [harryPotter, , dune] = screen.getAllByRole('option')
+
+  expect(harryPotter).toBeEnabled()
+  expect(dune).toBeDisabled()
+
+  await user.press(dune)
+
+  expect(onPress).not.toHaveBeenCalled()
+  expect(onStateChange).not.toHaveBeenCalled()
+  expect(screen.getAllByRole('option')).toHaveLength(books.length)
+})
+
+test('does not need a document for getA11yStatusMessage', async () => {
+  const user = userEvent.setup()
+  const getA11yStatusMessage = jest.fn(() => 'status')
+  await render(<Combobox getA11yStatusMessage={getA11yStatusMessage} />)
+
+  await user.press(screen.getByLabelText('toggle menu'))
+  // The status update is debounced by 200ms.
+  await act(() => jest.advanceTimersByTime(200))
+  await screen.unmount()
+
+  // There is nowhere to announce the message.
+  expect(getA11yStatusMessage).not.toHaveBeenCalled()
+})
+
+// The blur handler needs a document, which React Native does not have.
+test('keeps the menu open when the input is blurred', async () => {
+  const onBlur = jest.fn()
+  const onStateChange = jest.fn()
+  await render(
+    <Combobox
+      initialIsOpen
+      inputProps={{onBlur}}
+      onStateChange={onStateChange}
+    />,
+  )
+
+  await fireEvent(getInput(), 'blur', {nativeEvent: {}})
+
+  expect(onBlur).toHaveBeenCalledTimes(1)
+  expect(onStateChange).not.toHaveBeenCalled()
+  expect(getInput()).toBeExpanded()
 })
 
 // no-await-sync-events predates RNTL 14, where fireEvent is async.
