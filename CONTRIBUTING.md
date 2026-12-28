@@ -52,8 +52,9 @@ this project:
   most of the coverage. We enforce 100% code coverage on this library. These
   tests live in `__tests__` folders under `src/` (for example
   `src/hooks/useCombobox/__tests__`).
-- test:ts - This runs `tsc` on the source code (`src/`) to make sure the
-  TypeScript types are correct.
+- test:ts - This runs `tsc` on the source code (`src/`), the e2e tests (`e2e`)
+  and the docs pages (`docusaurus`) to make sure the TypeScript types are
+  correct.
 - test:ssr - This ensures that downshift works with server-side rendering (it
   can run and render in an environment without the DOM). These tests live in
   `test/ssr`.

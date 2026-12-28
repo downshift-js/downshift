@@ -19,7 +19,7 @@
     "test:cover": "kcd-scripts test --coverage",
     "test:ssr": "kcd-scripts test --config test/ssr/jest.config.js --no-watch",
     "test:update": "npm run test:cover -s -- --updateSnapshot",
-    "test:ts": "tsc --noEmit -p ./tsconfig.json",
+    "test:ts": "tsc --noEmit -p ./tsconfig.json && tsc -p e2e/tsconfig.json && tsc -p docusaurus/tsconfig.json",
     "test:flow": "flow",
     "test:build": "jest --config test/build/jest.config.js",
     "test:preact": "jest --config test/preact/jest.config.js",
