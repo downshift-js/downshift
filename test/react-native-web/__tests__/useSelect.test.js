@@ -18,8 +18,10 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  expect(console.error).not.toHaveBeenCalled()
+  const {calls} = console.error.mock
+  // Clean up before the check, so that a failure stays in its own test.
   console.error.mockRestore()
+  expect(calls).toEqual([])
 })
 
 test('calls onPress from getToggleButtonProps and opens the menu', () => {

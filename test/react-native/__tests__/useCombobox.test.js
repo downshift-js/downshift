@@ -85,10 +85,12 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  // Also catches downshift's error when a getter's ref is not applied.
-  expect(console.error).not.toHaveBeenCalled()
+  const {calls} = console.error.mock
+  // Clean up before the check, so that a failure stays in its own test.
   console.error.mockRestore()
   jest.useRealTimers()
+  // Also catches downshift's error when a getter's ref is not applied.
+  expect(calls).toEqual([])
 })
 
 test('opens and closes the menu when pressing the toggle button', async () => {
