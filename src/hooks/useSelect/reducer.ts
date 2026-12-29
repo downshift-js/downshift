@@ -105,6 +105,7 @@ export default function downshiftSelectReducer<Item>(
           changes = getChangesOnSelection(
             props.items,
             props.itemToString,
+            props.isItemDisabled,
             props.defaultIsOpen,
             props.defaultHighlightedIndex,
             state.highlightedIndex,
@@ -142,6 +143,7 @@ export default function downshiftSelectReducer<Item>(
       changes = getChangesOnSelection(
         props.items,
         props.itemToString,
+        props.isItemDisabled,
         props.defaultIsOpen,
         props.defaultHighlightedIndex,
         state.highlightedIndex,
@@ -206,7 +208,11 @@ export default function downshiftSelectReducer<Item>(
         highlightedIndex: -1,
         ...(state.highlightedIndex >= 0 &&
           state.highlightedIndex < props.items.length &&
-          action.selectItem && {
+          action.selectItem &&
+          !props.isItemDisabled(
+            props.items[state.highlightedIndex] as Item,
+            state.highlightedIndex,
+          ) && {
             selectedItem: props.items[state.highlightedIndex],
           }),
       }
