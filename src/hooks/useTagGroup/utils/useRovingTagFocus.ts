@@ -1,31 +1,54 @@
 import * as React from 'react'
+import {Environment} from '../../../downshift.types'
 import {UseTagGroupProps} from '../index.types'
 
 /**
- * Focuses the tag at activeIndex when it changes or when an item is removed.
+ * Focuses the tag at activeIndex when activeIndex or the number of items
+ * changes, but only if focus is on a tag, or if an item was removed and focus
+ * fell back to the document body (the focused tag was removed). Changes made
+ * while focus is elsewhere, such as in a combobox input, leave focus alone.
+ * When no tags are left, the tag group itself gets focus.
  */
 export function useRovingTagFocus(
   activeIndex: number,
   itemsLength: number,
   getTagId: NonNullable<UseTagGroupProps<unknown>['getTagId']>,
-): React.MutableRefObject<Record<string, HTMLElement>> {
+  environment: Environment | undefined,
+): {
+  itemRefs: React.MutableRefObject<Record<string, HTMLElement>>
+  tagGroupRef: React.MutableRefObject<HTMLElement | null>
+} {
   const itemRefs = React.useRef<Record<string, HTMLElement>>({})
-  const previousActiveIndexRef = React.useRef(activeIndex)
+  const tagGroupRef = React.useRef<HTMLElement | null>(null)
   const previousItemsLengthRef = React.useRef(itemsLength)
 
   React.useEffect(() => {
-    if (
-      (activeIndex !== -1 &&
-        previousActiveIndexRef.current !== -1 &&
-        activeIndex !== previousActiveIndexRef.current) ||
-      previousItemsLengthRef.current === itemsLength + 1
-    ) {
-      itemRefs.current[getTagId(activeIndex)]?.focus()
+    const isItemRemoved = itemsLength < previousItemsLengthRef.current
+    previousItemsLengthRef.current = itemsLength
+
+    const document = environment?.document
+
+    /* istanbul ignore if (react-native) */
+    if (!document) {
+      return
     }
 
-    previousActiveIndexRef.current = activeIndex
-    previousItemsLengthRef.current = itemsLength
-  }, [activeIndex, getTagId, itemsLength])
+    const {activeElement} = document
+    const isFocusOnTag = Object.values(itemRefs.current).some(tag =>
+      tag.contains(activeElement),
+    )
+    const isFocusLostToRemoval =
+      isItemRemoved && activeElement === document.body
 
-  return itemRefs
+    if (isFocusOnTag || isFocusLostToRemoval) {
+      const elementToFocus =
+        activeIndex === -1
+          ? tagGroupRef.current
+          : itemRefs.current[getTagId(activeIndex)]
+
+      elementToFocus?.focus()
+    }
+  }, [activeIndex, environment, getTagId, itemsLength])
+
+  return {itemRefs, tagGroupRef}
 }

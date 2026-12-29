@@ -1,4 +1,3 @@
-import {A11Y_DESCRIPTION_ELEMENT_ID} from '../utils'
 import {renderTagGroup, renderUseTagGroup, defaultIds, act} from './utils'
 
 jest.mock('react', () => {
@@ -12,13 +11,16 @@ jest.mock('react', () => {
 
 describe('getTagProps', () => {
   describe('hook props', () => {
-    test('assign assigns a role of "option"', () => {
+    test('assign assigns a role of "row"', () => {
       const {result} = renderUseTagGroup()
       const tagProps = result.current.getTagProps({index: 0})
 
-      expect(tagProps.role).toEqual('option')
+      expect(tagProps.role).toEqual('row')
       expect(tagProps.tabIndex).toEqual(0)
-      expect(tagProps['aria-describedby']).toEqual(A11Y_DESCRIPTION_ELEMENT_ID)
+      expect(tagProps['aria-describedby']).toEqual(
+        `${defaultIds.tagGroupId}-a11y-description`,
+      )
+      expect(tagProps['aria-labelledby']).toEqual(defaultIds.getTagId(0))
     })
 
     test('assign default value to id', () => {
@@ -34,6 +36,24 @@ describe('getTagProps', () => {
       const {result} = renderUseTagGroup({getTagId})
 
       expect(result.current.getTagProps({index: 0}).id).toEqual(getTagId(0))
+    })
+
+    test('assign aria-disabled and omit the click handler for a disabled item', () => {
+      const {result} = renderUseTagGroup({
+        isItemDisabled: (_item, index) => index === 1,
+      })
+
+      const enabledTagProps = result.current.getTagProps({index: 0})
+      const disabledTagProps = result.current.getTagProps({
+        index: 1,
+        onClick: jest.fn(),
+      })
+
+      expect(enabledTagProps['aria-disabled']).toBe(false)
+      expect(enabledTagProps.onClick).toBeInstanceOf(Function)
+      expect(disabledTagProps['aria-disabled']).toBe(true)
+      expect(disabledTagProps.onClick).toBeUndefined()
+      expect(disabledTagProps.tabIndex).toBeUndefined()
     })
 
     test('calling it without index results in error', () => {

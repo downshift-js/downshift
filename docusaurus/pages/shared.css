@@ -209,6 +209,16 @@ html[data-theme='dark'] .example-menu-item.highlighted {
   background-color: transparent;
 }
 
+.tag[aria-disabled='true'] {
+  border-color: dimgray;
+  background-color: gray;
+  opacity: 0.6;
+}
+
+.tag[aria-disabled='true'] .tag-remove-button {
+  cursor: not-allowed;
+}
+
 .tag-remove-control {
   padding: 4px;
   cursor: pointer;

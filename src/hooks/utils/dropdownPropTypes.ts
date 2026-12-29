@@ -10,6 +10,7 @@ export const dropdownPropTypes: PropTypesMap =
     ? /* istanbul ignore next (production only) */ {}
     : {
         ...commonPropTypes,
+        itemToKey: PropTypes.func,
         getA11yStatusMessage: PropTypes.func,
         highlightedIndex: PropTypes.number,
         defaultHighlightedIndex: PropTypes.number,

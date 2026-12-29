@@ -1,6 +1,6 @@
 import * as React from 'react'
 import * as ReactDOMServer from 'react-dom/server'
-import Downshift, {resetIdCounter, useSelect} from '../../../src'
+import Downshift, {resetIdCounter, useSelect, useTagGroup} from '../../../src'
 
 // Before React 18 there is no useId, so the ids come from a counter.
 jest.mock('react', () => {
@@ -22,6 +22,22 @@ function Select() {
   )
 }
 
+function TagGroup() {
+  const {getTagGroupProps, getTagProps, getTagCellProps, items} = useTagGroup({
+    initialItems: ['Dune'],
+  })
+
+  return (
+    <div {...getTagGroupProps({'aria-label': 'Favorite books'})}>
+      {items.map((item, index) => (
+        <div key={item} {...getTagProps({index})}>
+          <span {...getTagCellProps()}>{item}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function Autocomplete() {
   return (
     <Downshift>
@@ -38,6 +54,7 @@ function Autocomplete() {
 test.each([
   ['Downshift', Autocomplete],
   ['useSelect', Select],
+  ['useTagGroup', TagGroup],
 ])('resetIdCounter makes %s render the same ids again', (_name, Component) => {
   const render = () => ReactDOMServer.renderToString(<Component />)
 
@@ -47,7 +64,7 @@ test.each([
   resetIdCounter()
   const runWithReset = render()
 
-  expect(firstRun).toContain('id="downshift-0-label"')
-  expect(runWithoutReset).toContain('id="downshift-1-label"')
+  expect(firstRun).toContain('id="downshift-0-')
+  expect(runWithoutReset).toContain('id="downshift-1-')
   expect(runWithReset).toBe(firstRun)
 })

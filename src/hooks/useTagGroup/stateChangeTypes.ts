@@ -25,3 +25,11 @@ export const TagRemoveClick = productionEnum(
 export const FunctionAddItem = productionEnum(
   '__function_add_item__',
 ) as UseTagGroupStateChangeTypes.FunctionAddItem
+
+export const FunctionRemoveItem = productionEnum(
+  '__function_remove_item__',
+) as UseTagGroupStateChangeTypes.FunctionRemoveItem
+
+export const FunctionSetActiveIndex = productionEnum(
+  '__function_set_active_index__',
+) as UseTagGroupStateChangeTypes.FunctionSetActiveIndex

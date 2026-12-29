@@ -32,8 +32,6 @@ export const dataTestIds = {
   menu: 'menu-id',
   item: (index: number) => `item-id-${index}`,
   input: 'input-id',
-  selectedItemPrefix: 'selected-item-id',
-  selectedItem: (index: number) => `selected-item-id-${index}`,
 }
 
 export const defaultIds = {

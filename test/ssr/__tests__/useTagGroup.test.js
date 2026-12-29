@@ -6,15 +6,22 @@ import {
 
 const createTagGroup = (React, {useTagGroup}) =>
   function TagGroup() {
-    const {getTagGroupProps, getTagProps, getTagRemoveProps, items} =
-      useTagGroup({initialItems: books})
+    const {
+      getTagCellProps,
+      getTagGroupProps,
+      getTagProps,
+      getTagRemoveProps,
+      items,
+    } = useTagGroup({initialItems: books})
 
     return (
       <div {...getTagGroupProps({'aria-label': 'Favorite books'})}>
         {items.map((item, index) => (
           <span key={item} {...getTagProps({index})}>
-            {item}
-            <button {...getTagRemoveProps({index, 'aria-label': 'remove'})} />
+            <span {...getTagCellProps()}>
+              {item}
+              <button {...getTagRemoveProps({index, 'aria-label': 'remove'})} />
+            </span>
           </span>
         ))}
       </div>
@@ -23,10 +30,12 @@ const createTagGroup = (React, {useTagGroup}) =>
 
 test('hydrates and works', () => {
   const {screen, click} = renderAndHydrate(createTagGroup)
-  const getTags = () =>
-    screen.getAllByRole('option').map(tag => tag.textContent)
+  const getTags = () => screen.getAllByRole('row').map(tag => tag.textContent)
 
   expect(getTags()).toEqual(['Dune', 'Emma', 'Ulysses'])
+  // Hydration keeps the server's attributes, so the active tag was already in
+  // the tab order before it.
+  expect(screen.getAllByRole('row')[0]).toHaveAttribute('tabindex', '0')
 
   click(screen.getAllByRole('button')[1])
 

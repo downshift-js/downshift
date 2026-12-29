@@ -4,12 +4,16 @@ A set of hooks to build simple, flexible, WAI-ARIA compliant React dropdown
 components. Developed as a follow up on [this issue][hooks-issue] about using
 hooks in our API.
 
-## Migration to v7
+## Migration through breaking changes
 
-`useSelect` and `useCombobox` received some changes related to their API and how
-they work in version 7, as a consequence of adapting both hooks to the ARIA 1.2
-combobox patterns. If you were using _useSelect_ and/or _useCombobox_ previous
-to 7.0.0, check the [migration guide][migration-guide] and update if necessary.
+The hooks received breaking changes in several major versions. In v10,
+`useMultipleSelection` is removed in favour of `useTagGroup`. Each version's
+changes are documented in its migration guide:
+
+- [v7 migration guide][migration-guide-v7]
+- [v8 migration guide][migration-guide-v8]
+- [v9 migration guide][migration-guide-v9]
+- [v10 migration guide][migration-guide-v10]
 
 ## Hooks
 
@@ -42,13 +46,6 @@ components from [ChakraUI][chakra-ui]. It offers a brief crash course to:
 - enhance the Select and Combobox with multiple selection.
 - use custom features like control props, the state reducer and action props.
 
-## Roadmap and contributions
-
-Next steps:
-
-- iterate on `useSelect`, `useCombobox`, `useMultipleSelection` to improve them.
-- remove the `Downshift` component once the hooks are mature.
-
 [hooks-issue]: https://github.com/downshift-js/downshift/issues/683
 [select-readme]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/useSelect
@@ -56,8 +53,14 @@ Next steps:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox
 [tag-group-readme]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/useTagGroup
-[migration-guide]:
+[migration-guide-v7]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V7.md
+[migration-guide-v8]:
+  https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V8.md
+[migration-guide-v9]:
+  https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V9.md
+[migration-guide-v10]:
+  https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V10.md
 [axe-con]: https://www.deque.com/axe-con/
 [axe-con-recording]:
   https://www.youtube.com/watch?v=iDEETM9Pa4Q&ab_channel=DequeSystems

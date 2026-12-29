@@ -20,7 +20,6 @@ const EXPORTS = {
   resetIdCounter: 'resetIdCounter',
   useSelect: 'useSelect',
   useCombobox: 'useCombobox',
-  useMultipleSelection: 'useMultipleSelection',
   useTagGroup: 'useTagGroup',
 }
 
