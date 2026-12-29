@@ -21,6 +21,9 @@ export const keepOpenOnItemClick =
 
 // React is already loaded, so it stays in development mode, which Testing
 // Library needs.
+// Only the NODE_ENV checks that run while the file loads see 'production'. That
+// covers the hooks, but the Downshift component also checks when it renders, so
+// testing it here would run some of its development code.
 function loadCjs() {
   const {NODE_ENV} = process.env
   process.env.NODE_ENV = 'production'
