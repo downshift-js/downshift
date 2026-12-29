@@ -8,6 +8,12 @@ test.describe('useTagGroup', () => {
 
   test.beforeEach(async ({page}) => {
     await page.goto('/useTagGroup')
+    // The tags are in the server's HTML, so they are visible before React can
+    // handle them. A click made before Docusaurus sets this would be lost.
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-has-hydrated',
+      'true',
+    )
     await expect(
       page.getByRole('grid', {name: /colors example/i}),
     ).toBeVisible()
