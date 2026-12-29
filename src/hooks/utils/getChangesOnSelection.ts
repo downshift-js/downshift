@@ -1,3 +1,4 @@
+import {getDefaultHighlightedIndex} from './getDefaultHighlightedIndex'
 import {getDefaultValue} from './getDefaultValue'
 import {dropdownDefaultStateValues} from './dropdownDefaultStateValues'
 
@@ -20,6 +21,7 @@ type Changes<Item> = {
 export function getChangesOnSelection<Item>(
   items: Item[],
   itemToString: (item: Item | null) => string,
+  isItemDisabled: (item: Item, index: number) => boolean,
   defaultIsOpen: boolean | undefined,
   defaultHighlightedIndex: number | undefined,
   highlightedIndex: number,
@@ -33,9 +35,10 @@ export function getChangesOnSelection<Item>(
     ...(shouldSelect && {
       selectedItem: items[highlightedIndex],
       isOpen: getDefaultValue(defaultIsOpen, dropdownDefaultStateValues.isOpen),
-      highlightedIndex: getDefaultValue(
+      highlightedIndex: getDefaultHighlightedIndex(
+        items,
+        isItemDisabled,
         defaultHighlightedIndex,
-        dropdownDefaultStateValues.highlightedIndex,
       ),
       ...(inputValue && {
         inputValue: itemToString(items[highlightedIndex] as Item),

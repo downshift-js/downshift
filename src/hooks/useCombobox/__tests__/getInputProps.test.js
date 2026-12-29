@@ -1433,6 +1433,22 @@ describe('getInputProps', () => {
           )
         })
 
+        test('does not reset to defaultHighlightedIndex if disabled', async () => {
+          const {user} = renderCombobox({
+            defaultIsOpen: true,
+            defaultHighlightedIndex: 2,
+            isItemDisabled(_item, index) {
+              return index === 2
+            },
+          })
+
+          await keyDownOnInput(user, '{ArrowDown}')
+          await keyDownOnInput(user, '{Enter}')
+
+          expect(getInput()).toHaveValue(items[0])
+          expect(getInput()).toHaveAttribute('aria-activedescendant', '')
+        })
+
         test('closes the menu without resetting to user defaults if no item is highlighted', async () => {
           const defaultHighlightedIndex = 2
           const initialSelectedItem = items[0]
