@@ -903,7 +903,8 @@ described below.
   which now has that index. If the last item was removed, the `activeIndex` will
   decrease by one and will also move focus to the corresponding item. If there
   are no items available anymore, the focus moves to the dropdown and
-  `activeIndex` becomes `-1`.
+  `activeIndex` becomes `-1`. The key's default action is prevented so it
+  doesn't also delete text from the newly focused input.
 - `Backspace`: Same effect as `Delete`.
 - `ArrowLeft`: Moves `activeIndex` and focus to previous item. It stops at the
   first item in the selection. `ArrowLeft` can be overridden with any other key
