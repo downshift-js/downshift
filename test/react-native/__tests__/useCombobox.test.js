@@ -180,7 +180,7 @@ test('selects an item when pressing it', async () => {
   expect(screen.queryByRole('option')).not.toBeOnTheScreen()
 })
 
-test('calls the onPress handlers from the user before its own', async () => {
+test('calls the onPress handlers from the user and its own', async () => {
   const user = userEvent.setup()
   const calls = []
   await render(

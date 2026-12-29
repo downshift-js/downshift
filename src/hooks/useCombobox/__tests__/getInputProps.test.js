@@ -1967,6 +1967,19 @@ describe('getInputProps', () => {
         )
       })
 
+      test('by mouse or touch outside does nothing if the menu is closed', () => {
+        const stateReducer = jest.fn().mockImplementation(s => s)
+        const {container} = renderCombobox({stateReducer})
+        document.body.appendChild(container)
+
+        fireEvent.mouseDown(document.body)
+        fireEvent.mouseUp(document.body)
+        fireEvent.touchStart(document.body)
+        fireEvent.touchEnd(document.body)
+
+        expect(stateReducer).not.toHaveBeenCalled()
+      })
+
       test('from the last element in the tab order, the open menu will be closed and highlighted item will be selected', () => {
         const stateReducer = jest.fn().mockImplementation(s => s)
         renderCombobox({

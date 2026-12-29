@@ -12,12 +12,6 @@ export default function Docs() {
           <a href="./useSelect">useSelect</a>
         </li>
         <li>
-          <a href="./useMultipleCombobox">useMultipleCombobox</a>
-        </li>
-        <li>
-          <a href="./useMultipleSelect">useMultipleSelect</a>
-        </li>
-        <li>
           <a href="./combobox">Downshift</a>
         </li>
         <li>
