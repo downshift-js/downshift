@@ -39,8 +39,8 @@ follows:
     _getInputProps_.
   - do not implement any filtering logic yourself, just render the listbox
     items. Basically, take the [code example](#usage) below, remove the useState
-    with items, the onInputValueChange function, pass _colors_ as _items_ prop
-    and render the _colors_ if _isOpen_ is _true_.
+    with items, the onInputValueChange and onIsOpenChange functions, pass
+    _colors_ as _items_ prop and render the _colors_ if _isOpen_ is _true_.
 - list autocomplete:
   - [ARIA example][combobox-aria-example]
   - just use the [example provided below](#usage) or anything equivalent.
@@ -153,12 +153,20 @@ function DropdownCombobox() {
     selectItem,
   } = useCombobox({
     items: inputItems,
-    onInputValueChange: ({inputValue}) => {
-      setInputItems(
-        colors.filter(item =>
-          item.toLowerCase().startsWith(inputValue.toLowerCase()),
-        ),
-      )
+    onInputValueChange: ({inputValue, type}) => {
+      // The value also changes on selection, so filter only when the user types.
+      if (type === useCombobox.stateChangeTypes.InputChange) {
+        setInputItems(
+          colors.filter(item =>
+            item.toLowerCase().startsWith(inputValue.toLowerCase()),
+          ),
+        )
+      }
+    },
+    onIsOpenChange: ({isOpen}) => {
+      if (!isOpen) {
+        setInputItems(colors)
+      }
     },
   })
   return (
@@ -552,6 +560,16 @@ change like any input of type text, at any character key press, `Space`,
   about in the [`stateChangeTypes`](#statechangetypes) section. This property
   will be part of the actions that can trigger an `inputValue` change, for
   example `useCombobox.stateChangeTypes.InputChange`.
+
+How you filter the items is up to you. If you filter them on every call, the
+menu shows only the selected item the next time it opens, because the input
+value also changes on selection. If you would rather show all the items again,
+as the [usage example](#usage) does:
+
+- filter only when `type` is `useCombobox.stateChangeTypes.InputChange`.
+- restore all the items in [`onIsOpenChange`](#onisopenchange), when the menu
+  closes. `onInputValueChange` is not called if the user types the whole text of
+  an item and then selects it, because the input value stays the same.
 
 ### onStateChange
 
