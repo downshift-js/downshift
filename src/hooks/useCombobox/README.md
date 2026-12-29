@@ -61,6 +61,7 @@ starting with v7. They are documented here:
 - [v7 migration guide][migration-guide-v7]
 - [v8 migration guide][migration-guide-v8]
 - [v9 migration guide][migration-guide-v9]
+- [v10 migration guide][migration-guide-v10]
 
 ## Table of Contents
 
@@ -428,7 +429,8 @@ selected, the input gets the result of `itemToString` instead.
 
 Used to determine the uniqueness of an item when searching for the item or
 comparing the item with another. Returns the item itself, by default, so the
-comparing/searching is done internally via referential equality.
+comparing/searching is done internally via referential equality. The keys also
+determine which option receives `aria-selected="true"`.
 
 If using items as objects and their reference will change during use, you can
 use the function to generate a unique key for each item, such as an `id` prop.
@@ -932,6 +934,12 @@ Optional properties:
   However, if you are just rendering a primitive component like `<div>`, there
   is no need to specify this property. It defaults to `ref`.
 
+- `aria-selected`: by default it is `true` for the `selectedItem` and `false`
+  for the other items. The highlighted item is not marked with it, as the input
+  already refers to that item through `aria-activedescendant`. If you keep your
+  own list of selected items, pass the value yourself:
+  `getItemProps({item, index, 'aria-selected': selectedItems.includes(item)})`.
+
 #### `getToggleButtonProps`
 
 Call this and apply the returned props to a `button`. It allows you to toggle
@@ -1254,3 +1262,5 @@ suggestion and the Codesandbox for it, and we will take it from there.
   https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V8.md
 [migration-guide-v9]:
   https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V9.md
+[migration-guide-v10]:
+  https://github.com/downshift-js/downshift/tree/master/src/hooks/MIGRATION_V10.md#usecombobox
