@@ -2060,6 +2060,23 @@ describe('getToggleButtonProps', () => {
           )
         })
 
+        test('jumps highlight to the first enabled option if the leading options are disabled', async () => {
+          const {user} = renderSelect({
+            isOpen: true,
+            initialHighlightedIndex: 7,
+            isItemDisabled(_item, index) {
+              return index < 2
+            },
+          })
+
+          await keyDownOnToggleButton(user, '{PageUp}')
+
+          expect(getToggleButton()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(2),
+          )
+        })
+
         test('jumps highlight the first option if highlightedIndex is 10 or smaller', async () => {
           const initialHighlightedIndex = 7
           const {user} = renderSelect({
@@ -2131,6 +2148,23 @@ describe('getToggleButtonProps', () => {
           expect(getToggleButton()).toHaveAttribute(
             'aria-activedescendant',
             defaultIds.getItemId(13),
+          )
+        })
+
+        test('jumps highlight to the last enabled option if the trailing options are disabled', async () => {
+          const {user} = renderSelect({
+            isOpen: true,
+            initialHighlightedIndex: items.length - 5,
+            isItemDisabled(_item, index) {
+              return index >= items.length - 2
+            },
+          })
+
+          await keyDownOnToggleButton(user, '{PageDown}')
+
+          expect(getToggleButton()).toHaveAttribute(
+            'aria-activedescendant',
+            defaultIds.getItemId(items.length - 3),
           )
         })
 

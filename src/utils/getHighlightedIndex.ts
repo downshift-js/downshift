@@ -45,7 +45,14 @@ export function getHighlightedIndex<Item>(
   )
 
   if (highlightedIndex === -1) {
-    return start >= count ? -1 : start
+    // Everything past the target is disabled, so search back towards the start.
+    return getNonDisabledIndex(
+      current,
+      offset > 0,
+      items,
+      (item, index) => index !== start && isItemDisabled(item, index),
+      circular,
+    )
   }
 
   return highlightedIndex
