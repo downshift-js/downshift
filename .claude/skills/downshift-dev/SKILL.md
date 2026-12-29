@@ -120,18 +120,25 @@ Tests are fast, so run them often.
 ```sh
 npx kcd-scripts test --watchAll=false src/hooks/useCombobox   # one hook, ~2s
 npx kcd-scripts test --watchAll=false --coverage              # whole suite plus the 100% coverage gate
-npm run test:ts      # tsc on src/, ~1s
+npm run test:ts      # tsc on src/, e2e/ and docusaurus/, ~3s
 npm run lint         # eslint (kcd-scripts config plus react-hooks/refs)
-npm run test:ssr     # renders without a DOM
-npm run build && npm run test:build   # dist bundles and exports (needed after changing exports or entry points)
+npm run format:check # prettier; fix with `npx prettier --write .`
+npm run test:ssr     # renders src without a DOM, then hydrates the hooks (test/ssr)
+npm run build-and-test   # builds dist/, then the suites that need it:
+                         #   test:build (exports, tree-shaking), test:preact,
+                         #   test:native (React Native), test:native-web,
+                         #   test:types (the samples in test/types)
 npm run test:e2e     # builds the docusaurus pages and runs Playwright (chromium)
 npm run validate     # everything CI runs
 ```
 
-`test/*.tsx` are type-usage samples of the public typings. Neither Jest (roots:
-`src`) nor `npm run test:ts` checks them today, so type-check them by hand when
-you change public types. They import from the built `dist/`, so run
-`npm run build` first.
+`test/types/*.test-d.tsx` are type tests of the public typings: sample usage
+that must compile, and a `RejectedUsage` block of `@ts-expect-error` lines that
+must not. `npm run test:types` checks them against the built `dist/`, so run
+`npm run build` first (`build-and-test` does both). When you change public
+types, add a sample for new usage and a `@ts-expect-error` line for misuse the
+types should catch. Keep each one to a single error, because the directive hides
+any error on its line.
 
 ## Workflow: new feature
 
@@ -195,4 +202,5 @@ you change public types. They import from the built `dist/`, so run
   major release is intended.
 - PRs are squash-merged. Fill in the template sections (What, Why, How, Changes)
   and the checklist (Documentation, Tests, TypeScript Types).
-- Node: CI tests 20, 22 and 24 (`.nvmrc` is 24).
+- Node: CI tests 22, 24 and 26 (`.nvmrc` is 26). A second CI job runs the tests
+  on React 18, without `test:native`, which needs React 19.

@@ -1,0 +1,43 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`renders with React Native components 1`] = `
+<View
+  aria-expanded={false}
+  aria-haspopup="listbox"
+  aria-labelledby="downshift-0-label"
+  role="combobox"
+>
+  <TextInput
+    aria-autocomplete="list"
+    aria-labelledby="downshift-0-label"
+    autoComplete="off"
+    id="downshift-0-input"
+    onBlur={[Function]}
+    onChange={[Function]}
+    onChangeText={[Function]}
+    value=""
+  />
+  <View>
+    <Text
+      aria-selected={false}
+      id="downshift-0-item-0"
+      onMouseDown={[Function]}
+      onMouseMove={[Function]}
+      onPress={[Function]}
+      role="option"
+    >
+      foo
+    </Text>
+    <Text
+      aria-selected={false}
+      id="downshift-0-item-1"
+      onMouseDown={[Function]}
+      onMouseMove={[Function]}
+      onPress={[Function]}
+      role="option"
+    >
+      bar
+    </Text>
+  </View>
+</View>
+`;

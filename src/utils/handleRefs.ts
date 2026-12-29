@@ -8,7 +8,7 @@ export function handleRefs<T extends HTMLElement>(
       if (typeof ref === 'function') {
         ref(node)
       } else if (ref) {
-        ;(ref as React.MutableRefObject<T | null>).current = node
+        ref.current = node
       }
     })
   }

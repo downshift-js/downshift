@@ -8,6 +8,14 @@ const MyDivWithForwardedRef = React.forwardRef((props, ref) => (
   <div ref={ref} {...props} />
 ))
 
+// The ref of a class component is its instance, so it needs a refKey in every
+// React version.
+class MyClassDiv extends React.Component {
+  render() {
+    return <div {...this.props} />
+  }
+}
+
 const oldError = console.error
 
 beforeEach(() => {
@@ -35,7 +43,9 @@ test('returning a composite component without calling getRootProps results in an
 
 test('returning a composite component and calling getRootProps without a refKey results in an error', () => {
   const MyComponent = () => (
-    <Downshift children={({getRootProps}) => <MyDiv {...getRootProps()} />} />
+    <Downshift
+      children={({getRootProps}) => <MyClassDiv {...getRootProps()} />}
+    />
   )
   render(<MyComponent />)
   expect(console.error.mock.calls[0][0]).toMatchSnapshot()
@@ -80,7 +90,7 @@ test('returning a composite component and calling getRootProps without a refKey 
   const MyComponent = () => (
     <Downshift
       children={({getRootProps}) => (
-        <MyDiv {...getRootProps({}, {suppressRefError: true})} />
+        <MyClassDiv {...getRootProps({}, {suppressRefError: true})} />
       )}
     />
   )
@@ -131,7 +141,7 @@ test('renders fine when rendering a composite component and suppressRefError pro
   const MyComponent = () => (
     <Downshift
       suppressRefError
-      children={({getRootProps}) => <MyDiv {...getRootProps()} />}
+      children={({getRootProps}) => <MyClassDiv {...getRootProps()} />}
     />
   )
   render(<MyComponent />)
@@ -149,6 +159,24 @@ test('renders fine when rendering a composite component that uses refs forwardin
   render(<MyComponent />)
   expect(console.error.mock.calls).toHaveLength(0)
 })
+
+// Before React 19, function components do not receive the ref.
+if (Number.parseInt(React.version, 10) >= 19) {
+  test('renders fine when rendering a composite component that takes ref as a prop', () => {
+    const MyDivWithRefProp = ({ref, ...rest}) => <div ref={ref} {...rest} />
+    const ref = jest.fn()
+    const MyComponent = () => (
+      <Downshift
+        children={({getRootProps}) => (
+          <MyDivWithRefProp {...getRootProps({ref})} />
+        )}
+      />
+    )
+    render(<MyComponent />)
+    expect(console.error.mock.calls).toHaveLength(0)
+    expect(ref).toHaveBeenCalledWith(expect.any(HTMLDivElement))
+  })
+}
 
 test('has access to element when a ref is passed to getRootProps', () => {
   const ref = {current: null}

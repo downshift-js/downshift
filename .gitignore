@@ -6,7 +6,7 @@ dist
 .DS_Store
 .next
 .eslintcache
-preact/
+/preact/
 
 cypress/videos
 cypress/screenshots

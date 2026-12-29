@@ -17,6 +17,9 @@ test.describe('useCombobox', () => {
     const input = page.getByTestId('combobox-input')
     await input.pressSequentially('aq')
     await expect(input).toHaveValue('aq')
+    // The page filters its items from onInputValueChange, which downshift calls
+    // in an effect, so wait for the filtered list before choosing from it.
+    await expect(page.getByRole('option')).toHaveText(['Aqua'])
     await input.press('ArrowDown')
     await input.press('Enter')
     await expect(input).toHaveValue('Aqua')
@@ -40,6 +43,9 @@ test.describe('useCombobox (Compiled)', () => {
     const input = page.getByTestId('combobox-input')
     await input.pressSequentially('aq')
     await expect(input).toHaveValue('aq')
+    // The page filters its items from onInputValueChange, which downshift calls
+    // in an effect, so wait for the filtered list before choosing from it.
+    await expect(page.getByRole('option')).toHaveText(['Aqua'])
     await input.press('ArrowDown')
     await input.press('Enter')
     await expect(input).toHaveValue('Aqua')

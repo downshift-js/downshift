@@ -15,27 +15,29 @@
     "build:native": "cross-env BUILD_REACT_NATIVE=true BUILD_FILENAME_SUFFIX=.native kcd-scripts build --bundle cjs --no-clean",
     "build:nativeWeb": "cross-env BUILD_REACT_NATIVE_WEB=true BUILD_FILENAME_SUFFIX=.nativeweb kcd-scripts build --bundle cjs --no-clean",
     "lint": "kcd-scripts lint",
+    "format:check": "prettier --check .",
     "test": "kcd-scripts test",
     "test:cover": "kcd-scripts test --coverage",
-    "test:ssr": "kcd-scripts test --config other/ssr/jest.config.js --no-watch",
+    "test:ssr": "kcd-scripts test --config test/ssr/jest.config.js --no-watch",
     "test:update": "npm run test:cover -s -- --updateSnapshot",
-    "test:ts": "tsc --noEmit -p ./tsconfig.json",
+    "test:ts": "tsc --noEmit -p ./tsconfig.json && tsc -p e2e/tsconfig.json && tsc -p docusaurus/tsconfig.json",
     "test:flow": "flow",
-    "test:flow:coverage": "flow-coverage-report",
-    "test:build": "jest --config other/misc-tests/jest.config.js",
-    "// FIXME: test:build": "jest --projects other/misc-tests other/react-native",
+    "test:build": "jest --config test/build/jest.config.js",
+    "test:preact": "jest --config test/preact/jest.config.js",
+    "test:native": "jest --config test/react-native/jest.config.js",
+    "test:native-web": "jest --config test/react-native-web/jest.config.js",
+    "test:types": "tsc -p test/types/tsconfig.json",
     "test:e2e:dev": "playwright test --ui",
     "pretest:e2e": "npm run docs:build --silent",
     "test:e2e": "playwright test",
     "pw:run": "playwright test",
-    "pw:open": "playwright test --ui",
-    "build-and-test": "npm run build -s && npm run test:build -s",
+    "build-and-test": "npm run build -s && kcd-scripts validate test:build,test:preact,test:native,test:native-web,test:types",
     "docs:build": "docusaurus build",
     "docs:dev": "docusaurus start",
     "docs:serve": "docusaurus serve --port 6006",
     "docs:clear": "docusaurus clear",
     "setup": "npm install && npm run validate",
-    "validate": "kcd-scripts validate lint,build-and-test,test:cover,test:ts,test:ssr,test:e2e"
+    "validate": "kcd-scripts validate lint,format:check,build-and-test,test:cover,test:ts,test:ssr,test:e2e"
   },
   "husky": {
     "hooks": {
@@ -53,7 +55,9 @@
     "dist",
     "typings",
     "preact",
-    "flow-typed"
+    "flow-typed",
+    "!dist/**/__tests__",
+    "!dist/hooks/testUtils"
   ],
   "exports": {
     ".": {
@@ -94,62 +98,59 @@
     "react": ">=16.12.0"
   },
   "dependencies": {
-    "@babel/runtime": "^7.28.6",
-    "compute-scroll-into-view": "^3.1.1",
-    "prop-types": "^15.8.1",
-    "react-is": "^18.2.0",
-    "tslib": "^2.8.1"
+    "@babel/runtime": "^7.29.20",
+    "compute-scroll-into-view": "^3.2.2",
+    "prop-types": "^15.8.1"
   },
   "devDependencies": {
-    "@babel/helpers": "^7.28.6",
-    "@docusaurus/babel": "3.10.1",
-    "@docusaurus/core": "3.10.1",
-    "@docusaurus/module-type-aliases": "3.10.1",
-    "@docusaurus/preset-classic": "3.10.1",
-    "@mdx-js/react": "^3.0.1",
-    "@playwright/test": "^1.60.0",
-    "@rollup/plugin-babel": "^6.1.0",
-    "@rollup/plugin-commonjs": "^29.0.0",
-    "@testing-library/dom": "^10.4.1",
-    "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/preact": "^3.2.4",
-    "@testing-library/react": "^16.3.2",
-    "@testing-library/user-event": "^14.6.1",
+    "@babel/helpers": "^7.29.20",
+    "@docusaurus/babel": "3.10.2",
+    "@docusaurus/core": "3.10.2",
+    "@docusaurus/preset-classic": "3.10.2",
+    "@mdx-js/react": "^3.1.1",
+    "@playwright/test": "^1.66.1",
+    "@react-native/babel-preset": "^0.89.1",
+    "@react-native/jest-preset": "^0.89.1",
+    "@rollup/plugin-babel": "^7.2.1",
+    "@rollup/plugin-commonjs": "^29.1.2",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/preact": "^3.2.6",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/react-native": "^14.1.1",
+    "@testing-library/user-event": "^14.6.15",
     "@types/jest": "^30.0.0",
     "@types/prop-types": "^15.7.15",
-    "@types/react": "^18.2.0",
-    "@typescript-eslint/eslint-plugin": "^8.54.0",
-    "@typescript-eslint/parser": "^8.54.0",
+    "@types/react": "^19.3.4",
+    "@typescript-eslint/eslint-plugin": "^8.77.0",
+    "@typescript-eslint/parser": "^8.77.0",
     "babel-plugin-macros": "^3.1.0",
     "babel-plugin-no-side-effect-class-properties": "0.0.7",
-    "babel-preset-react-native": "^4.0.1",
-    "buble": "^0.20.0",
-    "cpy-cli": "^6.0.0",
     "cross-env": "^10.1.0",
-    "eslint": "^8.57.0",
+    "eslint": "^8.57.1",
     "eslint-plugin-react": "7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "flow-bin": "^0.299.0",
-    "flow-coverage-report": "^0.8.0",
-    "get-pkg-repo": "5.0.0",
+    "jsdom": "^20.0.3",
     "kcd-scripts": "^17.0.0",
-    "node-polyfill-webpack-plugin": "^4.1.0",
-    "npm-run-all": "^4.1.5",
-    "preact": "^10.28.2",
-    "prism-react-renderer": "^2.4.1",
-    "react": "^18.3.1",
+    "preact": "^11.3.0",
+    "prettier": "3.10.3",
+    "react": "^19.3.1",
     "react-compiler-runtime": "^1.0.0",
-    "react-dom": "^18.3.1",
-    "react-is": "^18.3.1",
-    "react-native": "^0.76.0",
-    "react-test-renderer": "^18.3.1",
-    "rollup": "^4.57.1",
-    "serve": "^14.2.5",
-    "start-server-and-test": "^2.1.3",
-    "typescript": "^5.9.3"
+    "react-dom": "^19.3.1",
+    "react-native": "^0.89.1",
+    "rollup": "^4.71.1",
+    "serve": "^14.2.8",
+    "test-renderer": "^1.3.4",
+    "typescript": "^6.0.3"
   },
   "overrides": {
-    "eslint-plugin-react-hooks": "^7.1.1"
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-config-kentcdodds": {
+      "typescript": "^6.0.3",
+      "@typescript-eslint/parser": "^8.77.0",
+      "@typescript-eslint/eslint-plugin": "^8.77.0"
+    }
   },
   "eslintConfig": {
     "parserOptions": {
@@ -157,7 +158,7 @@
       "project": [
         "./tsconfig.json",
         "./docusaurus/tsconfig.json",
-        "./test/tsconfig.json",
+        "./test/types/tsconfig.json",
         "./e2e/tsconfig.json"
       ],
       "sourceType": "module"
@@ -199,6 +200,35 @@
     "overrides": [
       {
         "files": [
+          "**/*.ts?(x)"
+        ],
+        "rules": {
+          "@typescript-eslint/no-throw-literal": "off",
+          "@typescript-eslint/only-throw-error": "error",
+          "@typescript-eslint/no-parameter-properties": "off",
+          "@typescript-eslint/parameter-properties": "error",
+          "@typescript-eslint/no-duplicate-imports": "off",
+          "no-duplicate-imports": "error",
+          "@typescript-eslint/no-implicit-any-catch": "off",
+          "@typescript-eslint/switch-exhaustiveness-check": [
+            "error",
+            {
+              "considerDefaultExhaustiveForUnions": true
+            }
+          ],
+          "@typescript-eslint/prefer-nullish-coalescing": [
+            "error",
+            {
+              "ignorePrimitives": {
+                "string": true,
+                "boolean": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "files": [
           "e2e/**/*.ts"
         ],
         "rules": {
@@ -218,8 +248,10 @@
     "coverage",
     "dist",
     ".docusaurus",
-    "build",
-    "test",
+    "/build",
+    "test/setup.ts",
+    "test/types",
+    "test/flow",
     "typings",
     "playwright-report",
     "test-results"
@@ -231,14 +263,5 @@
   "bugs": {
     "url": "https://github.com/downshift-js/downshift/issues"
   },
-  "homepage": "https://downshift-js.com",
-  "flow-coverage-report": {
-    "includeGlob": [
-      "test/**/*.js"
-    ],
-    "threshold": 90,
-    "type": [
-      "text"
-    ]
-  }
+  "homepage": "https://downshift-js.com"
 }

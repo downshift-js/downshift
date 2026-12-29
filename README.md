@@ -723,7 +723,8 @@ Optional properties:
   to accept a prop which it forwards to the root DOM element. Commonly, folks
   call this `innerRef`. So you'd call: `getRootProps({refKey: 'innerRef'})` and
   your composite component would forward like: `<div ref={props.innerRef} />`.
-  It defaults to `ref`.
+  It defaults to `ref`, which works for components that use `React.forwardRef`
+  and, from React 19, for function components that take `ref` as a prop.
 
 If you're rendering a composite component, `Downshift` checks that
 `getRootProps` is called and that `refKey` is a prop of the returned composite

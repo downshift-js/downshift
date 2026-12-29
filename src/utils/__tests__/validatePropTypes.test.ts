@@ -11,14 +11,7 @@ test('validatePropTypes calls PropTypes.checkPropTypes in development', () => {
   const caller = function TestComponent() {} as Function
   const propTypes = {test: PropTypes.string.isRequired}
 
-  validatePropTypes(
-    options,
-    caller,
-    propTypes as unknown as Record<
-      string,
-      PropTypes.Requireable<(...args: unknown[]) => unknown>
-    >,
-  )
+  validatePropTypes(options, caller, propTypes)
 
   expect(checkPropTypesSpy).toHaveBeenCalledTimes(1)
   expect(checkPropTypesSpy).toHaveBeenCalledWith(

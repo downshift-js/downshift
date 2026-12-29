@@ -51,7 +51,6 @@ const config = {
         return {devtool: 'source-map'}
       },
     }),
-    require.resolve('./docusaurus/plugins/webpack5polyfills.js'),
   ],
 }
 

@@ -38,17 +38,28 @@ There are quite a few test scripts that run as part of a `validate` script in
 this project:
 
 - lint - ESLint stuff, pretty basic. Please fix any errors/warnings :)
-- build-and-test - This ensures that the built version of `downshift` is what we
-  expect. These tests live in `other/misc-tests/__tests__`.
+- format:check - Prettier. If it fails, run `npx prettier --write .` to fix the
+  formatting.
+- build-and-test - This builds `dist/` and runs the tests that need the built
+  bundles, each in its own folder under `test/`:
+  - test:build - The bundles export what we expect and stay tree-shakable
+    (`test/build`).
+  - test:preact - downshift works with Preact (`test/preact`).
+  - test:native - downshift works with React Native (`test/react-native`).
+  - test:native-web - downshift works with React Native Web
+    (`test/react-native-web`).
+  - test:types - The published types accept the usage in `test/types` and reject
+    the misuse marked there with `@ts-expect-error`.
 - test:cover - This is primarily unit tests on the source code and accounts for
   most of the coverage. We enforce 100% code coverage on this library. These
   tests live in `__tests__` folders under `src/` (for example
   `src/hooks/useCombobox/__tests__`).
-- test:ts - This runs `tsc` on the source code (`src/`) to make sure the
-  TypeScript types are correct.
+- test:ts - This runs `tsc` on the source code (`src/`), the e2e tests (`e2e`)
+  and the docs pages (`docusaurus`) to make sure the TypeScript types are
+  correct.
 - test:ssr - This ensures that downshift works with server-side rendering (it
   can run and render in an environment without the DOM). These tests live in
-  `other/ssr/__tests__`
+  `test/ssr`.
 - test:e2e - This runs tests in an actual browser. It runs and tests the
   docusaurus examples. These tests live in `e2e/`.
 

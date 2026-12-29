@@ -5,7 +5,7 @@ import {noop} from '../../utils'
 type PropCallInfo = {
   suppressRefError: boolean
   refKey: string
-  elementRef: React.RefObject<HTMLElement> | undefined
+  elementRef: React.RefObject<HTMLElement | null> | undefined
 }
 
 /* istanbul ignore next */
@@ -16,7 +16,7 @@ export let useGetterPropsCalledChecker = (() => noop) as (
   propKey: string,
   suppressRefError: boolean,
   refKey: string,
-  elementRef: React.RefObject<HTMLElement> | undefined,
+  elementRef: React.RefObject<HTMLElement | null> | undefined,
 ) => void
 /**
  * Custom hook that checks if getter props are called correctly.
@@ -69,7 +69,7 @@ if (process.env.NODE_ENV !== 'production') {
         propKey: string,
         suppressRefError: boolean,
         refKey: string,
-        elementRef: React.RefObject<HTMLElement> | undefined,
+        elementRef: React.RefObject<HTMLElement | null> | undefined,
       ) => {
         getterPropsCalledRef.current[propKey] = {
           suppressRefError,

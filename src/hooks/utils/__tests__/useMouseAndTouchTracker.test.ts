@@ -42,7 +42,7 @@ function getInitialProps() {
 
         this.events[event].push(handler)
       }),
-      events: {} as Record<string, Function[]>,
+      events: {},
       dispatchEvent(event: string, ...args: unknown[]) {
         const handlers = this.events[event]
         if (!handlers?.length) {
@@ -189,7 +189,7 @@ describe('useMouseAndTouchTracker', () => {
     })
 
     jest.mocked(targetWithinDownshift).mockReturnValue(false)
-    initialProps.environment.dispatchEvent('mouseup', {} as EventTarget)
+    initialProps.environment.dispatchEvent('mouseup', {})
     expect(result.current).toEqual({
       isMouseDown: false,
       isTouchEnd: false,
@@ -211,7 +211,7 @@ describe('useMouseAndTouchTracker', () => {
     })
 
     jest.mocked(targetWithinDownshift).mockReturnValue(false)
-    initialProps.environment.dispatchEvent('touchend', {} as EventTarget)
+    initialProps.environment.dispatchEvent('touchend', {})
     expect(result.current).toEqual({
       isMouseDown: false,
       isTouchEnd: true,
@@ -231,11 +231,11 @@ describe('useMouseAndTouchTracker', () => {
     )
 
     jest.mocked(targetWithinDownshift).mockReturnValue(false)
-    initialProps.environment.dispatchEvent('mouseup', {} as EventTarget)
+    initialProps.environment.dispatchEvent('mouseup', {})
     expect(initialProps.handleBlur).toHaveBeenCalledTimes(1)
 
     jest.mocked(targetWithinDownshift).mockReturnValue(false)
-    initialProps.environment.dispatchEvent('touchend', {} as EventTarget)
+    initialProps.environment.dispatchEvent('touchend', {})
     expect(initialProps.handleBlur).toHaveBeenCalledTimes(2)
   })
 
@@ -251,11 +251,11 @@ describe('useMouseAndTouchTracker', () => {
     )
 
     jest.mocked(targetWithinDownshift).mockReturnValue(true)
-    initialProps.environment.dispatchEvent('mouseup', {} as EventTarget)
+    initialProps.environment.dispatchEvent('mouseup', {})
     expect(initialProps.handleBlur).not.toHaveBeenCalled()
 
     jest.mocked(targetWithinDownshift).mockReturnValue(true)
-    initialProps.environment.dispatchEvent('touchend', {} as EventTarget)
+    initialProps.environment.dispatchEvent('touchend', {})
     expect(initialProps.handleBlur).not.toHaveBeenCalled()
   })
 
