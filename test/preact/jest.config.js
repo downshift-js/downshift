@@ -1,5 +1,4 @@
 const jestConfig = require('kcd-scripts/config').jest
-const babelHelpersList = require('@babel/helpers').list
 
 module.exports = Object.assign(jestConfig, {
   roots: ['.'],
@@ -11,15 +10,7 @@ module.exports = Object.assign(jestConfig, {
   transformIgnorePatterns: [
     'node_modules/(?!(@testing-library/preact|preact)/)',
   ],
-  // The ESM bundle imports the ESM helpers, which Jest cannot load.
-  moduleNameMapper: babelHelpersList.reduce(
-    (aliasMap, helper) => {
-      aliasMap[`@babel/runtime/helpers/esm/${helper}`] =
-        `@babel/runtime/helpers/${helper}`
-      return aliasMap
-    },
-    {
-      '^preact(/(.*)|$)': 'preact$1',
-    },
-  ),
+  moduleNameMapper: {
+    '^preact(/(.*)|$)': 'preact$1',
+  },
 })
