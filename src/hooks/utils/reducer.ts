@@ -100,13 +100,16 @@ export default function downshiftCommonReducer<Item>(
     case stateChangeTypes.FunctionSetHighlightedIndex:
       {
         const highlightedIndex = action.highlightedIndex as number
-        changes = {
-          highlightedIndex: props.isItemDisabled(
+        // there is no item to check when clearing the highlight with -1.
+        const isDisabled =
+          highlightedIndex >= 0 &&
+          highlightedIndex < props.items.length &&
+          props.isItemDisabled(
             props.items[highlightedIndex] as Item,
             highlightedIndex,
           )
-            ? -1
-            : highlightedIndex,
+        changes = {
+          highlightedIndex: isDisabled ? -1 : highlightedIndex,
         }
       }
 

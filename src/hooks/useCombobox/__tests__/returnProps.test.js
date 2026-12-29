@@ -129,6 +129,28 @@ describe('returnProps', () => {
       expect(result.current.highlightedIndex).toBe(-1)
     })
 
+    test('setHighlightedIndex does not call isItemDisabled if there is no item at the index', () => {
+      const isItemDisabled = jest.fn(item => item.startsWith('Z'))
+      const {result} = renderUseCombobox({
+        initialIsOpen: true,
+        initialHighlightedIndex: 2,
+        isItemDisabled,
+      })
+      isItemDisabled.mockClear()
+
+      act(() => {
+        result.current.setHighlightedIndex(-1)
+      })
+
+      expect(result.current.highlightedIndex).toBe(-1)
+
+      act(() => {
+        result.current.setHighlightedIndex(items.length)
+      })
+
+      expect(isItemDisabled).not.toHaveBeenCalled()
+    })
+
     test('setInputValue sets inputValue', () => {
       const {result} = renderUseCombobox({})
 
