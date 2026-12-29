@@ -263,8 +263,8 @@ test('does not need a document for getA11yStatusMessage', async () => {
   expect(getA11yStatusMessage).not.toHaveBeenCalled()
 })
 
-// The blur handler needs a document, which React Native does not have.
-test('keeps the menu open when the input is blurred', async () => {
+// A limitation, not a requirement: useSelect does close its menu on blur here.
+test('does not close the menu on blur, because there is no document', async () => {
   const onBlur = jest.fn()
   const onStateChange = jest.fn()
   await render(
