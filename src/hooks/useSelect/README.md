@@ -355,7 +355,8 @@ initial value if `initialHighlightedIndex` is not passed.
 
 Used to determine the uniqueness of an item when searching for the item or
 comparing the item with another. Returns the item itself, by default, so the
-comparing/searching is done internally via referential equality.
+comparing/searching is done internally via referential equality. The keys also
+determine which option receives `aria-selected="true"`.
 
 If using items as objects and their reference will change during use, you can
 use the function to generate a unique key for each item, such as an `id` prop.
