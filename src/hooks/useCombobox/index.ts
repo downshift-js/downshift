@@ -51,6 +51,7 @@ function useCombobox<Item>(
   const {
     items,
     isItemDisabled,
+    itemToKey,
     scrollIntoView,
     environment,
     getA11yStatusMessage,
@@ -359,7 +360,9 @@ function useCombobox<Item>(
           }
         }),
         'aria-disabled': disabled,
-        'aria-selected': index === highlightedIndex,
+        // The highlighted item is conveyed by aria-activedescendant on the input.
+        'aria-selected':
+          selectedItem != null && itemToKey(item) === itemToKey(selectedItem),
         id: elementIds.getItemId(index),
         role: 'option',
         ...(!disabled && {
@@ -379,7 +382,8 @@ function useCombobox<Item>(
       elementIds,
       items,
       isItemDisabled,
-      highlightedIndex,
+      itemToKey,
+      selectedItem,
       mouseAndTouchTrackers,
       preventScroll,
       stateRef,

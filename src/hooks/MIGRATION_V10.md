@@ -1,8 +1,8 @@
 # Migration from v9 to v10
 
 Downshift v10 removes `useMultipleSelection`, which `useTagGroup` replaces, and
-has breaking changes in `useTagGroup`. Both need changes in your code. They are
-detailed below.
+has breaking changes in `useTagGroup` and `useCombobox`. They may need changes
+in your code, and are detailed below.
 
 ## Table of Contents
 
@@ -19,6 +19,8 @@ detailed below.
 - [useTagGroup](#usetaggroup)
   - [Grid roles and getTagCellProps](#grid-roles-and-gettagcellprops)
   - [tabIndex of a disabled tag](#tabindex-of-a-disabled-tag)
+- [useCombobox](#usecombobox)
+  - [aria-selected marks the selected item](#aria-selected-marks-the-selected-item)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -210,6 +212,39 @@ instead of `getByRole('option')`, and `getByRole('grid')` instead of
 that the tag cannot take focus. The type of the returned `tabIndex` is now
 `0 | -1 | undefined`, so TypeScript code that expects `0 | -1` needs to handle
 `undefined`.
+
+## useCombobox
+
+### aria-selected marks the selected item
+
+`getItemProps` now returns `aria-selected="true"` for the selected item, and
+`false` for the others, as `useSelect` does. It was `true` for the highlighted
+item, so screen readers could not tell users which option was selected. The
+highlighted item is still conveyed by `aria-activedescendant` on the input.
+
+The selected item is found with
+[`itemToKey`](./useCombobox/README.md#itemtokey). Pass it if your items are
+objects whose references change.
+
+If you relied on `aria-selected` to find the highlighted item:
+
+- In styles, such as `[aria-selected='true']`, use the returned
+  `highlightedIndex` instead:
+
+  ```jsx
+  <li
+    className={highlightedIndex === index ? 'highlighted' : ''}
+    {...getItemProps({item, index})}
+  >
+    {item}
+  </li>
+  ```
+
+- In tests, such as `getByRole('option', {selected: true})`, check that
+  `aria-activedescendant` on the input is the `id` of the option.
+
+If you pass your own `aria-selected` to `getItemProps`, for example for multiple
+selection, it still takes precedence.
 
 [pill-list-example]:
   https://www.w3.org/WAI/ARIA/apg/patterns/grid/examples/layout-grids/#ex2_label

@@ -7,7 +7,6 @@ import {
   items,
   defaultIds,
   mouseMoveItemAtIndex,
-  getItemAtIndex,
   getInput,
   getItems,
   clickOnItemAtIndex,
@@ -72,18 +71,57 @@ describe('getItemProps', () => {
       expect(itemProps.id).toEqual(getItemId(0))
     })
 
-    test("assign 'true' to aria-selected if item is highlighted", () => {
-      const {result} = renderUseCombobox({highlightedIndex: 2})
-      const itemProps = result.current.getItemProps({index: 2})
+    test("assign 'true' to aria-selected only if item is selected", () => {
+      const {result} = renderUseCombobox({
+        highlightedIndex: 2,
+        selectedItem: items[3],
+      })
+      const item2Props = result.current.getItemProps({index: 2})
+      const item3Props = result.current.getItemProps({index: 3})
 
-      expect(itemProps['aria-selected']).toEqual(true)
+      expect(item2Props['aria-selected']).toEqual(false)
+      expect(item3Props['aria-selected']).toEqual(true)
     })
 
-    test("assign 'false' to aria-selected if item is not highlighted", () => {
-      const {result} = renderUseCombobox({highlightedIndex: 1})
-      const itemProps = result.current.getItemProps({index: 2})
+    test("assign 'false' to aria-selected if there is no selected item", () => {
+      const {result} = renderUseCombobox({
+        items: [{id: 1}, {id: 2}],
+        itemToKey: item => item.id,
+        highlightedIndex: 1,
+      })
 
-      expect(itemProps['aria-selected']).toEqual(false)
+      expect(result.current.getItemProps({index: 0})['aria-selected']).toEqual(
+        false,
+      )
+      expect(result.current.getItemProps({index: 1})['aria-selected']).toEqual(
+        false,
+      )
+    })
+
+    test('assign aria-selected using itemToKey', () => {
+      const {result} = renderUseCombobox({
+        items: [{id: 1}, {id: 2}],
+        selectedItem: {id: 2},
+        itemToKey: item => item?.id,
+        itemToString: item => String(item?.id),
+      })
+
+      expect(result.current.getItemProps({index: 0})['aria-selected']).toEqual(
+        false,
+      )
+      expect(result.current.getItemProps({index: 1})['aria-selected']).toEqual(
+        true,
+      )
+    })
+
+    test('assign custom value passed by user to aria-selected', () => {
+      const {result} = renderUseCombobox({selectedItem: null})
+      const itemProps = result.current.getItemProps({
+        index: 1,
+        'aria-selected': true,
+      })
+
+      expect(itemProps['aria-selected']).toEqual(true)
     })
 
     test("click handler is not called if it's disabled", () => {
@@ -235,7 +273,6 @@ describe('getItemProps', () => {
 
         await mouseMoveItemAtIndex(user, index)
 
-        expect(getItemAtIndex(index)).toHaveAttribute('aria-selected', 'true')
         expect(getInput()).toHaveAttribute(
           'aria-activedescendant',
           defaultIds.getItemId(index),
@@ -252,18 +289,9 @@ describe('getItemProps', () => {
 
         await mouseMoveItemAtIndex(user, index)
 
-        expect(getItemAtIndex(index)).toHaveAttribute('aria-selected', 'true')
-        expect(getItemAtIndex(previousIndex)).toHaveAttribute(
-          'aria-selected',
-          'false',
-        )
         expect(getInput()).toHaveAttribute(
           'aria-activedescendant',
           defaultIds.getItemId(index),
-        )
-        expect(getItemAtIndex(previousIndex)).toHaveAttribute(
-          'aria-selected',
-          'false',
         )
       })
 
@@ -281,7 +309,6 @@ describe('getItemProps', () => {
           'aria-activedescendant',
           defaultIds.getItemId(index),
         )
-        expect(getItemAtIndex(index)).toHaveAttribute('aria-selected', 'true')
       })
 
       it('removes highlight from previous item even if current item is disabled', async () => {
