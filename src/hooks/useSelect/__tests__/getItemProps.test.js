@@ -9,6 +9,7 @@ import {
   getToggleButton,
   clickOnItemAtIndex,
   getItems,
+  getMenu,
   keyDownOnToggleButton,
   clickOnToggleButton,
   items,
@@ -434,6 +435,29 @@ describe('getItemProps', () => {
       await keyDownOnToggleButton(user, '{End}')
 
       expect(scrollIntoView).toHaveBeenCalledTimes(1)
+    })
+
+    test('is performed on keyboard highlight after the mouse moves over a disabled item', async () => {
+      const scrollIntoView = jest.fn()
+      const disabledIndex = 1
+      const {user} = renderSelect({
+        initialIsOpen: true,
+        isItemDisabled(_item, index) {
+          return index === disabledIndex
+        },
+        scrollIntoView,
+      })
+
+      await mouseMoveItemAtIndex(user, disabledIndex)
+      expect(scrollIntoView).not.toHaveBeenCalled()
+
+      await keyDownOnToggleButton(user, '{End}')
+
+      expect(scrollIntoView).toHaveBeenCalledTimes(1)
+      expect(scrollIntoView).toHaveBeenCalledWith(
+        getItemAtIndex(items.length - 1),
+        getMenu(),
+      )
     })
   })
 

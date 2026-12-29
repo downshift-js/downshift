@@ -336,7 +336,10 @@ function useCombobox<Item>(
           return
         }
 
-        preventScroll()
+        // A disabled item removes the highlight, so there is no scroll to prevent.
+        if (!disabled) {
+          preventScroll()
+        }
 
         dispatch({
           type: stateChangeTypes.ItemMouseMove,
