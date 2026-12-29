@@ -667,7 +667,7 @@ describe('props', () => {
       act(() => {
         result.current
           .getSelectedItemProps({index: initialActiveIndex})
-          .onKeyDown({key: 'Backspace'})
+          .onKeyDown({key: 'Backspace', preventDefault: jest.fn()})
       })
 
       expect(result.current.activeIndex).toEqual(1)

@@ -1,4 +1,4 @@
-import {act} from '@testing-library/react'
+import {act, createEvent, fireEvent} from '@testing-library/react'
 
 import {
   renderUseMultipleSelection,
@@ -299,6 +299,26 @@ describe('getSelectedItemProps', () => {
         expect(getSelectedItemAtIndex(1)).toHaveAttribute('tabindex', '-1')
         expect(getSelectedItemAtIndex(0)).toHaveAttribute('tabindex', '-1')
       })
+
+      test.each(['Delete', 'Backspace'])(
+        '%s does not edit the input when removing the last selected item',
+        key => {
+          renderMultipleCombobox({
+            multipleSelectionProps: {
+              initialSelectedItems: [items[0]],
+              initialActiveIndex: 0,
+            },
+          })
+          const item = getSelectedItemAtIndex(0)
+          const event = createEvent.keyDown(item, {key})
+
+          fireEvent(item, event)
+
+          expect(getSelectedItems()).toHaveLength(0)
+          expect(getInput()).toHaveFocus()
+          expect(event.defaultPrevented).toBe(true)
+        },
+      )
 
       test('backspace removes item and moves focus to next item if any', async () => {
         const {user} = renderMultipleCombobox({

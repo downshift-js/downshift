@@ -153,6 +153,11 @@ function useMultipleSelection(userProps = {}) {
       const selectedItemHandleKeyDown = event => {
         const key = normalizeArrowKey(event)
         if (key && selectedItemKeyDownHandlers[key]) {
+          // Removing the last item can focus the input before the browser
+          // performs the key's default edit.
+          if (activeIndex >= 0 && (key === 'Delete' || key === 'Backspace')) {
+            event.preventDefault()
+          }
           selectedItemKeyDownHandlers[key](event)
         }
       }
