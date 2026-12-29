@@ -79,5 +79,29 @@ describe('getHighlightedIndex', () => {
     test('moves backward by 10 and clamps to first index when non-circular', () => {
       expect(getHighlightedIndex(4, -10, items, isItemDisabled)).toBe(0)
     })
+
+    test('moves to the closest enabled item when the edge is disabled', () => {
+      const areEdgesDisabled = (_item: unknown, index: number) =>
+        index === 0 || index === 4
+
+      expect(getHighlightedIndex(1, 10, items, areEdgesDisabled)).toBe(3)
+      expect(getHighlightedIndex(3, -10, items, areEdgesDisabled)).toBe(1)
+      expect(getHighlightedIndex(-1, 10, items, areEdgesDisabled)).toBe(3)
+      expect(getHighlightedIndex(-1, -10, items, areEdgesDisabled)).toBe(1)
+    })
+
+    test('stays on the current item when all items towards the edge are disabled', () => {
+      const isOnlyMiddleEnabled = (_item: unknown, index: number) => index !== 2
+
+      expect(getHighlightedIndex(2, 10, items, isOnlyMiddleEnabled)).toBe(2)
+      expect(getHighlightedIndex(2, -10, items, isOnlyMiddleEnabled)).toBe(2)
+    })
+
+    test('returns the start when all items are disabled', () => {
+      const isEveryItemDisabled = () => true
+
+      expect(getHighlightedIndex(2, 10, items, isEveryItemDisabled)).toBe(2)
+      expect(getHighlightedIndex(-1, -10, items, isEveryItemDisabled)).toBe(-1)
+    })
   })
 })

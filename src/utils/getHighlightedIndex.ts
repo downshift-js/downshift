@@ -45,6 +45,21 @@ export function getHighlightedIndex<Item>(
   )
 
   if (highlightedIndex === -1) {
+    // everything up to the edge is disabled, so look back towards the start.
+    const closestIndex = getNonDisabledIndex(
+      current,
+      offset > 0,
+      items,
+      isItemDisabled,
+    )
+
+    if (
+      closestIndex !== -1 &&
+      (offset > 0 ? closestIndex > start : closestIndex < start)
+    ) {
+      return closestIndex
+    }
+
     return start >= count ? -1 : start
   }
 
