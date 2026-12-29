@@ -420,7 +420,9 @@ also the initial value if `initialHighlightedIndex` is not passed.
 
 Pass a string that sets the content of the input when downshift is reset. It is
 also the initial value if `initialInputValue` is not passed. When an item is
-selected, the input gets the result of `itemToString` instead.
+selected, the input gets the result of `itemToString` instead. If this prop is
+not passed and `defaultSelectedItem` is, resetting also sets the input to the
+result of `itemToString` for that item.
 
 ### itemToKey
 

@@ -1,6 +1,7 @@
+import * as React from 'react'
 import * as stateChangeTypes from '../stateChangeTypes'
 import useCombobox from '..'
-import {act, renderUseCombobox, items} from './utils'
+import {act, renderHook, renderUseCombobox, items} from './utils'
 
 jest.mock('../../utils', () => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
@@ -224,6 +225,123 @@ describe('returnProps', () => {
       expect(result.current.selectedItem).toBe(props.defaultSelectedItem)
       expect(result.current.highlightedIndex).toBe(-1)
       expect(result.current.isOpen).toBe(props.defaultIsOpen)
+    })
+
+    test('reset sets the inputValue from defaultSelectedItem if defaultInputValue is not passed', () => {
+      const onInputValueChange = jest.fn()
+      const onStateChange = jest.fn()
+      const {result} = renderUseCombobox({
+        defaultSelectedItem: items[2],
+        onInputValueChange,
+        onStateChange,
+      })
+
+      expect(result.current.inputValue).toBe(items[2])
+
+      act(() => {
+        result.current.selectItem(items[4])
+      })
+      onInputValueChange.mockClear()
+      onStateChange.mockClear()
+      act(() => {
+        result.current.reset()
+      })
+
+      expect(result.current.selectedItem).toBe(items[2])
+      expect(result.current.inputValue).toBe(items[2])
+      expect(onInputValueChange).toHaveBeenCalledTimes(1)
+      expect(onInputValueChange).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: stateChangeTypes.FunctionReset,
+          inputValue: items[2],
+          selectedItem: items[2],
+        }),
+      )
+      expect(onStateChange).toHaveBeenCalledTimes(1)
+      expect(onStateChange).toHaveBeenCalledWith({
+        type: stateChangeTypes.FunctionReset,
+        inputValue: items[2],
+        selectedItem: items[2],
+      })
+    })
+
+    test('reset sets the inputValue from a falsy defaultSelectedItem', () => {
+      const {result} = renderUseCombobox({
+        items: [0, 1],
+        defaultSelectedItem: 0,
+        itemToString: item => String(item),
+      })
+
+      act(() => {
+        result.current.selectItem(1)
+      })
+      act(() => {
+        result.current.reset()
+      })
+
+      expect(result.current.selectedItem).toBe(0)
+      expect(result.current.inputValue).toBe('0')
+    })
+
+    test('reset keeps an empty string passed as defaultInputValue', () => {
+      const {result} = renderUseCombobox({
+        defaultSelectedItem: items[2],
+        defaultInputValue: '',
+      })
+
+      expect(result.current.inputValue).toBe('')
+
+      act(() => {
+        result.current.selectItem(items[4])
+      })
+      act(() => {
+        result.current.reset()
+      })
+
+      expect(result.current.selectedItem).toBe(items[2])
+      expect(result.current.inputValue).toBe('')
+    })
+
+    test('reset calls onInputValueChange with the derived value if inputValue is controlled', () => {
+      const onInputValueChange = jest.fn()
+      const {result} = renderUseCombobox({
+        defaultSelectedItem: items[2],
+        inputValue: 'controlled',
+        onInputValueChange,
+      })
+
+      act(() => {
+        result.current.reset()
+      })
+
+      expect(result.current.inputValue).toBe('controlled')
+      expect(onInputValueChange).toHaveBeenCalledTimes(1)
+      expect(onInputValueChange).toHaveBeenCalledWith(
+        expect.objectContaining({inputValue: items[2]}),
+      )
+    })
+
+    test('reset keeps inputValue in sync if selectedItem is controlled', () => {
+      const {result} = renderHook(() => {
+        const [selectedItem, setSelectedItem] = React.useState(items[4])
+
+        return useCombobox({
+          items,
+          selectedItem,
+          defaultSelectedItem: items[2],
+          onSelectedItemChange: changes =>
+            setSelectedItem(changes.selectedItem),
+        })
+      })
+
+      expect(result.current.inputValue).toBe(items[4])
+
+      act(() => {
+        result.current.reset()
+      })
+
+      expect(result.current.selectedItem).toBe(items[2])
+      expect(result.current.inputValue).toBe(items[2])
     })
   })
 

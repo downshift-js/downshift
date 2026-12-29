@@ -220,6 +220,17 @@ export default function downshiftUseComboboxReducer<Item>(
         inputValue: props.itemToString(action.selectedItem),
       }
       break
+    case stateChangeTypes.FunctionReset:
+      changes = commonReducer(state, props, action, stateChangeTypes)
+
+      // same as for the initial state, derive inputValue from the selected item.
+      if (
+        props.defaultInputValue === undefined &&
+        changes.selectedItem != null
+      ) {
+        changes.inputValue = props.itemToString(changes.selectedItem)
+      }
+      break
     case stateChangeTypes.ControlledPropUpdatedSelectedItem:
       changes = {
         inputValue: action.inputValue,

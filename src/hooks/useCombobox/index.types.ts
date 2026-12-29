@@ -260,7 +260,7 @@ export interface UseComboboxProps<Item> {
   /**
    * The content of the input when the hook is reset. Also the initial value
    * if `initialInputValue` is not passed.
-   * @default `''`
+   * @default `''`, or the string value of `defaultSelectedItem` if passed
    * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#defaultinputvalue
    */
   defaultInputValue?: string
