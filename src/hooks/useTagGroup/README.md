@@ -767,24 +767,23 @@ The tag group handles these keys only when they are pressed on a tag, and calls
 `event.preventDefault()` for them. Keys pressed in other elements inside the tag
 group, such as an input, and keys pressed together with `Alt`, `Ctrl`, `Meta`
 (`Cmd`) or `Shift` are left alone, so that shortcuts such as `Alt+ArrowLeft` or
-`Cmd+Backspace` keep working. React Native has no keyboard events, so there tags
-are activated and removed only by press.
+`Cmd+Backspace` keep working.
 
 To reach or remove the tags from an input next to the tag group, see
 [Handling keys in an input next to the tag group](#handling-keys-in-an-input-next-to-the-tag-group).
 
 #### Tag
 
-- `Click` (`Press` on React Native): moves the focus to this tag. Useful to
-  execute optional actions as well, such as opening a non-modal with additional
-  information. Clicking a disabled tag does nothing.
+- `Click`: makes this tag active and focused. Useful to execute optional actions
+  as well, such as opening a non-modal with additional information. Clicking a
+  disabled tag does nothing.
 
 #### Tag Remove
 
-- `Click` (`Press` on React Native): removes the tag from the tag group and
-  moves the focus to the next tag that is not disabled, or to the previous one
-  if there is none after it. If no tag that can be focused is left, focus moves
-  to the tag group container. The remove button of a disabled tag does nothing.
+- `Click`: removes the tag from the tag group and moves the focus to the next
+  tag that is not disabled, or to the previous one if there is none after it. If
+  no tag that can be focused is left, focus moves to the tag group container.
+  The remove button of a disabled tag does nothing.
 
 ### Customizing Handlers
 

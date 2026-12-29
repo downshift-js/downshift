@@ -126,6 +126,12 @@ has no `default*` props and no `reset`.
   click. Do not test the demo page or another hook through it. Playwright does
   not click `aria-disabled` elements without `{force: true}`, and drops keys
   with `pressSequentially` on controlled inputs, so use `fill`.
+- The demo pages are server-rendered, so a click made before React runs is lost.
+  Wait for `data-has-hydrated="true"` on `html` first, as in
+  `e2e/useTagGroup.spec.ts`.
+- `test/react-native` and `test/react-native-web` cover only what is specific to
+  the platform, such as `onPress`, `nativeEvent` and running without a
+  `document`. Shared logic stays in the unit tests.
 
 ## Commands
 
@@ -152,6 +158,8 @@ types, add a sample for new usage and a `@ts-expect-error` line for misuse the
 types should catch. Keep each one to a single error, because the directive hides
 any error on its line.
 
+## Docs
+
 - Check every claim about behaviour against the reducer and the getters. The
   hook README is the API reference, and the MDX and examples must not contradict
   it. When one changes, `grep` the other two repos for the same content.
@@ -161,46 +169,17 @@ any error on its line.
 
 ## Releases, commits and PRs
 
-## Workflow: bug fix
-
-1. Reproduce it with a failing test first, in the test file for the getter or
-   prop involved. For timing, focus or pointer bugs, try an e2e spec, because
-   jsdom hides many of them.
-2. Check the sibling hooks. useSelect and useCombobox mirror each other, and
-   useMultipleSelection and the `Downshift` component often have the same logic.
-   Fix every copy or say why not.
-3. Keep public behaviour stable. If the fix changes `stateReducer` changes,
-   `on*Change` calls or returned props, call it out in the PR and the README.
-4. Commit as `fix(<hook or util>): ...`.
-
-## Workflow: docs improvement
-
-- Before you change any claim about behaviour (defaults, key handling,
-  `stateReducer` payloads, ARIA attributes), check it against the reducer and
-  getters. The hook README is the API reference, and the docs-site MDX and the
-  examples must not contradict it.
-- When docs or examples change, check the other two places that cover the same
-  thing. For example, a default documented in a README, in `docs/hooks/*.mdx`
-  and in an example.
-- In downshift-docs, a live block may use only identifiers exported from
-  `src/theme/ReactLiveScope/index.js`. Add new ones there.
-- In downshift-examples, add a new example to its hook's `examples` list in the
-  `guides` array in `src/index.js`. Render-prop examples need an explicit loader
-  as a third element. Reuse `src/hooks/books.js` and `src/shared.js`. If the
-  example shows a pattern, add it to the README "Recipes" table with a "Try it"
-  step that you have actually checked. Several examples define their own data,
-  so check the file itself rather than `books.js`.
-- Docs-site pages show the same book list in many live blocks. When you fix one,
-  `grep` for the rest across `docs/` and `downshift-examples/src`.
-- Commit as `docs(<hook>): ...`. A `docs:` commit makes no release.
-
-## Commits and PRs
-
-- semantic-release publishes from `master` based on commit messages. Use
-  conventional commits (`feat`, `fix`, `docs`, `chore`, `test`, `refactor`)
-  scoped by hook or area. Never write "BREAKING CHANGE" in a message unless a
-  major release is intended.
-- PRs are squash-merged. Fill in the template sections (What, Why, How, Changes)
-  and the checklist (Documentation, Tests, TypeScript Types).
+- semantic-release publishes from `master`, based on the squash commit. Use
+  conventional commits scoped by hook: `feat(useTagGroup): ...`, `fix`, `docs`
+  (no release), `test`, `refactor`, `chore`.
+- The squash commit body is the PR description. A line starting with
+  `BREAKING CHANGE:` triggers a major release, so it belongs only on the PR that
+  releases the major. v9 merged its PRs into a release branch, and one release
+  PR carried the line.
+- `src/hooks/MIGRATION_V<next>.md` covers only the changes that need users to
+  change their code, and the hook README links to it from "Migration through
+  breaking changes". Behaviour fixes go in the PR description, which becomes the
+  release notes.
+- Fill in the PR template: What, Why, How, Changes and the checklist.
 - Node: CI tests 22, 24 and 26 (`.nvmrc` is 26). A second CI job runs the tests
   on React 18, without `test:native`, which needs React 19.
