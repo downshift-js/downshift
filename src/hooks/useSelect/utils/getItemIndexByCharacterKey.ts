@@ -15,10 +15,14 @@ export function getItemIndexByCharacterKey<Item>({
 }: GetItemIndexByCharacterKeyOptions<Item>) {
   const lowerCasedKeysSoFar = keysSoFar.toLowerCase()
 
+  // With no highlighted item, search from the start. Otherwise, if we
+  // already have a search query in progress, we also consider the current
+  // highlighted item.
+  const startIndex =
+    highlightedIndex < 0 ? 0 : highlightedIndex + (keysSoFar.length < 2 ? 1 : 0)
+
   for (let index = 0; index < items.length; index++) {
-    // if we already have a search query in progress, we also consider the current highlighted item.
-    const offsetIndex =
-      (index + highlightedIndex + (keysSoFar.length < 2 ? 1 : 0)) % items.length
+    const offsetIndex = (index + startIndex) % items.length
 
     const item = items[offsetIndex]
 

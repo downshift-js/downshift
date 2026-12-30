@@ -85,6 +85,17 @@ describe('getItemIndexByCharacterKey', () => {
     expect(index).toBe(0)
   })
 
+  test('checks every item, including the last, with a multi-character query and no highlighted item', () => {
+    const index = getItemIndexByCharacterKey({
+      keysSoFar: 'ba',
+      highlightedIndex: -1,
+      items: ['apple', 'avocado', 'banana'],
+      itemToString,
+      isItemDisabled,
+    })
+    expect(index).toBe(2)
+  })
+
   test('returns highlightedIndex if all matching items are disabled', () => {
     const index = getItemIndexByCharacterKey({
       keysSoFar: 'b',
