@@ -13,7 +13,7 @@ import {type Action, type Props, type Reducer} from './index.types'
  * @param props The hook props, also passed to createInitialState.
  * @param createInitialState Function that returns the initial state.
  * @param isStateEqual Function that checks if a previous state is equal to the next.
- * @returns An array with the state and an action dispatcher.
+ * @returns The state, dispatcher and the action that produced this state.
  */
 export function useEnhancedReducer<
   S extends object,
@@ -24,7 +24,7 @@ export function useEnhancedReducer<
   props: P,
   createInitialState: (props: P) => S,
   isStateEqual: (prev: S, next: S) => boolean,
-): [S, (action: A) => void] {
+): [S, (action: A) => void, Action<S, A, P> | undefined] {
   const prevStateRef = React.useRef<S>({} as S)
   const lastHandledActionRef = React.useRef<Action<S, A, P> | undefined>(
     undefined,
@@ -71,5 +71,5 @@ export function useEnhancedReducer<
     prevStateRef.current = state
   }, [state, lastAction, isStateEqual])
 
-  return [state, dispatchWithProps]
+  return [state, dispatchWithProps, lastAction]
 }

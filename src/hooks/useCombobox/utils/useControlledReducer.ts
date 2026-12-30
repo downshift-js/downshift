@@ -1,7 +1,10 @@
 import {useRef, useEffect} from 'react'
 import {getState} from '../../../utils'
 import {useIsInitialMount, useEnhancedReducer, Reducer} from '../../utils'
-import {ControlledPropUpdatedSelectedItem} from '../stateChangeTypes'
+import {
+  ControlledPropUpdatedSelectedItem,
+  InputChange,
+} from '../stateChangeTypes'
 import {
   UseComboboxMergedProps,
   UseComboboxReducerAction,
@@ -33,7 +36,7 @@ export function useControlledReducer<Item>(
   ) => boolean,
 ): [UseComboboxState<Item>, (action: UseComboboxReducerAction<Item>) => void] {
   const previousSelectedItemRef = useRef<Item | null>(null)
-  const [state, dispatch] = useEnhancedReducer(
+  const [state, dispatch, lastAction] = useEnhancedReducer(
     reducer,
     props,
     createInitialState,
@@ -53,7 +56,14 @@ export function useControlledReducer<Item>(
         props.itemToKey(props.selectedItem) !==
         props.itemToKey(previousSelectedItemRef.current)
 
-      if (shouldCallDispatch) {
+      // A multiple selection can leave selectedItem controlled at null.
+      // Keep the user's edit when the reducer returns to that same prop.
+      const isEditingAfterSelection =
+        lastAction?.type === InputChange &&
+        lastAction.props.selectedItem === null &&
+        props.selectedItem === null
+
+      if (shouldCallDispatch && !isEditingAfterSelection) {
         dispatch({
           type: ControlledPropUpdatedSelectedItem,
           inputValue: props.itemToString(props.selectedItem),
