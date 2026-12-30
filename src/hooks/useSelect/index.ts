@@ -202,8 +202,10 @@ function useSelect<Item>(
           type: stateChangeTypes.ToggleButtonKeyDownEnd,
         })
       },
-      Escape() {
+      Escape(event: KeyboardEvent) {
         if (stateRef.current.isOpen) {
+          event.preventDefault()
+
           dispatch({
             type: stateChangeTypes.ToggleButtonKeyDownEscape,
           })

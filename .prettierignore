@@ -1,6 +1,8 @@
 node_modules/
 coverage/
 dist/
-preact/
+/preact/
 package-lock.json
 package.json
+# Rewritten by the all-contributors bot.
+.all-contributorsrc

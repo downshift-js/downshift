@@ -9,6 +9,8 @@ export const useIsomorphicLayoutEffect =
 function getIsomorphicLayoutEffect() {
   const canUseDOM =
     typeof window !== 'undefined' &&
+    // `window` can exist without a `document` (e.g. React Native), which the DOM types don't model.
+    // eslint-disable-next-line @typescript-eslint/prefer-optional-chain
     typeof window.document !== 'undefined' &&
     typeof window.document.createElement !== 'undefined'
 

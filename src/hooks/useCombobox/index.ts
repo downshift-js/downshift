@@ -74,7 +74,7 @@ function useCombobox<Item>(
   // prevent id re-generation between renders.
   const elementIds = useElementIds(props)
   // used to keep track of how many items we had on previous cycle.
-  const previousResultCountRef = useRef<number>()
+  const previousResultCountRef = useRef<number | undefined>(undefined)
   /**
    * Ref to read `state` in handlers to preserve referential identity.
    * Only to be used in handlers and effects.
@@ -454,8 +454,7 @@ function useCombobox<Item>(
       }
       const inputHandleChange = (
         event:
-          | React.ChangeEvent<HTMLInputElement>
-          | {nativeEvent: {text: string}},
+          React.ChangeEvent<HTMLInputElement> | {nativeEvent: {text: string}},
       ) => {
         dispatch({
           type: stateChangeTypes.InputChange,
@@ -526,9 +525,7 @@ function useCombobox<Item>(
             onChangeText,
             onInput,
             (text: string) => {
-              inputHandleChange({nativeEvent: {text}} as {
-                nativeEvent: {text: string}
-              })
+              inputHandleChange({nativeEvent: {text}})
             },
           )
         }

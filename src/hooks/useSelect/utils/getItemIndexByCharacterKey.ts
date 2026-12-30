@@ -2,8 +2,8 @@ type GetItemIndexByCharacterKeyOptions<Item> = {
   keysSoFar: string
   highlightedIndex: number
   items: readonly Item[]
-  itemToString(item: Item | null): string
-  isItemDisabled(item: Item, index: number): boolean
+  itemToString: (item: Item | null) => string
+  isItemDisabled: (item: Item, index: number) => boolean
 }
 
 export function getItemIndexByCharacterKey<Item>({

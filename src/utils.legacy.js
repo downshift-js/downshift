@@ -56,6 +56,29 @@ function unwrapArray(arg, defaultValue) {
 }
 
 /**
+ * Checks whether a composite element can pass its `ref` on to a DOM element:
+ * - forwardRef components. This does not use react-is, because react-is only
+ *   recognizes elements from its own React major. Preact uses the same symbol.
+ * - function components that get `ref` as a regular prop, from React 19 and
+ *   Preact 11. Class components also get it, but their ref is the instance.
+ * @param {Object} element (P)react element
+ * @return {Boolean} whether the element's component can forward its ref
+ */
+function canForwardRef(element) {
+  if (element.type?.$$typeof === Symbol.for('react.forward_ref')) {
+    return true
+  }
+
+  // In React 18, props.ref is a getter that logs a warning, so don't read it.
+  const refProp = Object.getOwnPropertyDescriptor(
+    getElementProps(element),
+    'ref',
+  )
+
+  return Boolean(refProp?.value) && !element.type.prototype?.render
+}
+
+/**
  * @param {Object} element (P)react element
  * @return {Boolean} whether it's a DOM element
  */
@@ -132,6 +155,7 @@ export {
   cbToCb,
   getA11yStatusMessage,
   unwrapArray,
+  canForwardRef,
   isDOMElement,
   getElementProps,
   requiredProp,

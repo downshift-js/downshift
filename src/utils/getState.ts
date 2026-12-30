@@ -21,7 +21,7 @@ export function getState<S extends object>(state: S, props?: Partial<S>): S {
       // state keys could be in props, but with value undefined, which means they should be ignored.
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
       if (props[key] !== undefined) {
-        newState[key] = props[key] as S[typeof key]
+        newState[key] = props[key]
       }
       return newState
     },

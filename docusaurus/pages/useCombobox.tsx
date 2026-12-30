@@ -17,12 +17,20 @@ export default function DropdownCombobox() {
     selectItem,
   } = useCombobox({
     items: inputItems,
-    onInputValueChange: ({inputValue}) => {
-      setInputItems(
-        colors.filter(item =>
-          item.toLowerCase().startsWith(inputValue.toLowerCase()),
-        ),
-      )
+    onInputValueChange: ({inputValue, type}) => {
+      // The value also changes on selection, so filter only when the user types.
+      if (type === useCombobox.stateChangeTypes.InputChange) {
+        setInputItems(
+          colors.filter(item =>
+            item.toLowerCase().startsWith(inputValue.toLowerCase()),
+          ),
+        )
+      }
+    },
+    onIsOpenChange: changes => {
+      if (!changes.isOpen) {
+        setInputItems(colors)
+      }
     },
   })
   return (
