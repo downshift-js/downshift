@@ -21,7 +21,7 @@ export const colors = [
 
 const initialSelectedItems = colors.slice(0, 2)
 
-function getFilteredItems(selectedItems: string[]): string[] {
+function getFilteredItems(selectedItems: readonly string[]): string[] {
   return colors.filter(colour => !selectedItems.includes(colour))
 }
 

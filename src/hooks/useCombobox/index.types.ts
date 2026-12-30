@@ -152,7 +152,7 @@ export interface UseComboboxProps<Item> {
    * change.
    * @see https://github.com/downshift-js/downshift/tree/master/src/hooks/useCombobox#items
    */
-  items: Item[]
+  items: readonly Item[]
   /**
    * Returns `true` for an item that should be disabled. Disabled items are
    * skipped by keyboard navigation, cannot be selected and are marked as
