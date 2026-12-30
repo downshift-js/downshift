@@ -454,6 +454,39 @@ describe('props', () => {
     expect(input).toHaveValue(selectedItem)
   })
 
+  function keepMenuOpen(_, {changes}) {
+    return changes.selectedItem
+      ? {...changes, isOpen: true, inputValue: ''}
+      : changes
+  }
+
+  test.each([
+    ['Enter', user => keyDownOnInput(user, '{ArrowDown}{Enter}')],
+    ['click', user => clickOnItemAtIndex(user, 0)],
+  ])(
+    'keeps the first character typed after a multiple selection by %s',
+    async (_, select) => {
+      const onInputValueChange = jest.fn()
+      const {user, rerender} = renderCombobox({
+        initialIsOpen: true,
+        selectedItem: null,
+        stateReducer: keepMenuOpen,
+        onInputValueChange,
+      })
+
+      await select(user)
+      expect(getInput()).toHaveFocus()
+      expect(getInput()).toHaveValue('')
+
+      await changeInputValue(user, 'a')
+      expect(getInput()).toHaveValue('a')
+      expect(onInputValueChange).toHaveBeenCalledTimes(1)
+
+      rerender({selectedItem: items[2]})
+      expect(getInput()).toHaveValue(items[2])
+    },
+  )
+
   test('selectedItem change updates the input value', async () => {
     const selectedItem = items[2]
     const newSelectedItem = items[4]

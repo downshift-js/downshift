@@ -21,7 +21,7 @@ jest.mock('../../../utils/useEnhancedReducer', () => {
   return {
     useEnhancedReducer: jest.fn(
       (...args: Parameters<typeof actual.useEnhancedReducer>) => {
-        const [state, dispatch] = actual.useEnhancedReducer(...args)
+        const [state, dispatch, lastAction] = actual.useEnhancedReducer(...args)
 
         mockDispatchSpy.mockImplementation(
           (action: Parameters<typeof dispatch>[0]) => {
@@ -29,7 +29,7 @@ jest.mock('../../../utils/useEnhancedReducer', () => {
           },
         )
 
-        return [state, mockDispatchSpy]
+        return [state, mockDispatchSpy, lastAction]
       },
     ),
   }

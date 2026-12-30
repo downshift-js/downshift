@@ -616,6 +616,11 @@ The open state of the menu.
 
 The item that should be selected.
 
+For multiple selection, you can keep `selectedItem` at `null` and clear the
+input on selection in your `stateReducer`. Typing the next query then updates
+the input without an extra `onInputValueChange` call that clears the first
+character.
+
 ### inputValue
 
 > `string` | **control prop** (read more about this in
