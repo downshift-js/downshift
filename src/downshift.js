@@ -609,7 +609,7 @@ class Downshift extends Component {
       event.preventDefault()
       this.reset({
         type: stateChangeTypes.keyDownEscape,
-        ...(!this.state.isOpen && {selectedItem: null, inputValue: ''}),
+        ...(!this.getState().isOpen && {selectedItem: null, inputValue: ''}),
       })
     },
   }
